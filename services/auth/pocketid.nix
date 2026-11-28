@@ -12,7 +12,7 @@ _: {
 
       onePasswordItems.pocket-id = {
         metadata.namespace = "auth";
-        spec.itemPath = "vaults/Personal/items/pocket-id";
+        spec.itemPath = "vaults/Homelab/items/rx2t7iev6ldbh4uoenlxjrzwqe";
       };
 
       deployments.pocket-id = {

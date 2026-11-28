@@ -12,7 +12,7 @@ _: {
 
       onePasswordItems.lldap = {
         metadata.namespace = "auth";
-        spec.itemPath = "vaults/Personal/items/lldap";
+        spec.itemPath = "vaults/Homelab/items/cyxyliynukpqrwpu5xgr33pnaa";
       };
 
       deployments.lldap = {
@@ -62,10 +62,14 @@ _: {
                   path = "/health";
                   port = 17170;
                 };
+                # The entrypoint chowns /app, so the rootfs stays writable and CHOWN stays.
                 securityContext = {
                   allowPrivilegeEscalation = false;
-                  readOnlyRootFilesystem = true;
-                  capabilities.drop = ["ALL"];
+                  capabilities = {
+                    # The entrypoint chowns /data then su-execs to 1000.
+                    add = ["CHOWN" "SETUID" "SETGID"];
+                    drop = ["ALL"];
+                  };
                 };
                 resources = {
                   requests = {
