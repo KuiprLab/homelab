@@ -88,8 +88,9 @@ _: {
                     value = "";
                   }
                   {
+                    # 10s per item trips the service account rate limit.
                     name = "POLLING_INTERVAL";
-                    value = "10";
+                    value = "300";
                   }
                   {
                     # Restarts consuming Deployments when a Secret changes.
