@@ -166,8 +166,8 @@ data:
     scene: !include scenes.yaml
 
     homeassistant:
-      external_url: "https://ha.dev.kuipr.de"
-      internal_url: "https://ha.dev.kuipr.de"
+      external_url: "https://has.dev.kuipr.de"
+      internal_url: "https://has.dev.kuipr.de"
 
     # Traefik terminates TLS, so HA must trust the pod network for the client IP.
     http:
@@ -256,7 +256,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: ha.dev.kuipr.de
+    - host: has.dev.kuipr.de
       http:
         paths:
           - backend:
@@ -268,7 +268,7 @@ spec:
             pathType: Prefix
   tls:
     - hosts:
-        - ha.dev.kuipr.de
+        - has.dev.kuipr.de
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
@@ -291,5 +291,5 @@ metadata:
   namespace: homeassistant
 spec:
   callbackUrls:
-    - https://ha.dev.kuipr.de/auth/oidc/callback
+    - https://has.dev.kuipr.de/auth/oidc/callback
   name: Home Assistant
