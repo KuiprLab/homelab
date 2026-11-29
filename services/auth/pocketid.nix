@@ -103,7 +103,7 @@ _: {
         spec = {
           ingressClassName = "traefik";
           # Serves the wildcard certificate from acme.json over SNI.
-          tls = [{hosts = ["dev.kuipr.de"];}];
+          tls = [{hosts = ["id.dev.kuipr.de"];}];
           rules = [
             {
               host = "id.dev.kuipr.de";

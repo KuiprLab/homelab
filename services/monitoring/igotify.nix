@@ -1,0 +1,136 @@
+_: {
+  flake.k8sModules.igotify = _: {
+    kubernetes.resources = {
+      persistentVolumeClaims.igotify-data = {
+        metadata.namespace = "monitoring";
+        spec = {
+          accessModes = ["ReadWriteOnce"];
+          storageClassName = "local-path";
+          resources.requests.storage = "1Gi";
+        };
+      };
+
+      deployments.igotify = {
+        metadata.namespace = "monitoring";
+        spec = {
+          replicas = 1;
+          strategy.type = "Recreate";
+          selector.matchLabels.app = "igotify";
+          template = {
+            metadata.labels.app = "igotify";
+            spec = {
+              automountServiceAccountToken = false;
+              securityContext = {
+                runAsNonRoot = true;
+                runAsUser = 65532;
+                runAsGroup = 65532;
+                fsGroup = 65532;
+                seccompProfile.type = "RuntimeDefault";
+              };
+              containers.igotify = {
+                image = "ghcr.io/androidseb25/igotify-notification-assist:v1.6.1.0@sha256:cb1432ab8963d08177936463ecf3b6dc227c2992f4574befb79e98c643f048e6";
+                env = [
+                  {
+                    name = "ENABLE_CONSOLE_LOG";
+                    value = "true";
+                  }
+                  {
+                    name = "ENABLE_USER_UI";
+                    value = "true";
+                  }
+                  {
+                    name = "ENABLE_SCALAR_UI";
+                    value = "false";
+                  }
+                  {
+                    # Configured in the UI: gotify URL and client tokens.
+                    name = "GOTIFY_URLS";
+                    value = "";
+                  }
+                  {
+                    name = "GOTIFY_CLIENT_TOKENS";
+                    value = "";
+                  }
+                  {
+                    name = "SECNTFY_TOKENS";
+                    value = "";
+                  }
+                ];
+                ports.http.containerPort = 8080;
+                volumeMounts = [
+                  {
+                    name = "data";
+                    mountPath = "/app/data";
+                  }
+                ];
+                readinessProbe.httpGet = {
+                  path = "/Version";
+                  port = 8080;
+                };
+                livenessProbe.httpGet = {
+                  path = "/Version";
+                  port = 8080;
+                };
+                securityContext = {
+                  allowPrivilegeEscalation = false;
+                  readOnlyRootFilesystem = true;
+                  capabilities.drop = ["ALL"];
+                };
+                resources = {
+                  requests = {
+                    cpu = "10m";
+                    memory = "64Mi";
+                  };
+                  limits = {
+                    cpu = "300m";
+                    memory = "256Mi";
+                  };
+                };
+              };
+              volumes = [
+                {
+                  name = "data";
+                  persistentVolumeClaim.claimName = "igotify-data";
+                }
+              ];
+            };
+          };
+        };
+      };
+
+      services.igotify = {
+        metadata.namespace = "monitoring";
+        spec = {
+          selector.app = "igotify";
+          ports.http = {
+            port = 8080;
+            targetPort = 8080;
+          };
+        };
+      };
+
+      ingresses.igotify = {
+        metadata.namespace = "monitoring";
+        spec = {
+          ingressClassName = "traefik";
+          tls = [{hosts = ["igotify.dev.kuipr.de"];}];
+          rules = [
+            {
+              host = "igotify.dev.kuipr.de";
+              http.paths = [
+                {
+                  path = "/";
+                  pathType = "Prefix";
+                  backend.service = {
+                    name = "igotify";
+                    port.number = 8080;
+                  };
+                }
+              ];
+            }
+          ];
+        };
+      };
+    };
+  };
+}
