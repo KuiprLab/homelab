@@ -1,0 +1,49 @@
+{
+  config,
+  lib,
+  ...
+}: let
+  objects = config.kubernetes.objects;
+  ofKind = kind: builtins.filter (o: o.kind == kind) objects;
+  containersOf = o: (o.spec.template.spec.containers or []) ++ (o.spec.template.spec.initContainers or []);
+in {
+  test.name = "cluster-assertions";
+  test.description = "Invariants the rendered cluster must keep.";
+
+  test.assertions =
+    [
+      {
+        assertion = builtins.all (
+          d: builtins.all (c: (c.resources.requests or null) != null) (containersOf d)
+        ) (ofKind "Deployment");
+        message = "every Deployment container must set resources.requests";
+      }
+      {
+        assertion = builtins.all (
+          d: builtins.all (c: (c.resources.limits or null) != null) (containersOf d)
+        ) (ofKind "Deployment");
+        message = "every Deployment container must set resources.limits";
+      }
+      {
+        assertion = builtins.all (i: (i.spec.tls or []) != []) (ofKind "Ingress");
+        message = "every Ingress must terminate TLS";
+      }
+      {
+        assertion = builtins.all (
+          o: (o.metadata.namespace or "default") != "default"
+        ) (builtins.filter (o: !(builtins.elem o.kind ["Namespace" "ClusterRole" "ClusterRoleBinding" "CustomResourceDefinition" "IngressClass"])) objects);
+        message = "every namespaced object must name a namespace";
+      }
+      {
+        assertion = builtins.all (
+          s: (s.spec.selector or null) != null || s.spec.type == "ExternalName"
+        ) (ofKind "Service");
+        message = "every Service must select pods";
+      }
+    ]
+    # A chart that renders a Helm test Pod would deploy it as a real workload.
+    ++ lib.optional (ofKind "Pod" != []) {
+      assertion = false;
+      message = "no bare Pods: charts must render with noHooks = true";
+    };
+}

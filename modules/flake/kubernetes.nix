@@ -13,6 +13,7 @@
       module = {kubenix, ...}: {
         imports = [
           kubenix.modules.k8s
+          kubenix.modules.helm
           ./_prelude.nix
           contrib
         ];
@@ -57,7 +58,34 @@ in {
     self',
     ...
   }: {
-    checks.manifests = self'.packages.manifests;
+    checks = {
+      manifests = self'.packages.manifests;
+
+      # One evaluation of every module, so invariants are checked across the whole
+      # cluster and not per app. Fails the build on the first broken rule.
+      assertions = let
+        evaled = inputs.kubenix.evalModules.${system} {
+          module = {kubenix, ...}: {
+            imports =
+              [
+                kubenix.modules.k8s
+                kubenix.modules.helm
+                ./_prelude.nix
+                "${inputs.kubenix}/modules/testing/test-options.nix"
+              ]
+              ++ builtins.attrValues k8sModules
+              ++ [../../cluster/_assertions.nix];
+            kubenix.project = "assertions";
+            kubernetes.addHashLabel = false;
+            kubernetes.version = "1.36";
+          };
+        };
+        failed = builtins.filter (a: !a.assertion) evaled.config.test.assertions;
+      in
+        if failed == []
+        then pkgs.emptyFile
+        else throw (lib.concatMapStringsSep "\n" (a: "assertion failed: ${a.message}") failed);
+    };
 
     packages =
       lib.mapAttrs' (
