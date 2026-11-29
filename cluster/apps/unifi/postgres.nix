@@ -12,9 +12,10 @@ _: {
           policyTypes = ["Ingress"];
           ingress = [
             {
+              # The whole namespace: every UniFi service connects to this server.
               from = [
                 {
-                  podSelector.matchLabels."app.kubernetes.io/instance" = "unifi";
+                  namespaceSelector.matchLabels."kubernetes.io/metadata.name" = "unifi";
                 }
               ];
               ports = [{port = 5432;}];
