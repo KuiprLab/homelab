@@ -8,13 +8,6 @@ in {
         spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/jscsa6u6oafdrokxjgxbkhojei";
       };
 
-      # Two fields, named exactly like the env vars: WIREGUARD_PRIVATE_KEY and
-      # WIREGUARD_ADDRESSES. Both pods read this Secret through envFrom.
-      onePasswordItems.gluetun = {
-        metadata.namespace = "music";
-        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/gluetun";
-      };
-
       deployments.slskd = {
         metadata.namespace = "music";
         spec = {

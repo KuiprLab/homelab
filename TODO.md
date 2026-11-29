@@ -28,8 +28,10 @@ namespace with it. The app port and 9999 are in `FIREWALL_INPUT_PORTS`; `10.42.0
 `FIREWALL_OUTBOUND_SUBNETS` so cluster DNS and Traefik keep working. slskd also keeps Mullvad's forwarded port 47594
 through `FIREWALL_VPN_INPUT_PORTS`, or inbound Soulseek peers would be dropped.
 
-Open: the Secret `music/gluetun` needs a 1Password item with two fields, `WIREGUARD_PRIVATE_KEY` and
-`WIREGUARD_ADDRESSES`. Until it exists the two pods wait in `CreateContainerConfigError`.
+Open: `cluster/apps/music/namespace.nix` holds a placeholder Secret with fake keys, so gluetun exits on
+`private key is not valid` and both pods crash-loop. Replace it with a `OnePasswordItem` named `gluetun` once the
+item holds the two fields `WIREGUARD_PRIVATE_KEY` and `WIREGUARD_ADDRESSES`. The operator accepts a title as
+`itemNameOrID`, so no UUID is needed.
 
 ## Stays a NixOS unit
 
