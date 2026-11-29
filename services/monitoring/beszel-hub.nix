@@ -48,7 +48,6 @@ _: {
                     value = "true";
                   }
                   {
-                    # SSO only: the PocketBase superuser at /_/ stays the way back in.
                     name = "DISABLE_PASSWORD_AUTH";
                     value = "true";
                   }
