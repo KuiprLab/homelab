@@ -852,6 +852,24 @@ spec:
     app.kubernetes.io/component: monolith
     app.kubernetes.io/instance: unifi
     app.kubernetes.io/name: unifi-os
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: unifi-os
+  name: unifi-inform
+  namespace: unifi
+spec:
+  ports:
+    - name: inform
+      port: 8080
+      targetPort: 8080
+  selector:
+    app.kubernetes.io/instance: unifi
+    app.kubernetes.io/name: unifi-os
   type: LoadBalancer
 ---
 apiVersion: v1
