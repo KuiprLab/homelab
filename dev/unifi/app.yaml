@@ -1,0 +1,161 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: unifi
+  name: unifi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: unifi
+  name: unifi-postgres
+  namespace: unifi
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: unifi-postgres
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: unifi-postgres
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: POSTGRES_USER
+              value: postgres
+            - name: POSTGRES_HOST_AUTH_METHOD
+              value: trust
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          image: docker.io/library/postgres:14
+          name: postgres
+          ports:
+            - containerPort: 5432
+              name: postgres
+          readinessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -U
+                - postgres
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 50m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - mountPath: /var/lib/postgresql/data
+              name: data
+            - mountPath: /docker-entrypoint-initdb.d
+              name: init
+              readOnly: true
+      securityContext:
+        fsGroup: 999
+        runAsGroup: 999
+        runAsNonRoot: true
+        runAsUser: 999
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: unifi-postgres-data
+        - configMap:
+            name: unifi-postgres-init
+          name: init
+---
+apiVersion: v1
+data:
+  10-roles.sql: |-
+    CREATE ROLE "unifi-core" LOGIN CREATEDB;
+    CREATE ROLE "ulp-go" LOGIN CREATEDB;
+    CREATE ROLE "uid" LOGIN CREATEDB;
+    CREATE ROLE "unifi-credential-server" LOGIN CREATEDB;
+    CREATE ROLE "unifi-directory" LOGIN CREATEDB;
+    CREATE ROLE "ucs-agent" LOGIN CREATEDB;
+    CREATE ROLE "ucs-update" LOGIN CREATEDB;
+    CREATE ROLE "unifi-identity-update" LOGIN CREATEDB;
+    CREATE DATABASE "unifi-core" OWNER "unifi-core";
+    CREATE DATABASE "ulp-go" OWNER "ulp-go";
+    CREATE DATABASE "uid" OWNER "uid";
+    CREATE DATABASE "unifi-credential-server" OWNER "unifi-credential-server";
+    CREATE DATABASE "ucs-user-assets" OWNER "unifi-credential-server";
+    CREATE DATABASE "unifi-directory" OWNER "unifi-directory";
+    CREATE DATABASE "ucs-agent" OWNER "ucs-agent";
+    CREATE DATABASE "unifi-identity-update" OWNER "ucs-update";
+kind: ConfigMap
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: unifi
+  name: unifi-postgres-init
+  namespace: unifi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: unifi
+  name: unifi-postgres-data
+  namespace: unifi
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+  storageClassName: local-path
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: unifi
+  name: unifi-postgres
+  namespace: unifi
+spec:
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+  selector:
+    app: unifi-postgres
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: unifi
+  name: unifi-postgres
+  namespace: unifi
+spec:
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: unifi
+      ports:
+        - port: 5432
+  podSelector:
+    matchLabels:
+      app: unifi-postgres
+  policyTypes:
+    - Ingress

@@ -39,6 +39,11 @@ data:
               Scopes: ["openid", "profile", "email", "groups"]
               SessionCookie:
                 Domain: "dev.kuipr.de"
+  transports.yml: |
+    http:
+      serversTransports:
+        unifi-insecure:
+          insecureSkipVerify: true
 kind: ConfigMap
 metadata:
   annotations:
