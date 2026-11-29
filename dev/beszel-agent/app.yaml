@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: beszel-agent
+  name: beszel-agent
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels:
+      app: beszel-agent
+  template:
+    metadata:
+      labels:
+        app: beszel-agent
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: HUB_URL
+              value: http://beszel-hub.monitoring.svc.cluster.local:8090
+            - name: TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: TOKEN
+                  name: beszel-agent
+                  optional: true
+            - name: LISTEN
+              value: "45876"
+          image: docker.io/henrygd/beszel-agent:0.21.2
+          name: beszel-agent
+          ports:
+            - containerPort: 45876
+              name: extra
+          resources:
+            limits:
+              cpu: 200m
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+      hostNetwork: true
+      hostPID: true
+      tolerations:
+        - effect: NoSchedule
+          key: node-role.kubernetes.io/control-plane
+          operator: Exists
+---
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: beszel-agent
+  name: beszel-agent
+  namespace: monitoring
+spec:
+  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/qjl4acr7caz2ogtvghqdwudanm
