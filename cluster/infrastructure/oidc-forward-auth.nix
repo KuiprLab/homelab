@@ -34,7 +34,16 @@ in {
     kubernetes.resources = {
       configMaps.traefik-dynamic = {
         metadata.namespace = "traefik";
-        data."oidc.yml" = dynamic;
+        data = {
+          "oidc.yml" = dynamic;
+          # UniFi serves a self-signed certificate on 443.
+          "transports.yml" = ''
+            http:
+              serversTransports:
+                unifi-insecure:
+                  insecureSkipVerify: true
+          '';
+        };
       };
 
       pocketIDOIDCClients = lib.mapAttrs' (app: host:
