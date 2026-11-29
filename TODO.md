@@ -54,7 +54,7 @@ next section.
       move the remaining items to plain `Secret` objects.
 - [ ] `OnePasswordItem/auth/pocket-id` still reports `Ready=False` from the old rate limiting, though its Secret is
       valid.
-- [ ] Secrets for the remaining music apps: `samaba` password rotation and the Koito API key that multi-scrobbler
+- [ ] Secrets for the remaining music apps: `samba` password rotation and the Koito API key that multi-scrobbler
       needs. Dev has an empty Koito database, so its key must be created there.
 - [ ] Decide whether aurral and tidarr keep their own OIDC or move behind the forward-auth gate with the rest.
 
