@@ -46,15 +46,12 @@ next section.
 
 ## Charts over hand-written manifests
 
-Done: the 1Password operator and Beszel hub come from upstream charts. `flake.k8sDocs` holds a Kubernetes document as
-a Nix value and `yj` renders it, so nothing writes YAML by hand.
+Charts run through `kubernetes.helm.releases`, so `helm template` runs at build time and the output is plain manifests.
 
-- [ ] Create the Connect credentials: `op connect server create homelab --vaults Homelab`, then replace the placeholder
-      `1pass-connect` Secret and the `1pass-operator` token. Until then every `OnePasswordItem` stays `False` and the
-      Secrets were restored by hand from the vault.
-- [x] Traefik comes from the upstream chart: Bunny DNS-01, the wildcard domain, the request timeout, the file provider
-      and the OIDC plugin are chart values. The chart cannot adopt live objects, so delete the old Deployment, Service,
-      ServiceAccount and RBAC before the first install.
+- [x] 1Password operator and Connect, from chart `connect`. Bootstrap steps: [[Runbook - 1Password operator]].
+- [x] Traefik, with Bunny DNS-01, the wildcard domain, the request timeout, the file provider and the OIDC plugin as
+      values. The chart cannot adopt live objects, so delete the old Deployment, Service, ServiceAccount and RBAC first.
+- [x] Beszel hub, from the chart the Beszel author publishes.
 
 Remaining Nix workloads have no upstream chart: Pocket ID (community charts only), gotify (community), the music
 apps, iGotify, Radar, whoami and Home Assistant.
@@ -66,10 +63,6 @@ apps, iGotify, Radar, whoami and Home Assistant.
       `/var/lib/rancher/k3s/storage`, so the restic unit can take it as a path.
 - [ ] Forward auth for tidarr. Its OIDC env crash-loops on `pnpm CLI is missing at /shared/.local/share/pnpm`; the
       plugin gate avoids that entirely.
-- [ ] 1Password operator polls at 300 s to stay under the service-account rate limit. Decide whether to keep it or
-      move the remaining items to plain `Secret` objects.
-- [ ] `OnePasswordItem/auth/pocket-id` still reports `Ready=False` from the old rate limiting, though its Secret is
-      valid.
 - [ ] Secrets for the remaining music apps: `samba` password rotation and the Koito API key that multi-scrobbler
       needs. Dev has an empty Koito database, so its key must be created there.
 - [ ] Decide whether aurral and tidarr keep their own OIDC or move behind the forward-auth gate with the rest.

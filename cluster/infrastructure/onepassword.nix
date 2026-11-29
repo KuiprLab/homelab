@@ -27,8 +27,7 @@ _: {
       };
     };
 
-    # connect-api, connect-sync and the operator, wired the way the authors wire
-    # them. Polls hit the local cache, so the account read budget stays untouched.
+    # connect-api, connect-sync and the operator, wired the way the authors wire them.
     kubernetes.helm.releases.onepassword = {
       namespace = "onepassword"; # Smoke-test pods are Helm hooks; they must not land in the manifests.
       noHooks = true;
