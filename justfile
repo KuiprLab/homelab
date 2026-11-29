@@ -95,6 +95,10 @@ test host="sorbet":
     git push origin HEAD:testing-{{host}} --force
 
 
+[group('misc')]
+get-one-time-token user:
+    kubectl -n auth exec deploy/pocket-id -- /app/pocket-id one-time-access-token {{user}}
+
 # Format all Nix files
 [group('misc')]
 [private]

@@ -1,5 +1,9 @@
 _: {
-  perSystem = {pkgs, ...}: {
+  perSystem = {
+    pkgs,
+    inputs',
+    ...
+  }: {
     devShells.default = pkgs.mkShell {
       packages = with pkgs; [
         kubectl
@@ -7,7 +11,7 @@ _: {
         kubernetes-helm
         kustomize
         kubectx
-        sofka
+        inputs'.sofka.packages.default
         stern
         yq-go
       ];
