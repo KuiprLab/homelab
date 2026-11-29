@@ -1,0 +1,295 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: homeassistant
+  name: homeassistant
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: homeassistant
+  name: homeassistant
+  namespace: homeassistant
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: homeassistant
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: homeassistant
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: TZ
+              value: Europe/Berlin
+          image: ghcr.io/home-assistant/home-assistant:stable@sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847
+          livenessProbe:
+            failureThreshold: 6
+            httpGet:
+              path: /
+              port: 8123
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          name: homeassistant
+          ports:
+            - containerPort: 8123
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8123
+          resources:
+            limits:
+              cpu: "2"
+              memory: 1536Mi
+            requests:
+              cpu: 100m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              add:
+                - SYS_ADMIN
+                - NET_ADMIN
+                - NET_RAW
+                - DAC_READ_SEARCH
+              drop:
+                - ALL
+            runAsGroup: 0
+            runAsUser: 0
+          startupProbe:
+            failureThreshold: 90
+            httpGet:
+              path: /
+              port: 8123
+            periodSeconds: 10
+          volumeMounts:
+            - mountPath: /config
+              name: config
+            - mountPath: /run/dbus
+              name: dbus
+              readOnly: true
+            - mountPath: /config/configuration.yaml
+              name: configuration
+              readOnly: true
+              subPath: configuration.yaml
+            - mountPath: /config/automations.yaml
+              name: configuration
+              readOnly: true
+              subPath: automations.yaml
+            - mountPath: /config/scripts.yaml
+              name: configuration
+              readOnly: true
+              subPath: scripts.yaml
+            - mountPath: /config/scenes.yaml
+              name: configuration
+              readOnly: true
+              subPath: scenes.yaml
+      dnsPolicy: ClusterFirstWithHostNet
+      hostNetwork: true
+      initContainers:
+        - args:
+            - |
+              set -eu
+              mkdir -p /config
+              printf 'auth_oidc_client_id: %s\nauth_oidc_client_secret: %s\naurral_api_key: %s\n' \
+                "$OIDC_CLIENT_ID" "$OIDC_CLIENT_SECRET" "$AURRAL_API_KEY" > /config/secrets.yaml
+              chmod 600 /config/secrets.yaml
+          command:
+            - /bin/sh
+            - -c
+          env:
+            - name: OIDC_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  key: client_id
+                  name: homeassistant-oidc-credentials
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: client_secret
+                  name: homeassistant-oidc-credentials
+            - name: AURRAL_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: AURRAL_API_KEY
+                  name: homeassistant
+          image: docker.io/library/busybox:1.37
+          name: secrets
+          resources:
+            limits:
+              memory: 32Mi
+            requests:
+              cpu: 10m
+              memory: 16Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsGroup: 0
+            runAsUser: 0
+          volumeMounts:
+            - mountPath: /config
+              name: config
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: homeassistant-config
+        - configMap:
+            name: homeassistant-config
+          name: configuration
+        - hostPath:
+            path: /run/dbus
+          name: dbus
+---
+apiVersion: v1
+data:
+  automations.yaml: '[]'
+  configuration.yaml: |
+    default_config:
+
+    automation: !include automations.yaml
+    script: !include scripts.yaml
+    scene: !include scenes.yaml
+
+    homeassistant:
+      external_url: "https://ha.dev.kuipr.de"
+      internal_url: "https://ha.dev.kuipr.de"
+
+    # Traefik terminates TLS, so HA must trust the pod network for the client IP.
+    http:
+      use_x_forwarded_for: true
+      trusted_proxies:
+        - 10.42.0.0/16
+        - 192.168.139.0/24
+
+    # auth_oidc is a custom component; it needs /config/custom_components/auth_oidc.
+    auth_oidc:
+      client_id: !secret auth_oidc_client_id
+      client_secret: !secret auth_oidc_client_secret
+      discovery_url: https://id.dev.kuipr.de/.well-known/openid-configuration
+      display_name: Pocket ID
+      roles:
+        admin: admin
+
+    rest_command:
+      aurral_get:
+        url: "{{ url }}"
+        method: GET
+        headers:
+          X-Api-Key: !secret aurral_api_key
+          Accept: "application/json"
+        timeout: 30
+
+      aurral_post:
+        url: "{{ url }}"
+        method: POST
+        headers:
+          X-Api-Key: !secret aurral_api_key
+          Accept: "application/json"
+        content_type: "application/json"
+        payload: "{{ payload }}"
+        timeout: 30
+  scenes.yaml: '[]'
+  scripts.yaml: '{}'
+kind: ConfigMap
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: homeassistant
+  name: homeassistant-config
+  namespace: homeassistant
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: homeassistant
+  name: homeassistant-config
+  namespace: homeassistant
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  storageClassName: local-path
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: homeassistant
+  name: homeassistant
+  namespace: homeassistant
+spec:
+  ports:
+    - name: http
+      port: 8123
+      targetPort: 8123
+  selector:
+    app: homeassistant
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: homeassistant
+  name: homeassistant
+  namespace: homeassistant
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: ha.dev.kuipr.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: homeassistant
+                port:
+                  number: 8123
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - ha.dev.kuipr.de
+---
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: homeassistant
+  name: homeassistant
+  namespace: homeassistant
+spec:
+  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/edadkym4xkgaxx57ur6rzy4izi
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: homeassistant
+  name: homeassistant
+  namespace: homeassistant
+spec:
+  callbackUrls:
+    - https://ha.dev.kuipr.de/auth/oidc/callback
+  name: Home Assistant
