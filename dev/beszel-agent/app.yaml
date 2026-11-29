@@ -48,6 +48,7 @@ spec:
               drop:
                 - ALL
             readOnlyRootFilesystem: true
+      dnsPolicy: ClusterFirstWithHostNet
       hostNetwork: true
       hostPID: true
       tolerations:
