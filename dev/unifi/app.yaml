@@ -149,9 +149,9 @@ metadata:
 spec:
   ingress:
     - from:
-        - podSelector:
+        - namespaceSelector:
             matchLabels:
-              app.kubernetes.io/instance: unifi
+              kubernetes.io/metadata.name: unifi
       ports:
         - port: 5432
   podSelector:
