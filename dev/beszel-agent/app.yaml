@@ -20,6 +20,8 @@ spec:
         - env:
             - name: HUB_URL
               value: http://beszel-hub.monitoring.svc.cluster.local:8090
+            - name: KEY
+              value: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMN5wvtbJOlzShhRHgW/NFTrAJUfqH7QoqF3TvCj7P0o
             - name: TOKEN
               valueFrom:
                 secretKeyRef:
