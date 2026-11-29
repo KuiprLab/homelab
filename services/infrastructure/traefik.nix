@@ -82,6 +82,11 @@ _: {
                   # Unprivileged ports: the Service publishes 80 and 443 on top of them.
                   "--entrypoints.web.address=:8000"
                   "--entrypoints.websecure.address=:8443"
+                  # Default readTimeout is 60s and covers the request body; Home
+                  # Assistant backup uploads are larger than that.
+                  "--entrypoints.websecure.transport.respondingTimeouts.readTimeout=0"
+                  "--entrypoints.websecure.transport.respondingTimeouts.idleTimeout=600s"
+                  "--entrypoints.web.transport.respondingTimeouts.readTimeout=0"
                   # Redirect by port, not by entrypoint: websecure listens on 8443 in the pod.
                   "--entrypoints.web.http.redirections.entrypoint.to=:443"
                   "--entrypoints.web.http.redirections.entrypoint.scheme=https"

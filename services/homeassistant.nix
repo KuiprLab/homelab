@@ -85,28 +85,32 @@ in {
           "automations.yaml" = "[]";
           "scripts.yaml" = "{}";
           "scenes.yaml" = "[]";
-          # HA persists the effective http config here and stages changes as
-          # "pending" until someone confirms in the UI. A restore overwrites
-          # this file, the config drifts from the YAML, and Core restarts every
-          # five minutes. Pinning it keeps YAML and store identical.
-          ".storage/http" = builtins.toJSON {
-            version = 3;
-            minor_version = 1;
-            key = "http";
-            data = {
-              stable = {
-                server_port = 8123;
-                use_x_forwarded_for = true;
-                trusted_proxies = ["10.42.0.0/16" "192.168.139.0/24"];
-                cors_allowed_origins = ["https://cast.home-assistant.io"];
-                login_attempts_threshold = -1;
-                ip_ban_enabled = true;
-                ssl_profile = "intermediate_v6";
-                use_x_frame_options = true;
-              };
-              pending = null;
-              yaml_migration_done = true;
+        };
+      };
+
+      # HA persists the effective http config here and stages changes as "pending"
+      # until someone confirms in the UI; a restore brings its own copy back and
+      # Core then restarts every five minutes. Pinning it keeps both in step.
+      # A separate ConfigMap: ".storage/http" is not a legal ConfigMap key.
+      configMaps.homeassistant-http-store = {
+        metadata.namespace = "homeassistant";
+        data.http = builtins.toJSON {
+          version = 3;
+          minor_version = 1;
+          key = "http";
+          data = {
+            stable = {
+              server_port = 8123;
+              use_x_forwarded_for = true;
+              trusted_proxies = ["10.42.0.0/16" "192.168.139.0/24"];
+              cors_allowed_origins = ["https://cast.home-assistant.io"];
+              login_attempts_threshold = -1;
+              ip_ban_enabled = true;
+              ssl_profile = "intermediate_v6";
+              use_x_frame_options = true;
             };
+            pending = null;
+            yaml_migration_done = true;
           };
         };
       };
@@ -129,10 +133,16 @@ in {
                 image = "docker.io/library/busybox:1.37";
                 command = ["/bin/sh" "-c"];
                 args = [
-                  # HA reads secrets.yaml; both values come from the operator's Secret.
+                  # HA clears /config on restore, so nothing may be mounted inside it.
+                  # Config from git is copied onto the PVC here instead.
                   ''
                     set -eu
-                    mkdir -p /config
+                    mkdir -p /config/.storage
+                    cp /src/config/configuration.yaml /config/configuration.yaml
+                    cp /src/config/automations.yaml /config/automations.yaml
+                    cp /src/config/scripts.yaml /config/scripts.yaml
+                    cp /src/config/scenes.yaml /config/scenes.yaml
+                    cp /src/http/http /config/.storage/http
                     printf 'auth_oidc_client_id: %s\nauth_oidc_client_secret: %s\naurral_api_key: %s\n' \
                       "$OIDC_CLIENT_ID" "$OIDC_CLIENT_SECRET" "$AURRAL_API_KEY" > /config/secrets.yaml
                     chmod 600 /config/secrets.yaml
@@ -166,6 +176,16 @@ in {
                     name = "config";
                     mountPath = "/config";
                   }
+                  {
+                    name = "configuration";
+                    mountPath = "/src/config";
+                    readOnly = true;
+                  }
+                  {
+                    name = "http-store";
+                    mountPath = "/src/http";
+                    readOnly = true;
+                  }
                 ];
                 securityContext = {
                   runAsUser = 0;
@@ -198,36 +218,6 @@ in {
                   {
                     name = "dbus";
                     mountPath = "/run/dbus";
-                    readOnly = true;
-                  }
-                  {
-                    name = "configuration";
-                    mountPath = "/config/configuration.yaml";
-                    subPath = "configuration.yaml";
-                    readOnly = true;
-                  }
-                  {
-                    name = "configuration";
-                    mountPath = "/config/automations.yaml";
-                    subPath = "automations.yaml";
-                    readOnly = true;
-                  }
-                  {
-                    name = "configuration";
-                    mountPath = "/config/scripts.yaml";
-                    subPath = "scripts.yaml";
-                    readOnly = true;
-                  }
-                  {
-                    name = "configuration";
-                    mountPath = "/config/scenes.yaml";
-                    subPath = "scenes.yaml";
-                    readOnly = true;
-                  }
-                  {
-                    name = "configuration";
-                    mountPath = "/config/.storage/http";
-                    subPath = ".storage/http";
                     readOnly = true;
                   }
                 ];
@@ -281,6 +271,18 @@ in {
                 {
                   name = "configuration";
                   configMap.name = "homeassistant-config";
+                }
+                {
+                  name = "http-store";
+                  configMap = {
+                    name = "homeassistant-http-store";
+                    items = [
+                      {
+                        key = "http";
+                        path = "http";
+                      }
+                    ];
+                  };
                 }
                 {
                   name = "dbus";
