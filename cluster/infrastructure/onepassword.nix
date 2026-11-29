@@ -29,7 +29,8 @@ _: {
 
     # connect-api, connect-sync and the operator, wired the way the authors wire them.
     kubernetes.helm.releases.onepassword = {
-      namespace = "onepassword"; # Smoke-test pods are Helm hooks; they must not land in the manifests.
+      namespace = "onepassword";
+      # Smoke-test pods are Helm hooks; they must not land in the manifests.
       noHooks = true;
       chart = kubenix.lib.helm.fetch {
         repo = "https://1password.github.io/connect-helm-charts";
