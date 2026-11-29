@@ -104,6 +104,9 @@ spec:
             - mountPath: /secrets/scrobble
               name: scrobble-oidc
               readOnly: true
+            - mountPath: /secrets/koito
+              name: koito-oidc
+              readOnly: true
       securityContext:
         runAsGroup: 65532
         runAsNonRoot: true
@@ -126,6 +129,9 @@ spec:
         - name: scrobble-oidc
           secret:
             secretName: scrobble-oidc-credentials
+        - name: koito-oidc
+          secret:
+            secretName: koito-oidc-credentials
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

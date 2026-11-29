@@ -75,6 +75,7 @@ metadata:
   annotations:
     kubenix/k8s-version: "1.36"
     kubenix/project-name: koito
+    traefik.ingress.kubernetes.io/router.middlewares: koito-auth@file
   name: koito
   namespace: music
 spec:
