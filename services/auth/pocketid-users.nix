@@ -1,18 +1,22 @@
 {lib, ...}: let
-  instance = ''
-    apiVersion: pocketid.internal/v1alpha1
-    kind: PocketIDInstance
-    metadata:
-      name: pocket-id
-      namespace: auth
-    spec:
-      # v0.16.3 has no apiUrl: url is the API base, and only a metrics label.
-      external:
-        url: http://pocket-id.auth.svc.cluster.local:1411
-        apiKeySecretRef:
-          name: pocket-id-static-api-key
-          key: STATIC_API_KEY
-  '';
+  instance =
+    /*
+    yaml
+    */
+    ''
+      apiVersion: pocketid.internal/v1alpha1
+      kind: PocketIDInstance
+      metadata:
+        name: pocket-id
+        namespace: auth
+      spec:
+        # v0.16.3 has no apiUrl: url is the API base, and only a metrics label.
+        external:
+          url: http://pocket-id.auth.svc.cluster.local:1411
+          apiKeySecretRef:
+            name: pocket-id-static-api-key
+            key: STATIC_API_KEY
+    '';
 
   groups = [
     {
@@ -42,7 +46,11 @@
     }
   ];
 
-  mkUser = u: ''
+  mkUser = u:
+  /*
+  yaml
+  */
+  ''
     apiVersion: pocketid.internal/v1alpha1
     kind: PocketIDUser
     metadata:
@@ -63,6 +71,9 @@
       lib.concatMapStringsSep "\n" (u: "      - name: ${u.username}")
       (lib.filter (u: lib.elem g.name u.groups) users);
   in
+    /*
+    yaml
+    */
     ''
       apiVersion: pocketid.internal/v1alpha1
       kind: PocketIDUserGroup
