@@ -99,7 +99,10 @@ _: {
       };
 
       ingresses.slskd = {
-        metadata.namespace = "music";
+        metadata = {
+          namespace = "music";
+          annotations."traefik.ingress.kubernetes.io/router.middlewares" = "slskd-auth@file";
+        };
         spec = {
           ingressClassName = "traefik";
           tls = [{hosts = ["slskd.dev.kuipr.de"];}];

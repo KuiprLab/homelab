@@ -100,6 +100,11 @@ _: {
                   "--certificatesresolvers.letsencrypt.acme.dnsChallenge.provider=bunny"
                   "--certificatesresolvers.letsencrypt.acme.dnsChallenge.resolvers=1.1.1.1:53,9.9.9.9:53"
                   "--providers.kubernetesingress=true"
+                  "--providers.file.directory=/etc/traefik/dynamic"
+                  "--providers.file.watch=true"
+                  # Forward auth for apps without OIDC; the plugin runs in-process.
+                  "--experimental.plugins.traefik-oidc-auth.moduleName=github.com/sevensolutions/traefik-oidc-auth"
+                  "--experimental.plugins.traefik-oidc-auth.version=v0.23.0"
                   "--providers.kubernetesingress.ingressclass=traefik"
                   "--providers.kubernetesingress.ingressendpoint.publishedservice=traefik/traefik"
                   "--api.dashboard=false"
@@ -128,6 +133,25 @@ _: {
                   {
                     name = "acme";
                     mountPath = "/data";
+                  }
+                  {
+                    name = "dynamic";
+                    mountPath = "/etc/traefik/dynamic";
+                  }
+                  {
+                    # Plugins unpack here; the rootfs is read-only.
+                    name = "plugins";
+                    mountPath = "/plugins-storage";
+                  }
+                  {
+                    name = "slskd-oidc";
+                    mountPath = "/secrets/slskd";
+                    readOnly = true;
+                  }
+                  {
+                    name = "scrobble-oidc";
+                    mountPath = "/secrets/scrobble";
+                    readOnly = true;
                   }
                 ];
                 securityContext = {
@@ -159,6 +183,22 @@ _: {
                   # Let's Encrypt rate-limits duplicates: acme.json must survive restarts.
                   name = "acme";
                   persistentVolumeClaim.claimName = "traefik-acme";
+                }
+                {
+                  name = "dynamic";
+                  configMap.name = "traefik-dynamic";
+                }
+                {
+                  name = "plugins";
+                  emptyDir = {};
+                }
+                {
+                  name = "slskd-oidc";
+                  secret.secretName = "slskd-oidc-credentials";
+                }
+                {
+                  name = "scrobble-oidc";
+                  secret.secretName = "scrobble-oidc-credentials";
                 }
               ];
             };

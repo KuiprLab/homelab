@@ -101,7 +101,10 @@ _: {
       };
 
       ingresses.multi-scrobbler = {
-        metadata.namespace = "music";
+        metadata = {
+          namespace = "music";
+          annotations."traefik.ingress.kubernetes.io/router.middlewares" = "scrobble-auth@file";
+        };
         spec = {
           ingressClassName = "traefik";
           tls = [{hosts = ["scrobble.dev.kuipr.de"];}];
