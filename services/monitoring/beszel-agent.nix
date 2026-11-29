@@ -17,6 +17,8 @@ _: {
             spec = {
               hostNetwork = true;
               hostPID = true;
+              # hostNetwork would use the node resolver; this keeps CoreDNS for service names.
+              dnsPolicy = "ClusterFirstWithHostNet";
               automountServiceAccountToken = false;
               tolerations = [
                 {
