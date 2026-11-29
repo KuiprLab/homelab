@@ -34,7 +34,7 @@ _: {
               };
               containers.gotify = {
                 image = "docker.io/gotify/server:3.1.1@sha256:44fc5bbd1c0618878e33073d38c2c13126b48f245c3fe12236b1da48eb203b86";
-                envFrom = [{secretRef.name = "gotify";}];
+                # The operator mints the client credentials; the admin password comes from 1Password.
                 env = [
                   {
                     # Unprivileged port; the Service publishes 80.
@@ -76,7 +76,24 @@ _: {
                   }
                   {
                     name = "GOTIFY_OIDC_CLIENTID";
-                    value = "gotify";
+                    valueFrom.secretKeyRef = {
+                      name = "gotify-oidc-credentials";
+                      key = "client_id";
+                    };
+                  }
+                  {
+                    name = "GOTIFY_OIDC_CLIENTSECRET";
+                    valueFrom.secretKeyRef = {
+                      name = "gotify-oidc-credentials";
+                      key = "client_secret";
+                    };
+                  }
+                  {
+                    name = "GOTIFY_DEFAULTUSER_PASS";
+                    valueFrom.secretKeyRef = {
+                      name = "gotify";
+                      key = "GOTIFY_DEFAULTUSER_PASS";
+                    };
                   }
                   {
                     name = "GOTIFY_OIDC_REDIRECTURL";
@@ -184,6 +201,15 @@ _: {
               ];
             }
           ];
+        };
+      };
+
+      pocketIDOIDCClients.gotify = {
+        metadata.namespace = "monitoring";
+        spec = {
+          name = "Gotify";
+          description = "Push notifications";
+          callbackUrls = ["https://gotify.dev.kuipr.de/auth/oidc/callback"];
         };
       };
     };

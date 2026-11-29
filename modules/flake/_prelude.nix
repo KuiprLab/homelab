@@ -7,5 +7,11 @@
       kind = "OnePasswordItem";
       attrName = "onePasswordItems";
     }
+    {
+      group = "pocketid.internal";
+      version = "v1alpha1";
+      kind = "PocketIDOIDCClient";
+      attrName = "pocketIDOIDCClients";
+    }
   ];
 }
