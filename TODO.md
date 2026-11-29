@@ -23,14 +23,13 @@ have before kubelet can start, or that owns a host resource, stays a NixOS unit 
 
 ### gluetun
 
-`services/gluetun.nix` is a VPN container that slskd and tidarr route through with `network_mode = "container:gluetun"`.
-Kubernetes has no cross-pod netns sharing. Two options:
+Done: `cluster/apps/music/_gluetun.nix` runs as a sidecar in the slskd and tidarr pods, which share the pod network
+namespace with it. The app port and 9999 are in `FIREWALL_INPUT_PORTS`; `10.42.0.0/16` and `10.43.0.0/16` are in
+`FIREWALL_OUTBOUND_SUBNETS` so cluster DNS and Traefik keep working. slskd also keeps Mullvad's forwarded port 47594
+through `FIREWALL_VPN_INPUT_PORTS`, or inbound Soulseek peers would be dropped.
 
-1. Add gluetun as a second container in the slskd and tidarr pods, so they share the pod network namespace. Closest to
-   the current behaviour and needs no proxy.
-2. Keep gluetun as its own pod and point both apps at its HTTP proxy.
-
-Option 1 is the direct port. It costs one more container per pod and makes the readiness gates more complex.
+Open: the Secret `music/gluetun` needs a 1Password item with two fields, `WIREGUARD_PRIVATE_KEY` and
+`WIREGUARD_ADDRESSES`. Until it exists the two pods wait in `CreateContainerConfigError`.
 
 ## Stays a NixOS unit
 

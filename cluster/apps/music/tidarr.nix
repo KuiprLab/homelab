@@ -1,4 +1,6 @@
-_: {
+_: let
+  gluetun = import ./_gluetun.nix;
+in {
   flake.k8sModules.tidarr = _: {
     kubernetes.resources = {
       deployments.tidarr = {
@@ -11,48 +13,52 @@ _: {
             spec = {
               automountServiceAccountToken = false;
               securityContext.seccompProfile.type = "RuntimeDefault";
-              containers.tidarr = {
-                image = "docker.io/cstaelen/tidarr:latest";
-                env = [
-                  {
-                    name = "TZ";
-                    value = "Europe/Berlin";
-                  }
-                  {
-                    name = "PUID";
-                    value = "1000";
-                  }
-                  {
-                    name = "PGID";
-                    value = "100";
-                  }
-                ];
-                ports.http.containerPort = 8484;
-                volumeMounts = [
-                  {
-                    name = "config";
-                    mountPath = "/shared";
-                  }
-                  {
-                    name = "music";
-                    mountPath = "/music";
-                  }
-                ];
-                readinessProbe.httpGet = {
-                  path = "/";
-                  port = 8484;
-                };
-                resources = {
-                  requests = {
-                    cpu = "10m";
-                    memory = "128Mi";
+              containers = {
+                gluetun = gluetun.container {port = 8484;};
+                tidarr = {
+                  image = "docker.io/cstaelen/tidarr:latest";
+                  env = [
+                    {
+                      name = "TZ";
+                      value = "Europe/Berlin";
+                    }
+                    {
+                      name = "PUID";
+                      value = "1000";
+                    }
+                    {
+                      name = "PGID";
+                      value = "100";
+                    }
+                  ];
+                  ports.http.containerPort = 8484;
+                  volumeMounts = [
+                    {
+                      name = "config";
+                      mountPath = "/shared";
+                    }
+                    {
+                      name = "music";
+                      mountPath = "/music";
+                    }
+                  ];
+                  readinessProbe.httpGet = {
+                    path = "/";
+                    port = 8484;
                   };
-                  limits = {
-                    cpu = "500m";
-                    memory = "512Mi";
+                  resources = {
+                    requests = {
+                      cpu = "10m";
+                      memory = "128Mi";
+                    };
+                    limits = {
+                      cpu = "500m";
+                      memory = "512Mi";
+                    };
                   };
                 };
               };
+
               volumes = [
                 {
                   name = "config";
@@ -68,6 +74,7 @@ _: {
                     type = "DirectoryOrCreate";
                   };
                 }
+                gluetun.volume
               ];
             };
           };
