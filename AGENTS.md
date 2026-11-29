@@ -66,7 +66,9 @@ Everything else belongs in the cluster.
 - The server is small. Set `resources.requests` and a modest `resources.limits` on every workload.
 - Reuse what k3s ships: Traefik ingress and the servicelb. Do not add a second ingress controller or CNI.
 - Prefer the upstream Helm chart when the project ships one. The authors know their wiring better than we do.
+- Add a chart through `kubernetes.helm.releases`, which runs `helm template` at build time. No HelmRelease, no helm-controller.
 - Write plain YAML when no chart exists, or when the chart hides more than it provides.
+- `checks.assertions` enforces the cluster invariants; it fails the build, not the cluster.
 - Do not mirror a NixOS concern into the cluster, or run the same service in both places.
 - Develop on the OrbStack machine, never on sorbet. `sorbet-dev` is the same node config with container hardware.
 - `just deploy-dev` activates `sorbet-dev`. `just kubeconfig` writes `~/.kube/sorbet-dev.yaml`.
