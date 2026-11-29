@@ -68,6 +68,8 @@ spec:
               value: "1000"
             - name: PGID
               value: "100"
+            - name: COREPACK_HOME
+              value: /tmp/corepack
           image: docker.io/cstaelen/tidarr:latest
           name: tidarr
           ports:
