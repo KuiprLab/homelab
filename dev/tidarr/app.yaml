@@ -19,6 +19,49 @@ spec:
       automountServiceAccountToken: false
       containers:
         - env:
+            - name: VPN_SERVICE_PROVIDER
+              value: mullvad
+            - name: VPN_TYPE
+              value: wireguard
+            - name: SERVER_CITIES
+              value: Stockholm
+            - name: FIREWALL
+              value: "on"
+            - name: FIREWALL_OUTBOUND_SUBNETS
+              value: 10.42.0.0/16,10.43.0.0/16
+            - name: FIREWALL_INPUT_PORTS
+              value: 9999,8484
+            - name: HEALTH_SERVER_ADDRESS
+              value: :9999
+          envFrom:
+            - secretRef:
+                name: gluetun
+          image: ghcr.io/qdm12/gluetun@sha256:6d21823e204e99adbb0aa811105504514d16150cc5299f443f191c28792fcf4b
+          name: gluetun
+          ports:
+            - containerPort: 9999
+              name: health
+          readinessProbe:
+            failureThreshold: 30
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            tcpSocket:
+              port: 9999
+          resources:
+            limits:
+              cpu: 200m
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          securityContext:
+            capabilities:
+              add:
+                - NET_ADMIN
+          volumeMounts:
+            - mountPath: /dev/net/tun
+              name: tun
+        - env:
             - name: TZ
               value: Europe/Berlin
             - name: PUID
@@ -60,6 +103,10 @@ spec:
             path: /media/data/music
             type: DirectoryOrCreate
           name: music
+        - hostPath:
+            path: /dev/net/tun
+            type: CharDevice
+          name: tun
         - emptyDir: {}
           name: corepack
 ---
