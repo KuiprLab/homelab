@@ -23,6 +23,11 @@ spec:
         - env:
             - name: APP_URL
               value: http://pocket-id.dev.kuipr.de
+            - name: STATIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: STATIC_API_KEY
+                  name: pocket-id-static-api-key
           envFrom:
             - secretRef:
                 name: pocket-id

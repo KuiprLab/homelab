@@ -1,0 +1,10 @@
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: pocket-id-static-api-key
+  name: pocket-id-static-api-key
+  namespace: auth
+spec:
+  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/f3q7f7o6tlypyk2tlxlnodaknu
