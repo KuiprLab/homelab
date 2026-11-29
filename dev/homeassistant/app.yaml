@@ -78,33 +78,18 @@ spec:
             - mountPath: /run/dbus
               name: dbus
               readOnly: true
-            - mountPath: /config/configuration.yaml
-              name: configuration
-              readOnly: true
-              subPath: configuration.yaml
-            - mountPath: /config/automations.yaml
-              name: configuration
-              readOnly: true
-              subPath: automations.yaml
-            - mountPath: /config/scripts.yaml
-              name: configuration
-              readOnly: true
-              subPath: scripts.yaml
-            - mountPath: /config/scenes.yaml
-              name: configuration
-              readOnly: true
-              subPath: scenes.yaml
-            - mountPath: /config/.storage/http
-              name: http-store
-              readOnly: true
-              subPath: http
       dnsPolicy: ClusterFirstWithHostNet
       hostNetwork: true
       initContainers:
         - args:
             - |
               set -eu
-              mkdir -p /config
+              mkdir -p /config/.storage
+              cp /src/config/configuration.yaml /config/configuration.yaml
+              cp /src/config/automations.yaml /config/automations.yaml
+              cp /src/config/scripts.yaml /config/scripts.yaml
+              cp /src/config/scenes.yaml /config/scenes.yaml
+              cp /src/http/http /config/.storage/http
               printf 'auth_oidc_client_id: %s\nauth_oidc_client_secret: %s\naurral_api_key: %s\n' \
                 "$OIDC_CLIENT_ID" "$OIDC_CLIENT_SECRET" "$AURRAL_API_KEY" > /config/secrets.yaml
               chmod 600 /config/secrets.yaml
@@ -145,6 +130,12 @@ spec:
           volumeMounts:
             - mountPath: /config
               name: config
+            - mountPath: /src/config
+              name: configuration
+              readOnly: true
+            - mountPath: /src/http
+              name: http-store
+              readOnly: true
       securityContext:
         seccompProfile:
           type: RuntimeDefault
