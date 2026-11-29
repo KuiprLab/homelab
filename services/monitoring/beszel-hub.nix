@@ -10,6 +10,11 @@ _: {
         };
       };
 
+      onePasswordItems.beszel-hub = {
+        metadata.namespace = "monitoring";
+        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/ewrsllnfcrw4bhjknf5yegsfpi";
+      };
+
       deployments.beszel-hub = {
         metadata.namespace = "monitoring";
         spec = {
@@ -43,9 +48,9 @@ _: {
                     value = "true";
                   }
                   {
-                    # The account is created in the UI on first start.
+                    # SSO only: the PocketBase superuser at /_/ stays the way back in.
                     name = "DISABLE_PASSWORD_AUTH";
-                    value = "false";
+                    value = "true";
                   }
                 ];
                 ports.http.containerPort = 8090;
@@ -97,6 +102,15 @@ _: {
             port = 8090;
             targetPort = 8090;
           };
+        };
+      };
+
+      pocketIDOIDCClients.beszel = {
+        metadata.namespace = "monitoring";
+        spec = {
+          name = "Beszel";
+          description = "Host monitoring";
+          callbackUrls = ["https://beszel.dev.kuipr.de/api/oauth2-redirect"];
         };
       };
 
