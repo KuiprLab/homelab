@@ -5,6 +5,20 @@ _: {
 
       serviceAccounts.traefik.metadata.namespace = "traefik";
 
+      persistentVolumeClaims.traefik-acme = {
+        metadata.namespace = "traefik";
+        spec = {
+          accessModes = ["ReadWriteOnce"];
+          storageClassName = "local-path";
+          resources.requests.storage = "1Gi";
+        };
+      };
+
+      onePasswordItems.traefik-acme = {
+        metadata.namespace = "traefik";
+        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/q34earjholgto7umyqvwmxh3ze";
+      };
+
       clusterRoles.traefik.rules = [
         {
           apiGroups = [""];
@@ -68,7 +82,18 @@ _: {
                   # Unprivileged ports: the Service publishes 80 and 443 on top of them.
                   "--entrypoints.web.address=:8000"
                   "--entrypoints.websecure.address=:8443"
+                  # Redirect by port, not by entrypoint: websecure listens on 8443 in the pod.
+                  "--entrypoints.web.http.redirections.entrypoint.to=:443"
+                  "--entrypoints.web.http.redirections.entrypoint.scheme=https"
+                  "--entrypoints.web.http.redirections.entrypoint.permanent=true"
+                  "--entrypoints.websecure.http.tls.certresolver=letsencrypt"
+                  "--entrypoints.websecure.http.tls.domains[0].main=dev.kuipr.de"
+                  "--entrypoints.websecure.http.tls.domains[0].sans=*.dev.kuipr.de"
                   "--entrypoints.traefik.address=:8080"
+                  "--certificatesresolvers.letsencrypt.acme.email=62436912+frostplexx@users.noreply.github.com"
+                  "--certificatesresolvers.letsencrypt.acme.storage=/data/acme.json"
+                  "--certificatesresolvers.letsencrypt.acme.dnsChallenge.provider=bunny"
+                  "--certificatesresolvers.letsencrypt.acme.dnsChallenge.resolvers=1.1.1.1:53,9.9.9.9:53"
                   "--providers.kubernetesingress=true"
                   "--providers.kubernetesingress.ingressclass=traefik"
                   "--providers.kubernetesingress.ingressendpoint.publishedservice=traefik/traefik"
@@ -79,11 +104,27 @@ _: {
                   "--global.checknewversion=false"
                   "--global.sendanonymoususage=false"
                 ];
+                env = [
+                  {
+                    # DNS-01 through the Bunny API; the wildcard needs no inbound port.
+                    name = "BUNNY_API_KEY";
+                    valueFrom.secretKeyRef = {
+                      name = "traefik-acme";
+                      key = "BUNNY_API_KEY";
+                    };
+                  }
+                ];
                 ports = {
                   web.containerPort = 8000;
                   websecure.containerPort = 8443;
                   traefik.containerPort = 8080;
                 };
+                volumeMounts = [
+                  {
+                    name = "acme";
+                    mountPath = "/data";
+                  }
+                ];
                 securityContext = {
                   allowPrivilegeEscalation = false;
                   readOnlyRootFilesystem = true;
@@ -108,6 +149,13 @@ _: {
                   };
                 };
               };
+              volumes = [
+                {
+                  # Let's Encrypt rate-limits duplicates: acme.json must survive restarts.
+                  name = "acme";
+                  persistentVolumeClaim.claimName = "traefik-acme";
+                }
+              ];
             };
           };
         };

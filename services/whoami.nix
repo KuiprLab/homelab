@@ -66,6 +66,8 @@ _: {
         metadata.namespace = "whoami";
         spec = {
           ingressClassName = "traefik";
+          # Serves the wildcard certificate from acme.json over SNI.
+          tls = [{hosts = ["whoami.dev.kuipr.de"];}];
           rules = [
             {
               host = "whoami.dev.kuipr.de";

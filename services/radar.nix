@@ -98,6 +98,8 @@ _: {
         metadata.namespace = "radar";
         spec = {
           ingressClassName = "traefik";
+          # Serves the wildcard certificate from acme.json over SNI.
+          tls = [{hosts = ["radar.dev.kuipr.de"];}];
           rules = [
             {
               host = "radar.dev.kuipr.de";
