@@ -72,6 +72,9 @@ _: {
           "--certificatesresolvers.letsencrypt.acme.storage=/data/acme.json"
           "--certificatesresolvers.letsencrypt.acme.dnsChallenge.provider=bunny"
           "--certificatesresolvers.letsencrypt.acme.dnsChallenge.resolvers=1.1.1.1:53,9.9.9.9:53"
+          # UniFi serves a self-signed certificate and Traefik ignores a
+          # serverstransport annotation from another provider.
+          "--serversTransport.insecureSkipVerify=true"
           "--providers.file.directory=/etc/traefik/dynamic"
           "--providers.file.watch=true"
         ];

@@ -21,13 +21,28 @@ in {
         stringData.password = "trust";
       };
 
+      # Devices only need the inform port on the LAN address.
+      services.unifi-inform = {
+        metadata.namespace = "unifi";
+        spec = {
+          type = "LoadBalancer";
+          selector = {
+            "app.kubernetes.io/instance" = "unifi";
+            "app.kubernetes.io/name" = "unifi-os";
+          };
+          ports.inform = {
+            port = 8080;
+            targetPort = 8080;
+          };
+        };
+      };
+
       ingresses.unifi = {
         metadata = {
           namespace = "unifi";
           annotations = {
             # UniFi serves a self-signed certificate.
             "traefik.ingress.kubernetes.io/service.serversscheme" = "https";
-            "traefik.ingress.kubernetes.io/service.serverstransport" = "unifi-insecure@file";
           };
         };
         spec = {
@@ -116,7 +131,9 @@ in {
           # Address the devices use to reach the controller. The Service is a
           # LoadBalancer, so k3s servicelb answers on the node address.
           uosSystemIP = constants.lanIp;
-          service.type = "LoadBalancer";
+          # 443 stays inside: the node already publishes 443 for Traefik, and
+          # servicelb binds hostPort equal to the service port.
+          service.type = "ClusterIP";
           udpService.type = "LoadBalancer";
           storage.statefulset = {
             storageClassName = "local-path";

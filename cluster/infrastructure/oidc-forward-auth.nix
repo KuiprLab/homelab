@@ -37,12 +37,6 @@ in {
         data = {
           "oidc.yml" = dynamic;
           # UniFi serves a self-signed certificate on 443.
-          "transports.yml" = ''
-            http:
-              serversTransports:
-                unifi-insecure:
-                  insecureSkipVerify: true
-          '';
         };
       };
 
