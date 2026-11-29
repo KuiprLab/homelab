@@ -40,7 +40,20 @@ spec:
             - name: GOTIFY_OIDC_ISSUER
               value: https://id.dev.kuipr.de
             - name: GOTIFY_OIDC_CLIENTID
-              value: gotify
+              valueFrom:
+                secretKeyRef:
+                  key: client_id
+                  name: gotify-oidc-credentials
+            - name: GOTIFY_OIDC_CLIENTSECRET
+              valueFrom:
+                secretKeyRef:
+                  key: client_secret
+                  name: gotify-oidc-credentials
+            - name: GOTIFY_DEFAULTUSER_PASS
+              valueFrom:
+                secretKeyRef:
+                  key: GOTIFY_DEFAULTUSER_PASS
+                  name: gotify
             - name: GOTIFY_OIDC_REDIRECTURL
               value: https://gotify.dev.kuipr.de/auth/oidc/callback
             - name: GOTIFY_OIDC_AUTOREGISTER
@@ -57,9 +70,6 @@ spec:
               value: openid,profile,email,groups
             - name: GOTIFY_OIDC_AUTO_REDIRECT
               value: "true"
-          envFrom:
-            - secretRef:
-                name: gotify
           image: docker.io/gotify/server:3.1.1@sha256:44fc5bbd1c0618878e33073d38c2c13126b48f245c3fe12236b1da48eb203b86
           livenessProbe:
             httpGet:
@@ -168,3 +178,17 @@ metadata:
   namespace: monitoring
 spec:
   itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/55jzhuryogagtntvhctcs5gh4y
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: gotify
+  name: gotify
+  namespace: monitoring
+spec:
+  callbackUrls:
+    - https://gotify.dev.kuipr.de/auth/oidc/callback
+  description: Push notifications
+  name: Gotify
