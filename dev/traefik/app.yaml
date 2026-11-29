@@ -28,6 +28,9 @@ spec:
         - args:
             - --entrypoints.web.address=:8000
             - --entrypoints.websecure.address=:8443
+            - --entrypoints.websecure.transport.respondingTimeouts.readTimeout=0
+            - --entrypoints.websecure.transport.respondingTimeouts.idleTimeout=600s
+            - --entrypoints.web.transport.respondingTimeouts.readTimeout=0
             - --entrypoints.web.http.redirections.entrypoint.to=:443
             - --entrypoints.web.http.redirections.entrypoint.scheme=https
             - --entrypoints.web.http.redirections.entrypoint.permanent=true
