@@ -7,7 +7,7 @@ _: {
         kubernetes-helm
         kustomize
         kubectx
-        k9s
+        sofka
         stern
         yq-go
       ];
