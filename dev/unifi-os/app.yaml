@@ -922,7 +922,6 @@ metadata:
     kubenix/k8s-version: "1.36"
     kubenix/project-name: unifi-os
     traefik.ingress.kubernetes.io/service.serversscheme: https
-    traefik.ingress.kubernetes.io/service.serverstransport: unifi-insecure@file
   name: unifi
   namespace: unifi
 spec:
