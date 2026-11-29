@@ -38,7 +38,7 @@ spec:
             - name: GOTIFY_OIDC_ENABLED
               value: "true"
             - name: GOTIFY_OIDC_ISSUER
-              value: https://pocket-id.dev.kuipr.de
+              value: https://id.dev.kuipr.de
             - name: GOTIFY_OIDC_CLIENTID
               value: gotify
             - name: GOTIFY_OIDC_REDIRECTURL

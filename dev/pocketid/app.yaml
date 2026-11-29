@@ -128,7 +128,7 @@ spec:
             pathType: Prefix
   tls:
     - hosts:
-        - dev.kuipr.de
+        - id.dev.kuipr.de
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
