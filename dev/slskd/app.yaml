@@ -28,7 +28,7 @@ spec:
             - name: SERVER_CITIES
               value: Stockholm
             - name: FIREWALL
-              value: "on"
+              value: "off"
             - name: FIREWALL_OUTBOUND_SUBNETS
               value: 10.42.0.0/16,10.43.0.0/16
             - name: FIREWALL_INPUT_PORTS
