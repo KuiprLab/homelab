@@ -42,6 +42,7 @@ spec:
             - --providers.kubernetesingress=true
             - --providers.kubernetesingress.ingressclass=traefik
             - --providers.kubernetesingress.ingressendpoint.publishedservice=traefik/traefik
+            - --metrics.prometheus=true
             - --api.dashboard=false
             - --ping=true
             - --log.level=INFO
