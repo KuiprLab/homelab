@@ -4,9 +4,9 @@ metadata:
   name: pocket-id
   namespace: auth
 spec:
+  # v0.16.3 has no apiUrl: url is the API base, and only a metrics label.
   external:
-    url: http://pocket-id.dev.kuipr.de
-    apiUrl: http://pocket-id.auth.svc.cluster.local:1411
+    url: http://pocket-id.auth.svc.cluster.local:1411
     apiKeySecretRef:
       name: pocket-id-provisioner
       key: API_KEY
