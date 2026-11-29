@@ -88,9 +88,10 @@ _: {
                     value = "";
                   }
                   {
-                    # 10s per item trips the service account rate limit.
+                    # The account allows 1000 reads a day across all tokens. 11 items
+                    # polled every 600 s would spend 1584, so 3600 s leaves headroom.
                     name = "POLLING_INTERVAL";
-                    value = "600";
+                    value = "3600";
                   }
                   {
                     # Restarts consuming Deployments when a Secret changes.

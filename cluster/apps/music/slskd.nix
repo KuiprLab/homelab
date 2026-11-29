@@ -23,6 +23,8 @@ in {
                 gluetun = gluetun.container {
                   port = 5030;
                   vpnPort = 47594;
+                  # Placeholder phase: no tunnel, so nothing may be filtered either.
+                  firewallState = "off";
                 };
                 slskd = {
                   image = "docker.io/slskd/slskd:latest@sha256:d0963a3e5b16facd295bf4f2156dad0182f246b1b21a032cae12f5494c694843";

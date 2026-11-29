@@ -18,11 +18,15 @@ let
     }
   ];
 
-  firewall = port: vpnPort:
+  firewall = {
+    port,
+    vpnPort,
+    state,
+  }:
     [
       {
         name = "FIREWALL";
-        value = "on";
+        value = state;
       }
       {
         # Cluster DNS, the API server and Traefik all sit in these ranges.
@@ -56,10 +60,16 @@ in {
   container = {
     port,
     vpnPort ? null,
+    firewallState ? "on",
   }: {
     name = "gluetun";
     inherit image;
-    env = provider ++ firewall port vpnPort;
+    env =
+      provider
+      ++ firewall {
+        inherit port vpnPort;
+        state = firewallState;
+      };
     envFrom = [{secretRef.name = "gluetun";}];
     securityContext.capabilities.add = ["NET_ADMIN"];
     ports.health.containerPort = 9999;

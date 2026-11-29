@@ -14,7 +14,11 @@ in {
               automountServiceAccountToken = false;
               securityContext.seccompProfile.type = "RuntimeDefault";
               containers = {
-                gluetun = gluetun.container {port = 8484;};
+                gluetun = gluetun.container {
+                  port = 8484;
+                  # Placeholder phase: no tunnel, so nothing may be filtered either.
+                  firewallState = "off";
+                };
                 tidarr = {
                   image = "docker.io/cstaelen/tidarr:latest";
                   env = [
@@ -29,6 +33,11 @@ in {
                     {
                       name = "PGID";
                       value = "100";
+                    }
+                    {
+                      # /shared is a hostPath: a half-installed pnpm there poisons every start.
+                      name = "COREPACK_HOME";
+                      value = "/tmp/corepack";
                     }
                   ];
                   ports.http.containerPort = 8484;
@@ -75,6 +84,10 @@ in {
                   };
                 }
                 gluetun.volume
+                {
+                  name = "corepack";
+                  emptyDir = {};
+                }
               ];
             };
           };

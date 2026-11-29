@@ -9,7 +9,7 @@ _: {
         # tidarr stay unready. Replace with a OnePasswordItem once the Mullvad keys
         # are in the vault.
         stringData = {
-          WIREGUARD_PRIVATE_KEY = "placeholder";
+          WIREGUARD_PRIVATE_KEY = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
           WIREGUARD_ADDRESSES = "10.64.0.1/32";
         };
       };
