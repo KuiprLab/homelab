@@ -22,7 +22,7 @@ spec:
       containers:
         - env:
             - name: APP_URL
-              value: https://pocket-id.dev.kuipr.de
+              value: https://id.dev.kuipr.de
             - name: STATIC_API_KEY
               valueFrom:
                 secretKeyRef:
@@ -116,7 +116,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: pocket-id.dev.kuipr.de
+    - host: id.dev.kuipr.de
       http:
         paths:
           - backend:
