@@ -90,6 +90,7 @@ metadata:
   annotations:
     kubenix/k8s-version: "1.36"
     kubenix/project-name: multi-scrobbler
+    traefik.ingress.kubernetes.io/router.middlewares: scrobble-auth@file
   name: multi-scrobbler
   namespace: music
 spec:

@@ -43,6 +43,10 @@ spec:
             - --certificatesresolvers.letsencrypt.acme.dnsChallenge.provider=bunny
             - --certificatesresolvers.letsencrypt.acme.dnsChallenge.resolvers=1.1.1.1:53,9.9.9.9:53
             - --providers.kubernetesingress=true
+            - --providers.file.directory=/etc/traefik/dynamic
+            - --providers.file.watch=true
+            - --experimental.plugins.traefik-oidc-auth.moduleName=github.com/sevensolutions/traefik-oidc-auth
+            - --experimental.plugins.traefik-oidc-auth.version=v0.23.0
             - --providers.kubernetesingress.ingressclass=traefik
             - --providers.kubernetesingress.ingressendpoint.publishedservice=traefik/traefik
             - --api.dashboard=false
@@ -90,6 +94,14 @@ spec:
           volumeMounts:
             - mountPath: /data
               name: acme
+            - mountPath: /etc/traefik/dynamic
+              name: dynamic
+            - mountPath: /secrets/slskd
+              name: slskd-oidc
+              readOnly: true
+            - mountPath: /secrets/scrobble
+              name: scrobble-oidc
+              readOnly: true
       securityContext:
         runAsGroup: 65532
         runAsNonRoot: true
@@ -101,6 +113,15 @@ spec:
         - name: acme
           persistentVolumeClaim:
             claimName: traefik-acme
+        - configMap:
+            name: traefik-dynamic
+          name: dynamic
+        - name: slskd-oidc
+          secret:
+            secretName: slskd-oidc-credentials
+        - name: scrobble-oidc
+          secret:
+            secretName: scrobble-oidc-credentials
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

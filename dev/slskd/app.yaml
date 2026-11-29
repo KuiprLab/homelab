@@ -88,6 +88,7 @@ metadata:
   annotations:
     kubenix/k8s-version: "1.36"
     kubenix/project-name: slskd
+    traefik.ingress.kubernetes.io/router.middlewares: slskd-auth@file
   name: slskd
   namespace: music
 spec:
