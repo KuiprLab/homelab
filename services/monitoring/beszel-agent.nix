@@ -1,0 +1,78 @@
+_: {
+  # One agent per node, on the host network so it can read the node's own
+  # /proc and /sys. It dials out to the hub, so no host port is published.
+  flake.k8sModules.beszel-agent = _: {
+    kubernetes.resources = {
+      onePasswordItems.beszel-agent = {
+        metadata.namespace = "monitoring";
+        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/qjl4acr7caz2ogtvghqdwudanm";
+      };
+
+      daemonSets.beszel-agent = {
+        metadata.namespace = "monitoring";
+        spec = {
+          selector.matchLabels.app = "beszel-agent";
+          template = {
+            metadata.labels.app = "beszel-agent";
+            spec = {
+              hostNetwork = true;
+              hostPID = true;
+              automountServiceAccountToken = false;
+              tolerations = [
+                {
+                  key = "node-role.kubernetes.io/control-plane";
+                  operator = "Exists";
+                  effect = "NoSchedule";
+                }
+              ];
+              containers.beszel-agent = {
+                image = "docker.io/henrygd/beszel-agent:0.21.2";
+                env = [
+                  {
+                    name = "HUB_URL";
+                    value = "http://beszel-hub.monitoring.svc.cluster.local:8090";
+                  }
+                  {
+                    # The hub public key, derived from id_ed25519 in beszel-hub-data.
+                    # It changes if that volume is lost, so regenerate it then.
+                    name = "KEY";
+                    value = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMN5wvtbJOlzShhRHgW/NFTrAJUfqH7QoqF3TvCj7P0o";
+                  }
+                  {
+                    # Optional: the agent starts before the token exists and retries.
+                    name = "TOKEN";
+                    valueFrom.secretKeyRef = {
+                      name = "beszel-agent";
+                      key = "TOKEN";
+                      optional = true;
+                    };
+                  }
+                  {
+                    name = "LISTEN";
+                    value = "45876";
+                  }
+                ];
+                ports.extra.containerPort = 45876;
+                securityContext = {
+                  allowPrivilegeEscalation = false;
+                  readOnlyRootFilesystem = true;
+                  capabilities.drop = ["ALL"];
+                };
+                resources = {
+                  requests = {
+                    cpu = "10m";
+                    memory = "32Mi";
+                  };
+                  limits = {
+                    cpu = "200m";
+                    memory = "128Mi";
+                  };
+                };
+              };
+            };
+          };
+        };
+      };
+    };
+  };
+}
