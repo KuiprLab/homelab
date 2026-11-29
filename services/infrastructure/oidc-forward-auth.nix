@@ -43,7 +43,7 @@ in {
             clientID = "${app}-forward-auth";
             name = "${app} forward auth";
             pkceEnabled = true;
-            callbackUrls = ["https://${host}/oauth2/callback"];
+            callbackUrls = ["https://${host}/oidc/callback"];
           };
         })
       apps;
