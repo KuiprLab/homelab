@@ -40,7 +40,7 @@ _: {
                   {
                     # Must match the Ingress host, or the OIDC redirects point elsewhere.
                     name = "APP_URL";
-                    value = "https://pocket-id.dev.kuipr.de";
+                    value = "https://id.dev.kuipr.de";
                   }
                   {
                     # Admin API key for declarative setups; the operator uses the same Secret.
@@ -106,7 +106,7 @@ _: {
           tls = [{hosts = ["dev.kuipr.de"];}];
           rules = [
             {
-              host = "pocket-id.dev.kuipr.de";
+              host = "id.dev.kuipr.de";
               http.paths = [
                 {
                   path = "/";
