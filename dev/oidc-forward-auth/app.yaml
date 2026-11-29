@@ -45,7 +45,7 @@ metadata:
   namespace: traefik
 spec:
   callbackUrls:
-    - https://scrobble.dev.kuipr.de/oauth2/callback
+    - https://scrobble.dev.kuipr.de/oidc/callback
   clientID: scrobble-forward-auth
   name: scrobble forward auth
   pkceEnabled: true
@@ -60,7 +60,7 @@ metadata:
   namespace: traefik
 spec:
   callbackUrls:
-    - https://slskd.dev.kuipr.de/oauth2/callback
+    - https://slskd.dev.kuipr.de/oidc/callback
   clientID: slskd-forward-auth
   name: slskd forward auth
   pkceEnabled: true
