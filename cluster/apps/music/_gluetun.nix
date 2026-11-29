@@ -1,4 +1,7 @@
 let
+  # Off until the Mullvad keys live in 1Password. A Wireguard config with a bogus
+  # key still takes over the route table, which kills DNS for the whole pod.
+  enable = false;
   # Both pods share the pod network namespace, so gluetun sits next to the app and
   # its iptables rules drop anything that does not leave through the tunnel.
   image = "ghcr.io/qdm12/gluetun@sha256:6d21823e204e99adbb0aa811105504514d16150cc5299f443f191c28792fcf4b";
@@ -55,7 +58,7 @@ let
       ]
     );
 in {
-  inherit image;
+  inherit enable image;
 
   container = {
     port,

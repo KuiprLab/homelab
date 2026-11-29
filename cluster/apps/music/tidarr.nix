@@ -1,4 +1,4 @@
-_: let
+{lib, ...}: let
   gluetun = import ./_gluetun.nix;
 in {
   flake.k8sModules.tidarr = _: {
@@ -13,82 +13,86 @@ in {
             spec = {
               automountServiceAccountToken = false;
               securityContext.seccompProfile.type = "RuntimeDefault";
-              containers = {
-                gluetun = gluetun.container {
-                  port = 8484;
-                  # Placeholder phase: no tunnel, so nothing may be filtered either.
-                  firewallState = "off";
-                };
-                tidarr = {
-                  image = "docker.io/cstaelen/tidarr:latest";
-                  env = [
-                    {
-                      name = "TZ";
-                      value = "Europe/Berlin";
-                    }
-                    {
-                      name = "PUID";
-                      value = "1000";
-                    }
-                    {
-                      name = "PGID";
-                      value = "100";
-                    }
-                    {
-                      # /shared is a hostPath: a half-installed pnpm there poisons every start.
-                      name = "COREPACK_HOME";
-                      value = "/tmp/corepack";
-                    }
-                  ];
-                  ports.http.containerPort = 8484;
-                  volumeMounts = [
-                    {
-                      name = "config";
-                      mountPath = "/shared";
-                    }
-                    {
-                      name = "music";
-                      mountPath = "/music";
-                    }
-                  ];
-                  readinessProbe.httpGet = {
-                    path = "/";
+              containers =
+                lib.optionalAttrs gluetun.enable {
+                  gluetun = gluetun.container {
                     port = 8484;
                   };
-                  resources = {
-                    requests = {
-                      cpu = "10m";
-                      memory = "128Mi";
+                }
+                // {
+                  tidarr = {
+                    image = "docker.io/cstaelen/tidarr:latest";
+                    env = [
+                      {
+                        name = "TZ";
+                        value = "Europe/Berlin";
+                      }
+                      {
+                        name = "PUID";
+                        value = "1000";
+                      }
+                      {
+                        name = "PGID";
+                        value = "100";
+                      }
+                      {
+                        # /shared is a hostPath: a half-installed pnpm there poisons every start.
+                        name = "COREPACK_HOME";
+                        value = "/tmp/corepack";
+                      }
+                    ];
+                    ports.http.containerPort = 8484;
+                    volumeMounts = [
+                      {
+                        name = "config";
+                        mountPath = "/shared";
+                      }
+                      {
+                        name = "music";
+                        mountPath = "/music";
+                      }
+                    ];
+                    readinessProbe.httpGet = {
+                      path = "/";
+                      port = 8484;
                     };
-                    limits = {
-                      cpu = "500m";
-                      memory = "512Mi";
+                    resources = {
+                      requests = {
+                        cpu = "10m";
+                        memory = "128Mi";
+                      };
+                      limits = {
+                        cpu = "500m";
+                        memory = "512Mi";
+                      };
                     };
                   };
                 };
-              };
 
-              volumes = [
-                {
-                  name = "config";
-                  hostPath = {
-                    path = "/media/data/tidarr/config";
-                    type = "DirectoryOrCreate";
-                  };
-                }
-                {
-                  name = "music";
-                  hostPath = {
-                    path = "/media/data/music";
-                    type = "DirectoryOrCreate";
-                  };
-                }
-                gluetun.volume
-                {
-                  name = "corepack";
-                  emptyDir = {};
-                }
-              ];
+              volumes =
+                [
+                  {
+                    name = "config";
+                    hostPath = {
+                      path = "/media/data/tidarr/config";
+                      type = "DirectoryOrCreate";
+                    };
+                  }
+                  {
+                    name = "music";
+                    hostPath = {
+                      path = "/media/data/music";
+                      type = "DirectoryOrCreate";
+                    };
+                  }
+                ]
+                ++ lib.optional gluetun.enable gluetun.volume
+                ++ [
+                  {
+                    name = "corepack";
+                    emptyDir = {};
+                  }
+                ];
             };
           };
         };
