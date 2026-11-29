@@ -1,0 +1,101 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: tidarr
+  name: tidarr
+  namespace: music
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tidarr
+  template:
+    metadata:
+      labels:
+        app: tidarr
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: TZ
+              value: Europe/Berlin
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "100"
+          image: docker.io/cstaelen/tidarr:latest
+          name: tidarr
+          ports:
+            - containerPort: 8484
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8484
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 10m
+              memory: 128Mi
+          volumeMounts:
+            - mountPath: /shared
+              name: config
+            - mountPath: /music
+              name: music
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - hostPath:
+            path: /media/data/tidarr/config
+            type: DirectoryOrCreate
+          name: config
+        - hostPath:
+            path: /media/data/music
+            type: DirectoryOrCreate
+          name: music
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: tidarr
+  name: tidarr
+  namespace: music
+spec:
+  ports:
+    - name: http
+      port: 8484
+      targetPort: 8484
+  selector:
+    app: tidarr
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: tidarr
+  name: tidarr
+  namespace: music
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: tidarr.dev.kuipr.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: tidarr
+                port:
+                  number: 8484
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - tidarr.dev.kuipr.de

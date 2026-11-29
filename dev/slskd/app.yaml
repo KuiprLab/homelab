@@ -1,0 +1,119 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: slskd
+  name: slskd
+  namespace: music
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: slskd
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: slskd
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: TZ
+              value: Europe/Berlin
+            - name: SLSKD_REMOTE_CONFIGURATION
+              value: "true"
+          image: docker.io/slskd/slskd:latest@sha256:d0963a3e5b16facd295bf4f2156dad0182f246b1b21a032cae12f5494c694843
+          name: slskd
+          ports:
+            - containerPort: 5030
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 5030
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 10m
+              memory: 128Mi
+          volumeMounts:
+            - mountPath: /app
+              name: app
+            - mountPath: /app/downloads
+              name: downloads
+            - mountPath: /app/slskd.yml
+              name: config
+              readOnly: true
+              subPath: SLSKD_YML
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - hostPath:
+            path: /var/lib/slskd
+            type: DirectoryOrCreate
+          name: app
+        - hostPath:
+            path: /home/daniel/slskd-downloads
+            type: DirectoryOrCreate
+          name: downloads
+        - name: config
+          secret:
+            secretName: slskd
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: slskd
+  name: slskd
+  namespace: music
+spec:
+  ports:
+    - name: http
+      port: 5030
+      targetPort: 5030
+  selector:
+    app: slskd
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: slskd
+  name: slskd
+  namespace: music
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: slskd.dev.kuipr.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: slskd
+                port:
+                  number: 5030
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - slskd.dev.kuipr.de
+---
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: slskd
+  name: slskd
+  namespace: music
+spec:
+  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/jscsa6u6oafdrokxjgxbkhojei
