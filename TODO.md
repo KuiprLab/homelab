@@ -1,6 +1,72 @@
-- [x] Get K3s up and running with a super basic cluster
-- [x] Bootstrap FluxCD. Make the process NixOps/GitOps
-- [x] Make a plan on how to go from nix -> yaml config files
-- [x] Learn how to use FluxCD, Helm charts and kustomize 
-- [x] Learn about networking in Kubernetes
-- [ ] Do secrets through 1Password Operator
+# Migration TODO
+
+What still runs in the old repository and where it belongs here.
+
+The split rule: a thing that becomes a Kubernetes object goes to `cluster/apps/<namespace>/`. A thing the node must
+have before kubelet can start, or that owns a host resource, stays a NixOS unit under `modules/nixos/`.
+
+- [x] k3s node, Flux, rendered manifests
+- [x] Traefik with ACME, Pocket ID, 1Password operator, Radar, whoami
+- [x] Gotify, iGotify, Beszel, Home Assistant
+- [x] Music: aurral, tidarr, koito, slskd, multi-scrobbler, samba (navidrome and subtidal missing)
+- [ ] Everything below
+
+## Workloads for the cluster
+
+| service | old repo | port | notes |
+|---|---|---|---|
+| navidrome | `services/music/navidrome.nix` | 4533 | Library at `/media/data/music`, so `hostPath` like the rest of the music stack. Needs a scan of the same tree slskd writes to. |
+| subtidal | `services/music/subtidal.nix` | 8000 | Sits next to tidarr; both talk to the same Tidal account. |
+| paperless | `services/paperless/paperless.nix` | 8000 | Needs three objects: `paperless`, `ollama` (1118), `paperless-backup`. Consume directory on the node. |
+| upsnap | `services/upsnap.nix` | 8090 | Wake-on-LAN. Needs the LAN broadcast domain, so `hostNetwork` or a MAC-aware broadcast from a pod will not reach sleeping hosts. Test before porting. |
+| unifi | `services/infrastructure/unifi.nix` | 8443 | UniFi OS server. Large: check memory against the node before scheduling it. |
+
+### gluetun
+
+`services/gluetun.nix` is a VPN container that slskd and tidarr route through with `network_mode = "container:gluetun"`.
+Kubernetes has no cross-pod netns sharing. Two options:
+
+1. Add gluetun as a second container in the slskd and tidarr pods, so they share the pod network namespace. Closest to
+   the current behaviour and needs no proxy.
+2. Keep gluetun as its own pod and point both apps at its HTTP proxy.
+
+Option 1 is the direct port. It costs one more container per pod and makes the readiness gates more complex.
+
+## Stays a NixOS unit
+
+- **technitium** (`services/technitium.nix`) — authoritative DNS for the LAN. It cannot live in the cluster: pods need
+  DNS to start, and Technitium answers that DNS. Port it to `modules/nixos/common/` as a host unit, or decide that a
+  second host runs it.
+- **restic** (`services/backup/restic.nix`) — backs up to `b2:kuipr-restic` with a prune timer and a verify timer.
+- **btrfs-snapshots** (`services/backup/btrfs-snapshots.nix`) — read-only snapshots per filesystem.
+
+Both backup units currently cover host paths. Once the cluster holds state, they must also cover the PVCs listed in the
+next section.
+
+## Cluster gaps before cutover
+
+- [ ] Back up the volumes that now hold state: `pocket-id-data`, `gotify-data`, `beszel-hub-data`, `traefik-acme`,
+      `homeassistant-config`, and the music hostPaths. A `local-path` PVC lives under
+      `/var/lib/rancher/k3s/storage`, so the restic unit can take it as a path.
+- [ ] Forward auth for tidarr. Its OIDC env crash-loops on `pnpm CLI is missing at /shared/.local/share/pnpm`; the
+      plugin gate avoids that entirely.
+- [ ] 1Password operator polls at 300 s to stay under the service-account rate limit. Decide whether to keep it or
+      move the remaining items to plain `Secret` objects.
+- [ ] `OnePasswordItem/auth/pocket-id` still reports `Ready=False` from the old rate limiting, though its Secret is
+      valid.
+- [ ] Secrets for the remaining music apps: `samaba` password rotation and the Koito API key that multi-scrobbler
+      needs. Dev has an empty Koito database, so its key must be created there.
+- [ ] Decide whether aurral and tidarr keep their own OIDC or move behind the forward-auth gate with the rest.
+
+## Prod cutover
+
+- [ ] Move Technitium off the old host before the switch. Nothing else on the LAN resolves without it.
+- [ ] Point comin on sorbet at this repository, then push a signed commit to `main`.
+- [ ] Move the ext/int DNS records as each service lands.
+- [ ] Delete `services/` in the old repository once sorbet boots from this one.
+
+## Dropped on purpose
+
+- **lldap** — replaced by Pocket ID.
+- **podman-proxy-network** — the k3s pod network replaces it.
+- **exit-node** — Pangolin newt covers the tunnel role.
