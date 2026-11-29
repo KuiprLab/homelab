@@ -40,7 +40,7 @@ spec:
             - name: WATCH_NAMESPACE
               value: ""
             - name: POLLING_INTERVAL
-              value: "600"
+              value: "3600"
             - name: AUTO_RESTART
               value: "true"
             - name: OP_SERVICE_ACCOUNT_TOKEN
