@@ -1,7 +1,7 @@
 _: {
   flake.eclairNixosModules.beszelAgent = {config, ...}: {
     sops.secrets."beszel/agent" = {
-      sopsFile = ../../secrets/eclair/beszel-agent;
+      sopsFile = ../../../secrets/eclair/beszel-agent;
       format = "binary";
       key = "";
       owner = "root";

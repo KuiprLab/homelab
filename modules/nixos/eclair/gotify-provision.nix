@@ -1,5 +1,5 @@
 _: let
-  mkProvision = import ../../apps/gotify-provision/_module.nix;
+  mkProvision = import ../../../apps/gotify-provision/_module.nix;
 in {
   flake.eclairNixosModules.gotifyProvision = mkProvision {
     apps = {

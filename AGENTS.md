@@ -3,18 +3,28 @@ This is the monorepo of a nix based homelab.
 # Layout
 
 ```
-hosts/<host>/      per-machine configuration (sorbet, eclair, crossaint)
-modules/flake/     flake-parts plumbing: systems, checks, formatting
-services/          third-party services you configure
-pkgs/              third-party software you package
-apps/              source for services and tools, colocated with their _package.nix and _module.nix
-secrets/           sops-encrypted, kept central on purpose
-docs/              (planned) runbooks and decision records
+hosts/<host>/         per-machine configuration (sorbet, eclair, crossaint)
+cluster/              everything rendered to Kubernetes YAML
+  infrastructure/     cluster-wide: traefik, onepassword, forward auth, flux
+  apps/               one directory per namespace: auth, music, monitoring
+modules/
+  flake/              flake-parts plumbing: systems, checks, formatting
+  nixos/common/       NixOS modules for every host
+  nixos/eclair/       NixOS modules only eclair runs
+  nixos/pangolin/     the tunnel: newt on every host, the server on eclair
+  host.nix            shared host baseline and the homelab options
+pkgs/                 third-party software you package
+apps/                 source for services and tools, colocated with their _package.nix and _module.nix
+secrets/              sops-encrypted, kept central on purpose
+docs/                 (planned) runbooks and decision records
 ```
 
-All .nix files under hosts/, modules/ and services/ are auto-imported by import-tree as flake-parts modules (following
-the dendritic pattern). Any path containing /_ is skipped — that is how a directory keeps helper files next to its
-module without them being evaluated as flake-parts modules.
+The split answers one question: does the thing become a Kubernetes object or a NixOS unit? `cluster/` never feeds a
+NixOS option, `modules/nixos/` never feeds kubenix.
+
+All .nix files under apps/, hosts/, cluster/ and modules/ are auto-imported by import-tree as flake-parts modules
+(following the dendritic pattern). Any path containing /_ is skipped — that is how a directory keeps helper files next
+to its module without them being evaluated as flake-parts modules.
 
 Service modules contribute to the flake via:
 

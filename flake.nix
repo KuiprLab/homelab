@@ -47,7 +47,7 @@
     (inputs.import-tree [
       ./apps
       ./hosts
+      ./cluster
       ./modules
-      ./services
     ]);
 }

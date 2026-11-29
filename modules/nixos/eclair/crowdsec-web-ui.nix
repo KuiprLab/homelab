@@ -25,7 +25,7 @@ in {
     };
   in {
     sops.secrets."crowdsec-web-ui" = {
-      sopsFile = ../../secrets/shared/crowdsec-web-ui.env;
+      sopsFile = ../../../secrets/shared/crowdsec-web-ui.env;
       format = "dotenv";
       key = "";
       owner = "root";

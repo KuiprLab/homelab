@@ -12,7 +12,7 @@
 
     configDir = "/var/lib/pangolin/config";
     lapiKeyFile = "/var/lib/pangolin/crowdsec-lapi-key";
-    files = import ./server-files.nix {
+    files = import ./_server-files.nix {
       inherit pkgs;
       inherit (constants) baseDomain dashboardDomain podmanBridgeGateway tolerance;
     };

@@ -36,8 +36,8 @@
       ];
 
       # Both keys: merges are signed by GitHub, not by the user.
-      gpgPublicKeyPaths = ["${../keys/github-web-flow.asc}"];
-      sshAllowedSignersPath = "${../keys/allowed_signers}";
+      gpgPublicKeyPaths = ["${../../../keys/github-web-flow.asc}"];
+      sshAllowedSignersPath = "${../../../keys/allowed_signers}";
 
       postDeploymentCommand = "${pkgs.writeShellApplication {
         name = "comin-notify";

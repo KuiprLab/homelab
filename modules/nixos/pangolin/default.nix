@@ -4,7 +4,7 @@
   ...
 }: let
   constants = config.flake.constants;
-  resources = import ./_pangolin/resources.nix {
+  resources = import ./_resources.nix {
     inherit lib;
     vhosts = config.flake.pangolinVirtualHosts;
     hostRoutes = config.flake.pangolinHostResources;
@@ -15,9 +15,9 @@
   };
 in {
   imports = [
-    ./_pangolin/options.nix
-    (import ./_pangolin/server.nix {inherit constants;})
-    (import ./_pangolin/newt.nix {inherit constants resources;})
+    ./_options.nix
+    (import ./_server.nix {inherit constants;})
+    (import ./_newt.nix {inherit constants resources;})
   ];
 
   config.flake = {

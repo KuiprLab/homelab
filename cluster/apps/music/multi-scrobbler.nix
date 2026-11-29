@@ -1,5 +1,8 @@
 _: {
   flake.k8sModules.multi-scrobbler = _: {
+    # TODO: Point multiscrobbler to http://koito.music.svc.cluster.local:4110 instead of external ip so it bypasses
+    # forward auth
+
     kubernetes.resources = {
       onePasswordItems.multi-scrobbler = {
         metadata.namespace = "music";
