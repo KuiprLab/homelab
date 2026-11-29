@@ -85,6 +85,29 @@ in {
           "automations.yaml" = "[]";
           "scripts.yaml" = "{}";
           "scenes.yaml" = "[]";
+          # HA persists the effective http config here and stages changes as
+          # "pending" until someone confirms in the UI. A restore overwrites
+          # this file, the config drifts from the YAML, and Core restarts every
+          # five minutes. Pinning it keeps YAML and store identical.
+          ".storage/http" = builtins.toJSON {
+            version = 3;
+            minor_version = 1;
+            key = "http";
+            data = {
+              stable = {
+                server_port = 8123;
+                use_x_forwarded_for = true;
+                trusted_proxies = ["10.42.0.0/16" "192.168.139.0/24"];
+                cors_allowed_origins = ["https://cast.home-assistant.io"];
+                login_attempts_threshold = -1;
+                ip_ban_enabled = true;
+                ssl_profile = "intermediate_v6";
+                use_x_frame_options = true;
+              };
+              pending = null;
+              yaml_migration_done = true;
+            };
+          };
         };
       };
 
@@ -199,6 +222,12 @@ in {
                     name = "configuration";
                     mountPath = "/config/scenes.yaml";
                     subPath = "scenes.yaml";
+                    readOnly = true;
+                  }
+                  {
+                    name = "configuration";
+                    mountPath = "/config/.storage/http";
+                    subPath = ".storage/http";
                     readOnly = true;
                   }
                 ];
