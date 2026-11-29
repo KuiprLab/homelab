@@ -52,8 +52,9 @@ a Nix value and `yj` renders it, so nothing writes YAML by hand.
 - [ ] Create the Connect credentials: `op connect server create homelab --vaults Homelab`, then replace the placeholder
       `1pass-connect` Secret and the `1pass-operator` token. Until then every `OnePasswordItem` stays `False` and the
       Secrets were restored by hand from the vault.
-- [ ] Traefik is the last workload with an official chart. Migrating it needs the Bunny token, the plugin arguments and
-      the file-provider middleware mapped onto chart values, so it wants a quiet hour.
+- [x] Traefik comes from the upstream chart: Bunny DNS-01, the wildcard domain, the request timeout, the file provider
+      and the OIDC plugin are chart values. The chart cannot adopt live objects, so delete the old Deployment, Service,
+      ServiceAccount and RBAC before the first install.
 
 Remaining Nix workloads have no upstream chart: Pocket ID (community charts only), gotify (community), the music
 apps, iGotify, Radar, whoami and Home Assistant.
