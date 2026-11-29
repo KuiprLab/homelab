@@ -9,24 +9,17 @@ _: {
       kind = "Namespace";
       metadata.name = "onepassword";
     }
+    # Both Secrets hold key material the operator cannot give itself, so they are
+    # created by hand and Flux skips them instead of resetting them every cycle.
     {
       apiVersion = "v1";
       kind = "Secret";
       metadata = {
         name = "1pass-connect";
         namespace = "onepassword";
+        annotations."kustomize.toolkit.fluxcd.io/reconcile" = "disabled";
       };
       type = "Opaque";
-      stringData = {
-        # Placeholder: replace with `op connect server create`. Connect cannot be
-        # handed its own credentials by the operator it starts.
-        "1password-credentials.json" = builtins.toJSON {
-          verifier = {};
-          encCredentials = {};
-          version = "2";
-          deviceUuid = "";
-        };
-      };
     }
     {
       apiVersion = "v1";
@@ -34,9 +27,9 @@ _: {
       metadata = {
         name = "1pass-operator";
         namespace = "onepassword";
+        annotations."kustomize.toolkit.fluxcd.io/reconcile" = "disabled";
       };
       type = "Opaque";
-      stringData.token = "placeholder";
     }
     {
       apiVersion = "source.toolkit.fluxcd.io/v1";
