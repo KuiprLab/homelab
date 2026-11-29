@@ -153,6 +153,11 @@ _: {
                     mountPath = "/secrets/scrobble";
                     readOnly = true;
                   }
+                  {
+                    name = "koito-oidc";
+                    mountPath = "/secrets/koito";
+                    readOnly = true;
+                  }
                 ];
                 securityContext = {
                   allowPrivilegeEscalation = false;
@@ -199,6 +204,10 @@ _: {
                 {
                   name = "scrobble-oidc";
                   secret.secretName = "scrobble-oidc-credentials";
+                }
+                {
+                  name = "koito-oidc";
+                  secret.secretName = "koito-oidc-credentials";
                 }
               ];
             };

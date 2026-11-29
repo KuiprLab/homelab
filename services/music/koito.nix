@@ -72,7 +72,10 @@ _: {
       };
 
       ingresses.koito = {
-        metadata.namespace = "music";
+        metadata = {
+          namespace = "music";
+          annotations."traefik.ingress.kubernetes.io/router.middlewares" = "koito-auth@file";
+        };
         spec = {
           ingressClassName = "traefik";
           tls = [{hosts = ["koito.dev.kuipr.de"];}];

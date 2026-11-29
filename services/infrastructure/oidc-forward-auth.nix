@@ -4,6 +4,7 @@
   apps = {
     slskd = "slskd.dev.kuipr.de";
     scrobble = "scrobble.dev.kuipr.de";
+    koito = "koito.dev.kuipr.de";
   };
 
   middleware = app: ''
