@@ -1,0 +1,120 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: traefik
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: traefik
+  namespace: traefik
+spec:
+  interval: 24h
+  url: https://traefik.github.io/charts
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: traefik
+  namespace: traefik
+spec:
+  chart:
+    spec:
+      chart: traefik
+      sourceRef:
+        kind: HelmRepository
+        name: traefik
+        namespace: traefik
+      version: 43.0.0
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+  interval: 10m
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    additionalArguments:
+      - --entrypoints.websecure.transport.respondingTimeouts.readTimeout=0
+      - --entrypoints.websecure.transport.respondingTimeouts.idleTimeout=600s
+      - --entrypoints.web.transport.respondingTimeouts.readTimeout=0
+      - --entrypoints.web.http.redirections.entrypoint.to=:443
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.web.http.redirections.entrypoint.permanent=true
+      - --entrypoints.websecure.http.tls.certresolver=letsencrypt
+      - --entrypoints.websecure.http.tls.domains[0].main=dev.kuipr.de
+      - --entrypoints.websecure.http.tls.domains[0].sans=*.dev.kuipr.de
+      - --certificatesresolvers.letsencrypt.acme.email=62436912+frostplexx@users.noreply.github.com
+      - --certificatesresolvers.letsencrypt.acme.storage=/data/acme.json
+      - --certificatesresolvers.letsencrypt.acme.dnsChallenge.provider=bunny
+      - --certificatesresolvers.letsencrypt.acme.dnsChallenge.resolvers=1.1.1.1:53,9.9.9.9:53
+      - --providers.file.directory=/etc/traefik/dynamic
+      - --providers.file.watch=true
+    additionalVolumeMounts:
+      - mountPath: /plugins-storage
+        name: plugins
+    api:
+      dashboard: false
+    deployment:
+      additionalVolumes:
+        - emptyDir: {}
+          name: plugins
+      replicas: 1
+    env:
+      - name: BUNNY_API_KEY
+        valueFrom:
+          secretKeyRef:
+            key: BUNNY_API_KEY
+            name: traefik-acme
+    experimental:
+      plugins:
+        traefik-oidc-auth:
+          moduleName: github.com/sevensolutions/traefik-oidc-auth
+          version: v0.23.0
+    global:
+      checkNewVersion: false
+      sendAnonymousUsage: false
+    image:
+      tag: v3.8.0
+    ingressClass:
+      enabled: true
+      isDefaultClass: false
+      name: traefik
+    metrics:
+      prometheus: null
+    persistence:
+      enabled: true
+      existingClaim: traefik-acme
+      path: /data
+    providers:
+      kubernetesCRD:
+        enabled: false
+      kubernetesIngress:
+        enabled: true
+        ingressClass: traefik
+    resources:
+      limits:
+        cpu: 500m
+        memory: 256Mi
+      requests:
+        cpu: 50m
+        memory: 128Mi
+    service:
+      spec:
+        externalTrafficPolicy: Local
+        type: LoadBalancer
+    volumes:
+      - mountPath: /etc/traefik/dynamic
+        name: traefik-dynamic
+        type: configMap
+      - mountPath: /secrets/slskd
+        name: slskd-oidc-credentials
+        type: secret
+      - mountPath: /secrets/scrobble
+        name: scrobble-oidc-credentials
+        type: secret
+      - mountPath: /secrets/koito
+        name: koito-oidc-credentials
+        type: secret
+---
