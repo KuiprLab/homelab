@@ -1,0 +1,217 @@
+_: {
+  flake.k8sModules.aurral = _: {
+    kubernetes.resources = {
+      onePasswordItems.aurral = {
+        metadata.namespace = "music";
+        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/ejzg42hccfbt6z7st3cfu6ewiu";
+      };
+
+      pocketIDOIDCClients.aurral = {
+        metadata.namespace = "music";
+        spec = {
+          name = "Aurral";
+          callbackUrls = ["https://aurral.dev.kuipr.de/sso/callback"];
+        };
+      };
+
+      deployments.aurral = {
+        metadata.namespace = "music";
+        spec = {
+          replicas = 1;
+          strategy.type = "Recreate";
+          selector.matchLabels.app = "aurral";
+          template = {
+            metadata.labels.app = "aurral";
+            spec = {
+              automountServiceAccountToken = false;
+              securityContext.seccompProfile.type = "RuntimeDefault";
+              containers.aurral = {
+                image = "ghcr.io/lklynet/aurral:latest@sha256:17d1f8ff2aaa3907d846c38b47eebdd44b10fbe00b2c993373a6da940ac2504f";
+                env = [
+                  {
+                    name = "TZ";
+                    value = "Europe/Berlin";
+                  }
+                  {
+                    name = "PUID";
+                    value = "1000";
+                  }
+                  {
+                    name = "PGID";
+                    value = "100";
+                  }
+                  {
+                    name = "TRUST_PROXY";
+                    value = "true";
+                  }
+                  {
+                    name = "AURRAL_PUBLIC_URL";
+                    value = "https://aurral.dev.kuipr.de";
+                  }
+                  {
+                    name = "LIBRARY_FOLDER";
+                    value = "/music";
+                  }
+                  {
+                    name = "FILE_BROWSE_ROOTS";
+                    value = "/music";
+                  }
+                  {
+                    name = "PATH_MAPPINGS";
+                    value = "/app/downloads|/downloads;tidarr|/downloads|/tidarr-downloads";
+                  }
+                  {
+                    name = "OIDC_ENABLED";
+                    value = "true";
+                  }
+                  {
+                    name = "OIDC_ISSUER";
+                    value = "https://id.dev.kuipr.de";
+                  }
+                  {
+                    name = "OIDC_CLIENT_ID";
+                    valueFrom.secretKeyRef = {
+                      name = "aurral-oidc-credentials";
+                      key = "client_id";
+                    };
+                  }
+                  {
+                    name = "OIDC_CLIENT_SECRET";
+                    valueFrom.secretKeyRef = {
+                      name = "aurral-oidc-credentials";
+                      key = "client_secret";
+                    };
+                  }
+                  {
+                    name = "OIDC_REDIRECT_URI";
+                    value = "https://aurral.dev.kuipr.de/sso/callback";
+                  }
+                  {
+                    name = "OIDC_DOMAIN";
+                    value = "https://id.dev.kuipr.de";
+                  }
+                ];
+                ports.http.containerPort = 3001;
+                volumeMounts = [
+                  {
+                    name = "config";
+                    mountPath = "/config";
+                  }
+                  {
+                    name = "music";
+                    mountPath = "/music";
+                  }
+                  {
+                    name = "downloads";
+                    mountPath = "/downloads";
+                  }
+                  {
+                    name = "tidarr-downloads";
+                    mountPath = "/tidarr-downloads";
+                    readOnly = true;
+                  }
+                  {
+                    name = "inbox";
+                    mountPath = "/inbox";
+                  }
+                  {
+                    name = "cookies";
+                    mountPath = "/cookies.txt";
+                    subPath = "YTDLP_COOKIES";
+                    readOnly = true;
+                  }
+                ];
+                readinessProbe.tcpSocket.port = 3001;
+                resources = {
+                  requests = {
+                    cpu = "20m";
+                    memory = "128Mi";
+                  };
+                  limits = {
+                    cpu = "500m";
+                    memory = "512Mi";
+                  };
+                };
+              };
+              volumes = [
+                {
+                  name = "config";
+                  hostPath = {
+                    path = "/media/data/aurral/config";
+                    type = "DirectoryOrCreate";
+                  };
+                }
+                {
+                  name = "music";
+                  hostPath = {
+                    path = "/media/data/music";
+                    type = "DirectoryOrCreate";
+                  };
+                }
+                {
+                  name = "downloads";
+                  hostPath = {
+                    path = "/home/daniel/slskd-downloads";
+                    type = "DirectoryOrCreate";
+                  };
+                }
+                {
+                  name = "tidarr-downloads";
+                  hostPath = {
+                    path = "/media/data/tidarr/config/nzb_downloads";
+                    type = "DirectoryOrCreate";
+                  };
+                }
+                {
+                  name = "inbox";
+                  hostPath = {
+                    path = "/home/daniel/music-inbox";
+                    type = "DirectoryOrCreate";
+                  };
+                }
+                {
+                  name = "cookies";
+                  secret.secretName = "aurral";
+                }
+              ];
+            };
+          };
+        };
+      };
+
+      services.aurral = {
+        metadata.namespace = "music";
+        spec = {
+          selector.app = "aurral";
+          ports.http = {
+            port = 3001;
+            targetPort = 3001;
+          };
+        };
+      };
+
+      ingresses.aurral = {
+        metadata.namespace = "music";
+        spec = {
+          ingressClassName = "traefik";
+          tls = [{hosts = ["aurral.dev.kuipr.de"];}];
+          rules = [
+            {
+              host = "aurral.dev.kuipr.de";
+              http.paths = [
+                {
+                  path = "/";
+                  pathType = "Prefix";
+                  backend.service = {
+                    name = "aurral";
+                    port.number = 3001;
+                  };
+                }
+              ];
+            }
+          ];
+        };
+      };
+    };
+  };
+}

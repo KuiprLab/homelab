@@ -1,0 +1,112 @@
+_: {
+  flake.k8sModules.tidarr = _: {
+    kubernetes.resources = {
+      deployments.tidarr = {
+        metadata.namespace = "music";
+        spec = {
+          replicas = 1;
+          selector.matchLabels.app = "tidarr";
+          template = {
+            metadata.labels.app = "tidarr";
+            spec = {
+              automountServiceAccountToken = false;
+              securityContext.seccompProfile.type = "RuntimeDefault";
+              containers.tidarr = {
+                image = "docker.io/cstaelen/tidarr:latest";
+                env = [
+                  {
+                    name = "TZ";
+                    value = "Europe/Berlin";
+                  }
+                  {
+                    name = "PUID";
+                    value = "1000";
+                  }
+                  {
+                    name = "PGID";
+                    value = "100";
+                  }
+                ];
+                ports.http.containerPort = 8484;
+                volumeMounts = [
+                  {
+                    name = "config";
+                    mountPath = "/shared";
+                  }
+                  {
+                    name = "music";
+                    mountPath = "/music";
+                  }
+                ];
+                readinessProbe.httpGet = {
+                  path = "/";
+                  port = 8484;
+                };
+                resources = {
+                  requests = {
+                    cpu = "10m";
+                    memory = "128Mi";
+                  };
+                  limits = {
+                    cpu = "500m";
+                    memory = "512Mi";
+                  };
+                };
+              };
+              volumes = [
+                {
+                  name = "config";
+                  hostPath = {
+                    path = "/media/data/tidarr/config";
+                    type = "DirectoryOrCreate";
+                  };
+                }
+                {
+                  name = "music";
+                  hostPath = {
+                    path = "/media/data/music";
+                    type = "DirectoryOrCreate";
+                  };
+                }
+              ];
+            };
+          };
+        };
+      };
+
+      services.tidarr = {
+        metadata.namespace = "music";
+        spec = {
+          selector.app = "tidarr";
+          ports.http = {
+            port = 8484;
+            targetPort = 8484;
+          };
+        };
+      };
+
+      ingresses.tidarr = {
+        metadata.namespace = "music";
+        spec = {
+          ingressClassName = "traefik";
+          tls = [{hosts = ["tidarr.dev.kuipr.de"];}];
+          rules = [
+            {
+              host = "tidarr.dev.kuipr.de";
+              http.paths = [
+                {
+                  path = "/";
+                  pathType = "Prefix";
+                  backend.service = {
+                    name = "tidarr";
+                    port.number = 8484;
+                  };
+                }
+              ];
+            }
+          ];
+        };
+      };
+    };
+  };
+}
