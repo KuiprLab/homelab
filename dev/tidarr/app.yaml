@@ -25,20 +25,6 @@ spec:
               value: "1000"
             - name: PGID
               value: "100"
-            - name: OIDC_ISSUER
-              value: https://id.dev.kuipr.de
-            - name: OIDC_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  key: client_id
-                  name: tidarr-oidc-credentials
-            - name: OIDC_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  key: client_secret
-                  name: tidarr-oidc-credentials
-            - name: OIDC_REDIRECT_URI
-              value: https://tidarr.dev.kuipr.de/api/auth/oidc/callback
           image: docker.io/cstaelen/tidarr:latest
           name: tidarr
           ports:
@@ -113,16 +99,3 @@ spec:
   tls:
     - hosts:
         - tidarr.dev.kuipr.de
----
-apiVersion: pocketid.internal/v1alpha1
-kind: PocketIDOIDCClient
-metadata:
-  annotations:
-    kubenix/k8s-version: "1.36"
-    kubenix/project-name: tidarr
-  name: tidarr
-  namespace: music
-spec:
-  callbackUrls:
-    - https://tidarr.dev.kuipr.de/api/auth/oidc/callback
-  name: Tidarr
