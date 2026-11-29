@@ -96,6 +96,8 @@ spec:
               name: acme
             - mountPath: /etc/traefik/dynamic
               name: dynamic
+            - mountPath: /plugins-storage
+              name: plugins
             - mountPath: /secrets/slskd
               name: slskd-oidc
               readOnly: true
@@ -116,6 +118,8 @@ spec:
         - configMap:
             name: traefik-dynamic
           name: dynamic
+        - emptyDir: {}
+          name: plugins
         - name: slskd-oidc
           secret:
             secretName: slskd-oidc-credentials
