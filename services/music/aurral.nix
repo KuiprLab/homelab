@@ -46,7 +46,7 @@ in {
 
       virtualisation.oci-containers.containers.aurral = {
         labels = traefikLabels;
-        image = "ghcr.io/lklynet/aurral:latest@sha256:17d1f8ff2aaa3907d846c38b47eebdd44b10fbe00b2c993373a6da940ac2504f";
+        image = "ghcr.io/lklynet/aurral:latest@sha256:1228274c5d80bd090733ebcae0979c18ffb7487b44a648c5e56a72285fd76374";
         volumes = [
           "${dataDir}/config:/config"
           # same container path as navidrome, so playlist publishing needs no path mapping
