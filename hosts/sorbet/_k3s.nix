@@ -1,6 +1,9 @@
 _: {
   # 10250: kubelet; the API server and metrics-server scrape it.
-  networking.firewall.allowedTCPPorts = [6443 10250];
+  # 8123, 1900, 5353: Home Assistant runs on the host network, so Traefik and
+  # discovery reach the node IP rather than a pod IP.
+  networking.firewall.allowedTCPPorts = [6443 8123 10250];
+  networking.firewall.allowedUDPPorts = [1900 5353];
 
   boot = {
     kernelModules = ["br_netfilter" "overlay"];

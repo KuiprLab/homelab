@@ -1,0 +1,301 @@
+_: let
+  host = "has.dev.kuipr.de";
+
+  configuration =
+    /*
+    yaml
+    */
+    ''
+      default_config:
+
+      automation: !include automations.yaml
+      script: !include scripts.yaml
+      scene: !include scenes.yaml
+
+      homeassistant:
+        external_url: "https://${host}"
+        internal_url: "https://${host}"
+
+      # Traefik terminates TLS, so HA must trust the pod network for the client IP.
+      http:
+        use_x_forwarded_for: true
+        trusted_proxies:
+          - 10.42.0.0/16
+          - 192.168.139.0/24
+
+      # auth_oidc is a custom component; it needs /config/custom_components/auth_oidc.
+      auth_oidc:
+        client_id: !secret auth_oidc_client_id
+        client_secret: !secret auth_oidc_client_secret
+        discovery_url: https://id.dev.kuipr.de/.well-known/openid-configuration
+        display_name: Pocket ID
+        roles:
+          admin: admin
+
+      rest_command:
+        aurral_get:
+          url: "{{ url }}"
+          method: GET
+          headers:
+            X-Api-Key: !secret aurral_api_key
+            Accept: "application/json"
+          timeout: 30
+
+        aurral_post:
+          url: "{{ url }}"
+          method: POST
+          headers:
+            X-Api-Key: !secret aurral_api_key
+            Accept: "application/json"
+          content_type: "application/json"
+          payload: "{{ payload }}"
+          timeout: 30
+    '';
+in {
+  flake.k8sModules.homeassistant = _: {
+    kubernetes.resources = {
+      namespaces.homeassistant = {};
+
+      persistentVolumeClaims.homeassistant-config = {
+        metadata.namespace = "homeassistant";
+        spec = {
+          accessModes = ["ReadWriteOnce"];
+          storageClassName = "local-path";
+          resources.requests.storage = "5Gi";
+        };
+      };
+
+      onePasswordItems.homeassistant = {
+        metadata.namespace = "homeassistant";
+        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/edadkym4xkgaxx57ur6rzy4izi";
+      };
+
+      pocketIDOIDCClients.homeassistant = {
+        metadata.namespace = "homeassistant";
+        spec = {
+          name = "Home Assistant";
+          callbackUrls = ["https://${host}/auth/oidc/callback"];
+        };
+      };
+
+      configMaps.homeassistant-config = {
+        metadata.namespace = "homeassistant";
+        data = {
+          "configuration.yaml" = configuration;
+          "automations.yaml" = "[]";
+          "scripts.yaml" = "{}";
+          "scenes.yaml" = "[]";
+        };
+      };
+
+      deployments.homeassistant = {
+        metadata.namespace = "homeassistant";
+        spec = {
+          replicas = 1;
+          strategy.type = "Recreate";
+          selector.matchLabels.app = "homeassistant";
+          template = {
+            metadata.labels.app = "homeassistant";
+            spec = {
+              # Discovery (mDNS, SSDP) needs the node network; the Service still routes 8123.
+              hostNetwork = true;
+              dnsPolicy = "ClusterFirstWithHostNet";
+              automountServiceAccountToken = false;
+              securityContext.seccompProfile.type = "RuntimeDefault";
+              initContainers.secrets = {
+                image = "docker.io/library/busybox:1.37";
+                command = ["/bin/sh" "-c"];
+                args = [
+                  # HA reads secrets.yaml; both values come from the operator's Secret.
+                  ''
+                    set -eu
+                    mkdir -p /config
+                    printf 'auth_oidc_client_id: %s\nauth_oidc_client_secret: %s\naurral_api_key: %s\n' \
+                      "$OIDC_CLIENT_ID" "$OIDC_CLIENT_SECRET" "$AURRAL_API_KEY" > /config/secrets.yaml
+                    chmod 600 /config/secrets.yaml
+                  ''
+                ];
+                env = [
+                  {
+                    name = "OIDC_CLIENT_ID";
+                    valueFrom.secretKeyRef = {
+                      name = "homeassistant-oidc-credentials";
+                      key = "client_id";
+                    };
+                  }
+                  {
+                    name = "OIDC_CLIENT_SECRET";
+                    valueFrom.secretKeyRef = {
+                      name = "homeassistant-oidc-credentials";
+                      key = "client_secret";
+                    };
+                  }
+                  {
+                    name = "AURRAL_API_KEY";
+                    valueFrom.secretKeyRef = {
+                      name = "homeassistant";
+                      key = "AURRAL_API_KEY";
+                    };
+                  }
+                ];
+                volumeMounts = [
+                  {
+                    name = "config";
+                    mountPath = "/config";
+                  }
+                ];
+                securityContext = {
+                  runAsUser = 0;
+                  runAsGroup = 0;
+                  allowPrivilegeEscalation = false;
+                  capabilities.drop = ["ALL"];
+                };
+                resources = {
+                  requests = {
+                    cpu = "10m";
+                    memory = "16Mi";
+                  };
+                  limits.memory = "32Mi";
+                };
+              };
+              containers.homeassistant = {
+                image = "ghcr.io/home-assistant/home-assistant:stable@sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847";
+                env = [
+                  {
+                    name = "TZ";
+                    value = "Europe/Berlin";
+                  }
+                ];
+                ports.http.containerPort = 8123;
+                volumeMounts = [
+                  {
+                    name = "config";
+                    mountPath = "/config";
+                  }
+                  {
+                    name = "dbus";
+                    mountPath = "/run/dbus";
+                    readOnly = true;
+                  }
+                  {
+                    name = "configuration";
+                    mountPath = "/config/configuration.yaml";
+                    subPath = "configuration.yaml";
+                    readOnly = true;
+                  }
+                  {
+                    name = "configuration";
+                    mountPath = "/config/automations.yaml";
+                    subPath = "automations.yaml";
+                    readOnly = true;
+                  }
+                  {
+                    name = "configuration";
+                    mountPath = "/config/scripts.yaml";
+                    subPath = "scripts.yaml";
+                    readOnly = true;
+                  }
+                  {
+                    name = "configuration";
+                    mountPath = "/config/scenes.yaml";
+                    subPath = "scenes.yaml";
+                    readOnly = true;
+                  }
+                ];
+                # Home Assistant takes minutes to boot, mostly downloading integrations.
+                startupProbe = {
+                  httpGet = {
+                    path = "/";
+                    port = 8123;
+                  };
+                  periodSeconds = 10;
+                  failureThreshold = 90;
+                };
+                readinessProbe.httpGet = {
+                  path = "/";
+                  port = 8123;
+                };
+                livenessProbe = {
+                  httpGet = {
+                    path = "/";
+                    port = 8123;
+                  };
+                  initialDelaySeconds = 60;
+                  failureThreshold = 6;
+                  periodSeconds = 30;
+                };
+                securityContext = {
+                  runAsUser = 0;
+                  runAsGroup = 0;
+                  allowPrivilegeEscalation = false;
+                  capabilities = {
+                    add = ["SYS_ADMIN" "NET_ADMIN" "NET_RAW" "DAC_READ_SEARCH"];
+                    drop = ["ALL"];
+                  };
+                };
+                resources = {
+                  requests = {
+                    cpu = "100m";
+                    memory = "512Mi";
+                  };
+                  limits = {
+                    cpu = "2";
+                    memory = "1536Mi";
+                  };
+                };
+              };
+              volumes = [
+                {
+                  name = "config";
+                  persistentVolumeClaim.claimName = "homeassistant-config";
+                }
+                {
+                  name = "configuration";
+                  configMap.name = "homeassistant-config";
+                }
+                {
+                  name = "dbus";
+                  hostPath.path = "/run/dbus";
+                }
+              ];
+            };
+          };
+        };
+      };
+
+      services.homeassistant = {
+        metadata.namespace = "homeassistant";
+        spec = {
+          selector.app = "homeassistant";
+          ports.http = {
+            port = 8123;
+            targetPort = 8123;
+          };
+        };
+      };
+
+      ingresses.homeassistant = {
+        metadata.namespace = "homeassistant";
+        spec = {
+          ingressClassName = "traefik";
+          tls = [{hosts = [host];}];
+          rules = [
+            {
+              inherit host;
+              http.paths = [
+                {
+                  path = "/";
+                  pathType = "Prefix";
+                  backend.service = {
+                    name = "homeassistant";
+                    port.number = 8123;
+                  };
+                }
+              ];
+            }
+          ];
+        };
+      };
+    };
+  };
+}
