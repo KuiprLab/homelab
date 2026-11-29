@@ -28,7 +28,17 @@ spec:
         - args:
             - --entrypoints.web.address=:8000
             - --entrypoints.websecure.address=:8443
+            - --entrypoints.web.http.redirections.entrypoint.to=:443
+            - --entrypoints.web.http.redirections.entrypoint.scheme=https
+            - --entrypoints.web.http.redirections.entrypoint.permanent=true
+            - --entrypoints.websecure.http.tls.certresolver=letsencrypt
+            - --entrypoints.websecure.http.tls.domains[0].main=dev.kuipr.de
+            - --entrypoints.websecure.http.tls.domains[0].sans=*.dev.kuipr.de
             - --entrypoints.traefik.address=:8080
+            - --certificatesresolvers.letsencrypt.acme.email=62436912+frostplexx@users.noreply.github.com
+            - --certificatesresolvers.letsencrypt.acme.storage=/data/acme.json
+            - --certificatesresolvers.letsencrypt.acme.dnsChallenge.provider=bunny
+            - --certificatesresolvers.letsencrypt.acme.dnsChallenge.resolvers=1.1.1.1:53,9.9.9.9:53
             - --providers.kubernetesingress=true
             - --providers.kubernetesingress.ingressclass=traefik
             - --providers.kubernetesingress.ingressendpoint.publishedservice=traefik/traefik
@@ -38,6 +48,12 @@ spec:
             - --accesslog=true
             - --global.checknewversion=false
             - --global.sendanonymoususage=false
+          env:
+            - name: BUNNY_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: BUNNY_API_KEY
+                  name: traefik-acme
           image: docker.io/library/traefik:v3.8.0
           livenessProbe:
             httpGet:
@@ -68,6 +84,9 @@ spec:
               drop:
                 - ALL
             readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: /data
+              name: acme
       securityContext:
         runAsGroup: 65532
         runAsNonRoot: true
@@ -75,6 +94,26 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       serviceAccountName: traefik
+      volumes:
+        - name: acme
+          persistentVolumeClaim:
+            claimName: traefik-acme
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: traefik
+  name: traefik-acme
+  namespace: traefik
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  storageClassName: local-path
 ---
 apiVersion: v1
 kind: Service
@@ -115,6 +154,17 @@ metadata:
   name: traefik
 spec:
   controller: traefik.io/ingress-controller
+---
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: traefik
+  name: traefik-acme
+  namespace: traefik
+spec:
+  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/q34earjholgto7umyqvwmxh3ze
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole

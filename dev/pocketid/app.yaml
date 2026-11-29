@@ -22,7 +22,7 @@ spec:
       containers:
         - env:
             - name: APP_URL
-              value: http://pocket-id.dev.kuipr.de
+              value: https://pocket-id.dev.kuipr.de
             - name: STATIC_API_KEY
               valueFrom:
                 secretKeyRef:
@@ -126,6 +126,9 @@ spec:
                   number: 1411
             path: /
             pathType: Prefix
+  tls:
+    - hosts:
+        - pocket-id.dev.kuipr.de
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem

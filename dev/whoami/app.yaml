@@ -98,3 +98,6 @@ spec:
                   number: 80
             path: /
             pathType: Prefix
+  tls:
+    - hosts:
+        - whoami.dev.kuipr.de

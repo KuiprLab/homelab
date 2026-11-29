@@ -111,6 +111,9 @@ spec:
                   number: 80
             path: /
             pathType: Prefix
+  tls:
+    - hosts:
+        - radar.dev.kuipr.de
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
