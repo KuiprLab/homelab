@@ -10,8 +10,8 @@
       external:
         url: http://pocket-id.auth.svc.cluster.local:1411
         apiKeySecretRef:
-          name: pocket-id-provisioner
-          key: API_KEY
+          name: pocket-id-static-api-key
+          key: STATIC_API_KEY
   '';
 
   groups = [
@@ -87,10 +87,10 @@ in {
     pocket-id-identities = lib.concatStringsSep "---\n" documents;
   };
 
-  flake.k8sModules.pocket-id-provisioner = _: {
-    kubernetes.resources.onePasswordItems.pocket-id-provisioner = {
+  flake.k8sModules.pocket-id-static-api-key = _: {
+    kubernetes.resources.onePasswordItems.pocket-id-static-api-key = {
       metadata.namespace = "auth";
-      spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/ep5haampgonhewfl2rxszrukwi";
+      spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/f3q7f7o6tlypyk2tlxlnodaknu";
     };
   };
 }

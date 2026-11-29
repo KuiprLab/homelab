@@ -42,6 +42,14 @@ _: {
                     name = "APP_URL";
                     value = "http://pocket-id.dev.kuipr.de";
                   }
+                  {
+                    # Admin API key for declarative setups; the operator uses the same Secret.
+                    name = "STATIC_API_KEY";
+                    valueFrom.secretKeyRef = {
+                      name = "pocket-id-static-api-key";
+                      key = "STATIC_API_KEY";
+                    };
+                  }
                 ];
                 ports.http.containerPort = 1411;
                 volumeMounts = [
