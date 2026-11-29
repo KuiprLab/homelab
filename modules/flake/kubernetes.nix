@@ -6,6 +6,7 @@
 }: let
   k8sModules = config.flake.k8sModules;
   k8sFiles = config.flake.k8sFiles;
+  k8sDocs = config.flake.k8sDocs;
 
   render = system: name: contrib:
     (inputs.kubenix.evalModules.${system} {
@@ -38,6 +39,16 @@ in {
         attribute name keys the same directory as flake.k8sModules.
       '';
     };
+
+    k8sDocs = lib.mkOption {
+      type = lib.types.attrsOf lib.types.raw;
+      default = {};
+      description = ''
+        One Kubernetes document per app as a Nix value. yj turns it into YAML at
+        build time, so no YAML is written by hand. Same attribute names as
+        flake.k8sModules, and never the same name as flake.k8sFiles.
+      '';
+    };
   };
 
   config.perSystem = {
@@ -65,6 +76,22 @@ in {
             path = pkgs.writeText "${name}.yaml" text;
           })
           k8sFiles
+          ++ lib.mapAttrsToList (name: doc: {
+            name = "${name}/app.yaml";
+            path =
+              pkgs.runCommand "${name}.yaml" {
+                buildInputs = [pkgs.jq pkgs.yj];
+                json = builtins.toJSON (lib.toList doc);
+                passAsFile = ["json"];
+              } ''
+                : > $out
+                jq -c '.[]' "$jsonPath" | while IFS= read -r document; do
+                  printf '%s' "$document" | yj -jy >> $out
+                  printf -- '---\n' >> $out
+                done
+              '';
+          })
+          k8sDocs
         );
       };
   };
