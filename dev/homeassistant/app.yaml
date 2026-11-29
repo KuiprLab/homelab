@@ -94,6 +94,10 @@ spec:
               name: configuration
               readOnly: true
               subPath: scenes.yaml
+            - mountPath: /config/.storage/http
+              name: configuration
+              readOnly: true
+              subPath: .storage/http
       dnsPolicy: ClusterFirstWithHostNet
       hostNetwork: true
       initContainers:
@@ -157,6 +161,7 @@ spec:
 ---
 apiVersion: v1
 data:
+  .storage/http: '{"data":{"pending":null,"stable":{"cors_allowed_origins":["https://cast.home-assistant.io"],"ip_ban_enabled":true,"login_attempts_threshold":-1,"server_port":8123,"ssl_profile":"intermediate_v6","trusted_proxies":["10.42.0.0/16","192.168.139.0/24"],"use_x_forwarded_for":true,"use_x_frame_options":true},"yaml_migration_done":true},"key":"http","minor_version":1,"version":3}'
   automations.yaml: '[]'
   configuration.yaml: |
     default_config:
