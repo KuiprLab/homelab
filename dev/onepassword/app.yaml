@@ -6,19 +6,19 @@ metadata:
 apiVersion: v1
 kind: Secret
 metadata:
+  annotations:
+    kustomize.toolkit.fluxcd.io/reconcile: disabled
   name: 1pass-connect
   namespace: onepassword
-stringData:
-  1password-credentials.json: '{"deviceUuid":"","encCredentials":{},"verifier":{},"version":"2"}'
 type: Opaque
 ---
 apiVersion: v1
 kind: Secret
 metadata:
+  annotations:
+    kustomize.toolkit.fluxcd.io/reconcile: disabled
   name: 1pass-operator
   namespace: onepassword
-stringData:
-  token: placeholder
 type: Opaque
 ---
 apiVersion: source.toolkit.fluxcd.io/v1
