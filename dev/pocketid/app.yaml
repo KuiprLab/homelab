@@ -128,7 +128,7 @@ spec:
             pathType: Prefix
   tls:
     - hosts:
-        - pocket-id.dev.kuipr.de
+        - dev.kuipr.de
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
