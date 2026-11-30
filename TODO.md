@@ -33,6 +33,13 @@ item `gluetun` in the `Homelab` vault with the fields `WIREGUARD_PRIVATE_KEY` an
 
 Both backup units cover host paths. Once the cluster holds state, they must also cover the PVCs in the next section.
 
+## Impermanence
+
+All services now run in k8s, the underlying OS should be agnostic, and not hold any information.
+To that end enable impermanence such that there cannot exist any non-nix generated files on the underlying host.
+Some exceptions need to be made for a) the units described above that stay as nixos units and b) the path bindings/concrete 
+folders k3s writes to when storing data of pods.
+
 ## Gaps before cutover
 
 - [ ] Back up the volumes that now hold state: `pocket-id-data`, `gotify-data`, `beszel-hub-data`, `traefik-acme`,
@@ -47,6 +54,8 @@ Both backup units cover host paths. Once the cluster holds state, they must also
       certificate and Traefik ignores a cross-provider `serverstransport` annotation. Revisit if a second HTTPS backend
       with a real certificate appears.
 - [ ] UpSnap is gone; the WoL switches live in `homeassistant.nix`. Only tiramisu is configured.
+- [ ] The paperless backup CronJob drops the healthchecks.io ping the old unit sent. Radar sees a failed Job, but a
+      missed run that never starts is silent.
 
 ## Prod cutover
 
