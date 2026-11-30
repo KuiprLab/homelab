@@ -81,7 +81,7 @@ spec:
 apiVersion: v1
 data:
   NTFY_AUTH_ACCESS: comin:comin-*:wo,ha:ha:rw,beszel:beszel:wo,everyone:flux:wo
-  NTFY_AUTH_USERS: daniel:$2a$10$6fmQ2RkeAKoDlzsT6Z1PLOPg39fwMv8ZhpWMZ5Xnkog3f3f/wGIky:admin,comin:$2a$10$uLv9ZnLJZtBedPxb.8z6aO8GXvNiKznACFhhjLtQFrhxtyb7CLePW:user,ha:$2a$10$Hc7nh9zHA3alTrQoD5Wa8uxvl3oRIWTv5TDG140AtmOJpIaZJuxu2:user,beszel:$2a$10$zKkMrMOdE/6u5h9IW628wuHGA.wMXUdg.yV.ZGkBrnKn9hMUKGgVO:user
+  NTFY_AUTH_USERS: daniel:$2a$10$75/mLsvdakKP2VMz2hMVleuOu8LKc45ofwxV4UNg2bef/hjwDmkva:admin,comin:$2a$10$uLv9ZnLJZtBedPxb.8z6aO8GXvNiKznACFhhjLtQFrhxtyb7CLePW:user,ha:$2a$10$Hc7nh9zHA3alTrQoD5Wa8uxvl3oRIWTv5TDG140AtmOJpIaZJuxu2:user,beszel:$2a$10$zKkMrMOdE/6u5h9IW628wuHGA.wMXUdg.yV.ZGkBrnKn9hMUKGgVO:user
   server.yml: |
     base-url: "https://ntfy.dev.kuipr.de"
     listen-http: ":80"
