@@ -8,6 +8,27 @@ in {
   extDomain = "ext.${baseDomain}";
   idDomain = "id.ext.${baseDomain}";
 
+  # Every name the cluster serves. The LAN answers them with the node address, or a
+  # request would leave and re-enter through the tunnel. Technitium wildcards
+  # intDomain and keeps one authoritative zone per other name, so it never claims
+  # the whole ext zone and NXDOMAINs the names eclair answers.
+  lanNames = [
+    "aurral.int.${baseDomain}"
+    "koito.int.${baseDomain}"
+    "scrobble.int.${baseDomain}"
+    "paperless.int.${baseDomain}"
+    "technitium.int.${baseDomain}"
+    "unifi.int.${baseDomain}"
+    "has.int.${baseDomain}"
+    "id.ext.${baseDomain}"
+    "gotify.ext.${baseDomain}"
+    "igotify.ext.${baseDomain}"
+    "monitoring.ext.${baseDomain}"
+    "music.ext.${baseDomain}"
+    "cdn.ext.${baseDomain}"
+    "crowdsec.ext.${baseDomain}"
+  ];
+
   lanInterface = "enp0s31f6";
   lanGateway = "192.168.0.1";
   lanNetmask = "255.255.255.0";

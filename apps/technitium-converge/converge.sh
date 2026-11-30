@@ -4,6 +4,7 @@ set -euo pipefail
 
 base="$TECHNITIUM_API_URL"
 zone="$TECHNITIUM_ZONE"
+ext_hosts="$TECHNITIUM_EXT_HOSTS"
 server_ip="$TECHNITIUM_SERVER_IP"
 desired="$TECHNITIUM_DESIRED_JSON"
 settings_json=$(jq -c .settings <<<"$desired")
@@ -106,6 +107,15 @@ api /zones/create \
 
 for domain in "$zone" "*.$zone"; do
   add_a_record "$zone" "$domain"
+done
+
+# One zone per name outside the int zone. An authoritative ext zone here would
+# answer NXDOMAIN for everything it does not hold, so each name gets its own.
+for host in $ext_hosts; do
+  api /zones/create \
+    --data-urlencode "zone=$host" \
+    --data-urlencode type=Primary >/dev/null 2>&1 || true
+  add_a_record "$host" "$host"
 done
 
 # A fresh state dir ships a `Default` scope (192.168.1.0/24); drop it.

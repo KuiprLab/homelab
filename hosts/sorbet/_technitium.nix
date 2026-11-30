@@ -1,8 +1,18 @@
-{constants}: {config, ...}: let
+{constants}: {
+  config,
+  lib,
+  ...
+}: let
   serverIp = constants.lanIp;
   zone = constants.intDomain;
 
   apiUrl = "http://127.0.0.1:5380/api";
+
+  # Names outside the int zone need a zone of their own; the int zone wildcards.
+  extHosts =
+    builtins.filter
+    (name: !(lib.hasSuffix ".${constants.intDomain}" name))
+    constants.lanNames;
 
   blocklists = [
     "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts"
@@ -55,6 +65,7 @@ in {
         dhcpScope
         reservedLeases
         serverIp
+        extHosts
         settings
         zone
         ;
