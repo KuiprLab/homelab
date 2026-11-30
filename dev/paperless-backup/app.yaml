@@ -99,6 +99,9 @@ spec:
               name: export
             - name: rclone
               secret:
+                items:
+                  - key: conf
+                    path: rclone.conf
                 secretName: paperless-rclone
   schedule: 30 1 * * *
 ---
