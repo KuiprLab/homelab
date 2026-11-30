@@ -135,7 +135,16 @@ _: {
                 }
                 {
                   name = "rclone";
-                  secret.secretName = "paperless-rclone";
+                  secret = {
+                    secretName = "paperless-rclone";
+                    # The item stores the config as a file field; rclone wants a name.
+                    items = [
+                      {
+                        key = "conf";
+                        path = "rclone.conf";
+                      }
+                    ];
+                  };
                 }
               ];
             };

@@ -324,10 +324,8 @@ _: {
                 args = ["--save" "" "--appendonly" "no"];
                 ports.http.containerPort = 6379;
                 readinessProbe.exec.command = ["redis-cli" "ping"];
-                securityContext = {
-                  allowPrivilegeEscalation = false;
-                  capabilities.drop = ["ALL"];
-                };
+                # The image drops to its redis user with setpriv, which needs
+                # CAP_SETUID and a loosened no_new_privs.
                 resources = {
                   requests = {
                     cpu = "10m";
