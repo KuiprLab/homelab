@@ -144,6 +144,16 @@ in {
       )
       k8sModules
       // {
+        # Every chart the cluster renders, with the version it pins.
+        charts = pkgs.writeText "charts.json" (builtins.toJSON (
+          lib.mapAttrsToList (name: r: {
+            inherit (r) namespace;
+            release = r.name;
+            chart = r.chart.name;
+          })
+          cluster.config.kubernetes.helm.releases
+        ));
+
         manifests = pkgs.linkFarm "manifests" (
           lib.mapAttrsToList (name: module: {
             name = "${name}/app.yaml";

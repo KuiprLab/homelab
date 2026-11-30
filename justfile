@@ -55,6 +55,51 @@ kubeconfig:
     chmod 600 "$dest"
     echo "$dest"
 
+
+# Every Helm chart the cluster renders, with the version it pins
+[group('kubernetes')]
+charts:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    file=$(nix build .#charts --no-link --print-out-paths)
+    jq -r '["RELEASE","CHART","NAMESPACE"], (.[] | [.release, .chart, .namespace]) | @tsv' "$file" | column -t -s $'\t'
+
+# Diff the manifests this tree renders against what Flux last applied
+[group('kubernetes')]
+diff env="dev":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    src=$(nix build .#manifests --no-link --print-out-paths)
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+
+    git fetch --quiet origin rendered 2>/dev/null || true
+    if ! git cat-file -e "FETCH_HEAD:{{env}}" 2>/dev/null; then
+      echo "no {{env}} tree on the rendered branch yet" >&2
+      exit 1
+    fi
+    git archive FETCH_HEAD "{{env}}" | tar -x -C "$tmp"
+
+    flatten() {
+      local root=$1
+      (cd "$root" && find . -name app.yaml | sort | while read -r f; do
+        printf '==> %s <==\n' "$f"
+        cat "$f"
+      done)
+    }
+
+    flatten "$tmp/{{env}}" > "$tmp/applied.txt"
+    flatten "$src" > "$tmp/tree.txt"
+
+    if diff -q "$tmp/applied.txt" "$tmp/tree.txt" >/dev/null; then
+      echo "working tree matches what Flux applied"
+    else
+      diff -u --label "applied/{{env}}" --label "working-tree" \
+        "$tmp/applied.txt" "$tmp/tree.txt" || true
+    fi
+
+
+
 # Trigger a comin deployment on one host (sorbet, eclair or crossaint)
 [group('comin')]
 deploy host:
