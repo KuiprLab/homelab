@@ -16,16 +16,32 @@ spec:
           automountServiceAccountToken: false
           containers:
             - args:
-                - sync
-                - /export
-                - gdrive:paperless-backup
-                - --config
-                - /config/rclone.conf
-                - --fast-list
-                - --transfers
-                - "2"
-                - --checkers
-                - "4"
+                - |
+                  set -eu
+                  ping() {
+                    [ -n "${PING_URL:-}" ] || return 0
+                    wget -q -O /dev/null --timeout=10 "$1" || true
+                  }
+
+                  ping "${PING_URL:-}/start"
+                  if rclone sync /export gdrive:paperless-backup \
+                      --config /config/rclone.conf --fast-list \
+                      --transfers 2 --checkers 4; then
+                    ping "${PING_URL:-}"
+                  else
+                    ping "${PING_URL:-}/fail"
+                    exit 1
+                  fi
+              command:
+                - /bin/sh
+                - -c
+              env:
+                - name: PING_URL
+                  valueFrom:
+                    secretKeyRef:
+                      key: url
+                      name: paperless-backup-ping
+                      optional: true
               image: docker.io/rclone/rclone:1
               name: rclone
               resources:
@@ -104,6 +120,17 @@ spec:
                     path: rclone.conf
                 secretName: paperless-rclone
   schedule: 30 1 * * *
+---
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: paperless-backup
+  name: paperless-backup-ping
+  namespace: paperless
+spec:
+  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/paperless-backup-ping
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
