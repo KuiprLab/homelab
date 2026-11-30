@@ -31,6 +31,12 @@ _: {
               };
               initContainers.export = {
                 image = "ghcr.io/paperless-ngx/paperless-ngx:latest@sha256:8508853b8a0f8394074260957d0be186c8c64f346973b24a7583de4580f306b9";
+                # The old unit ran the exporter as root too: the export directory is
+                # a DirectoryOrCreate owned by root, and the exporter must write there.
+                securityContext = {
+                  runAsUser = 0;
+                  runAsGroup = 0;
+                };
                 # The image entrypoint prepares the environment; only args change.
                 args = [
                   "document_exporter"
