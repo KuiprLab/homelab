@@ -136,6 +136,9 @@ spec:
             - mountPath: /src/http
               name: http-store
               readOnly: true
+            - mountPath: /secrets/wol
+              name: wol
+              readOnly: true
       securityContext:
         seccompProfile:
           type: RuntimeDefault
@@ -155,6 +158,10 @@ spec:
         - hostPath:
             path: /run/dbus
           name: dbus
+        - name: wol
+          secret:
+            defaultMode: 256
+            secretName: wol-ssh
 ---
 apiVersion: v1
 data:
@@ -185,6 +192,24 @@ data:
       display_name: Pocket ID
       roles:
         admin: admin
+
+    # Wake-on-LAN for the gaming PC. The switch turns it on with a magic packet
+    # and off over SSH; the key on the host carries a forced poweroff command.
+    switch:
+      - platform: wake_on_lan
+        name: tiramisu
+        mac: "74:56:3c:30:fc:b7"
+        host: tiramisu
+        broadcast_address: "192.168.0.255"
+        broadcast_port: 9
+        turn_off:
+          service: shell_command.tiramisu_poweroff
+
+    shell_command:
+      tiramisu_poweroff: >-
+        ssh -i /secrets/wol/id_ed25519 -o IdentitiesOnly=yes
+        -o StrictHostKeyChecking=accept-new -o ConnectTimeout=5
+        power@tiramisu poweroff
 
     rest_command:
       aurral_get:
@@ -292,6 +317,17 @@ metadata:
   namespace: homeassistant
 spec:
   itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/edadkym4xkgaxx57ur6rzy4izi
+---
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: homeassistant
+  name: wol-ssh
+  namespace: homeassistant
+spec:
+  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/qa6meuj2aag2tuk5wt3owcfzhq
 ---
 apiVersion: pocketid.internal/v1alpha1
 kind: PocketIDOIDCClient
