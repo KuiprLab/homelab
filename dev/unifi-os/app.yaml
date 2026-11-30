@@ -933,32 +933,6 @@ spec:
     app.kubernetes.io/instance: unifi
     app.kubernetes.io/name: rabbitmq
 ---
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  annotations:
-    kubenix/k8s-version: "1.36"
-    kubenix/project-name: unifi-os
-    traefik.ingress.kubernetes.io/service.serversscheme: https
-  name: unifi
-  namespace: unifi
-spec:
-  ingressClassName: traefik
-  rules:
-    - host: unifi.dev.kuipr.de
-      http:
-        paths:
-          - backend:
-              service:
-                name: unifi
-                port:
-                  number: 443
-            path: /
-            pathType: Prefix
-  tls:
-    - hosts:
-        - unifi.dev.kuipr.de
----
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
 metadata:

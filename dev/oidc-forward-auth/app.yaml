@@ -39,6 +39,23 @@ data:
               Scopes: ["openid", "profile", "email", "groups"]
               SessionCookie:
                 Domain: "dev.kuipr.de"
+  unifi.yml: |
+    http:
+      routers:
+        unifi:
+          rule: Host(`unifi.dev.kuipr.de`)
+          entryPoints: [websecure]
+          service: unifi
+          tls: {}
+      services:
+        unifi:
+          loadBalancer:
+            servers:
+              - url: https://unifi.unifi.svc.cluster.local:443
+            serversTransport: unifi-insecure
+      serversTransports:
+        unifi-insecure:
+          insecureSkipVerify: true
 kind: ConfigMap
 metadata:
   annotations:
