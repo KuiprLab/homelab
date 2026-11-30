@@ -69,6 +69,8 @@ spec:
               env:
                 - name: PAPERLESS_DBENGINE
                   value: sqlite
+                - name: PAPERLESS_REDIS
+                  value: redis://paperless-redis:6379
                 - name: PAPERLESS_DATA_DIR
                   value: /usr/src/paperless/data
                 - name: PAPERLESS_MEDIA_ROOT
