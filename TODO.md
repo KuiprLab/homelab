@@ -39,49 +39,73 @@ following: technitium, btrfs-snapshots, and k3s.
 
 ## Impermanence
 
-All workloads run in the cluster, so the OS should hold no state of its own. Enable impermanence so no file that Nix did
-not generate survives a reboot, with a short allow-list.
+All workloads run in the cluster, so the OS holds no state of its own. Every mutable path is bind-mounted from
+`/persist`, and `checks.persistence` fails the build when a `hostPath` is not covered.
 
-- [x] `environment.persistence."/persist"` is configured on sorbet; every mutable path below is bind-mounted from there.
-- [ ] Move the existing data into `/persist` **before** the first activation, or the bind mounts hide it. With console
-      access, on a quiet node:
+Verified on `sorbet-dev`: after a reboot the bind mounts return, no unit fails, and k3s, Flux and every pod come back
+with their data.
 
-      ```sh
-      sudo systemctl stop k3s
-      sudo mkdir -p /persist
-      for d in etc/rancher var/lib/cni var/lib/comin var/lib/kubelet var/lib/koito \
-               var/lib/multi-scrobbler var/lib/private var/lib/rancher var/lib/slskd \
-               var/lib/subtidal var/lib/technitium-converge var/lib/technitium-dns-server; do
-        sudo mkdir -p "/persist/$(dirname "$d")"
-        sudo mv "/$d" "/persist/$d"
-      done
-      sudo install -D -m 0400 /var/lib/sops/age-key.txt /persist/var/lib/sops/age-key.txt
-      sudo mv /home/daniel/slskd-downloads /persist/home/daniel/ 2>/dev/null || true
-      sudo nixos-rebuild switch --flake .#sorbet
-      sudo reboot
-      ```
+- [x] `environment.persistence."/persist"` on both sorbet configs.
+- [x] `checks.persistence` compares the rendered `hostPath`s with the list.
+- [ ] Copy the production data into `/persist` before the node switches over. A move is enough when `/` and `/persist`
+      are the same filesystem, a copy when they are not.
+- [ ] Then mount `/` on tmpfs and `/persist` on the ext4 partition, with `/nix` bind-mounted from `/persist/nix`. That
+      is the step that actually discards everything else at boot.
 
-- [ ] Then mount `/` on tmpfs and `/persist` on the ext4 partition, with `/nix` bind-mounted back from `/persist/nix`.
-      That is the step that actually makes the root ephemeral; it needs the data above to be in place already.
+### Copying prod data
+
+Two quirks cost a round trip on dev, so expect them:
+
+1. `files` entries (`/etc/machine-id`, the SSH host keys) need `enableDebugging = true`. The mount script takes four
+   arguments and systemd drops a trailing empty one.
+2. The same script refuses to mount over a file that already exists and is non-empty. Delete the originals after copying
+   them, or the units fail.
+
+```sh
+sudo systemctl stop k3s comin
+sudo mkdir -p /persist
+
+# Directories: move when same filesystem, rsync when not.
+for d in etc/rancher var/lib/cni var/lib/kubelet var/lib/rancher var/lib/comin var/lib/rex \
+         var/lib/technitium-converge var/lib/technitium-dns-server var/lib/koito \
+         var/lib/multi-scrobbler var/lib/paperless var/lib/slskd var/lib/subtidal \
+         var/lib/private var/lib/nixos var/log/journal; do
+  sudo mkdir -p "/persist/$(dirname "$d")"
+  sudo rsync -aHAX --info=progress2 "/$d/" "/persist/$d/"
+done
+
+sudo install -D -m 0400 /var/lib/sops/age-key.txt /persist/var/lib/sops/age-key.txt
+sudo install -D -m 0444 /etc/machine-id /persist/etc/machine-id
+sudo mkdir -p /persist/etc/ssh
+sudo cp -a /etc/ssh/ssh_host_* /persist/etc/ssh/
+sudo mkdir -p /persist/home/daniel
+sudo rsync -aHAX /home/daniel/music-inbox /home/daniel/slskd-downloads /persist/home/daniel/
+
+# The mount script will not link over these.
+sudo rm -f /etc/machine-id /etc/ssh/ssh_host_*
+
+sudo nixos-rebuild switch --flake .#sorbet
+sudo reboot
+```
+
+Verify with `findmnt -T /var/lib/rancher`, `systemctl --failed`, and `kubectl get pods -A`.
 
 What must survive, and why:
 
 | path | why |
 | --- | --- |
 | `/var/lib/sops/age-key.txt` | decrypts every host secret; losing it loses the host |
-| `/var/lib/rancher/k3s` | cluster state, SQLite datastore and pod logs |
-| `/var/lib/rancher/k3s/storage` | every `local-path` PersistentVolume, so all PVC data |
+| `/etc/machine-id` | DHCP client id, journald and the k3s node identity |
+| `/etc/ssh/ssh_host_*` | host keys; regenerating them breaks every known_hosts |
+| `/var/lib/rancher` | cluster state, SQLite datastore, pod logs and every `local-path` volume |
 | `/var/lib/kubelet`, `/var/lib/cni`, `/etc/rancher` | kubelet, CNI state and the kubeconfig |
-| `/var/lib/comin` | the deployment agent's checkout and state |
-| `/var/lib/technitium-dns-server` | DNS and DHCP configuration, blocklists, leases |
-| `/var/lib/technitium-converge` | the applied SSO hash, so the converge does not reapply it |
-| `/media/data` | music, paperless media, ollama models, btrfs snapshots |
-| `/var/lib/slskd`, `/var/lib/koito`, `/var/lib/subtidal`, `/var/lib/multi-scrobbler` | hostPath state of the music pods |
-| `/home/daniel/slskd-downloads` | downloads that slskd writes |
-| `/var/lib/private` | passwords and other service state that NixOS puts there |
-
-Everything else on `/` is rebuilt from the flake. The hostPath directories under `/var/lib` are the fragile ones: their
-data is not a PVC, so k8up does not back it up.
+| `/var/lib/comin`, `/var/lib/rex` | deployment agent and the tsnet state |
+| `/var/lib/technitium-dns-server`, `/var/lib/technitium-converge` | DNS and DHCP state, blocklists, the applied SSO hash |
+| `/var/lib/{koito,multi-scrobbler,paperless,slskd,subtidal}` | hostPath state of the pods |
+| `/var/lib/nixos` | the UID and GID map; without it users return with other ids and lose their own files |
+| `/var/lib/private`, `/var/log/journal` | private service state and the journal |
+| `/home/daniel/music-inbox`, `/home/daniel/slskd-downloads` | hostPath directories aurral consumes and slskd fills |
+| `/media/data` | own btrfs disk, not part of the root filesystem |
 
 ## Gaps before cutover
 
