@@ -42,7 +42,27 @@ following: technitium, btrfs-snapshots, and k3s.
 All workloads run in the cluster, so the OS should hold no state of its own. Enable impermanence so no file that Nix did
 not generate survives a reboot, with a short allow-list.
 
-- [ ] Turn on impermanence for the root filesystem, with a persistent volume for the paths below.
+- [x] `environment.persistence."/persist"` is configured on sorbet; every mutable path below is bind-mounted from there.
+- [ ] Move the existing data into `/persist` **before** the first activation, or the bind mounts hide it. With console
+      access, on a quiet node:
+
+      ```sh
+      sudo systemctl stop k3s
+      sudo mkdir -p /persist
+      for d in etc/rancher var/lib/cni var/lib/comin var/lib/kubelet var/lib/koito \
+               var/lib/multi-scrobbler var/lib/private var/lib/rancher var/lib/slskd \
+               var/lib/subtidal var/lib/technitium-converge var/lib/technitium-dns-server; do
+        sudo mkdir -p "/persist/$(dirname "$d")"
+        sudo mv "/$d" "/persist/$d"
+      done
+      sudo install -D -m 0400 /var/lib/sops/age-key.txt /persist/var/lib/sops/age-key.txt
+      sudo mv /home/daniel/slskd-downloads /persist/home/daniel/ 2>/dev/null || true
+      sudo nixos-rebuild switch --flake .#sorbet
+      sudo reboot
+      ```
+
+- [ ] Then mount `/` on tmpfs and `/persist` on the ext4 partition, with `/nix` bind-mounted back from `/persist/nix`.
+      That is the step that actually makes the root ephemeral; it needs the data above to be in place already.
 
 What must survive, and why:
 
