@@ -13,22 +13,25 @@ have before kubelet can start, or that owns a host resource, stays a NixOS unit 
 
 Every workload now runs in the cluster. What remains is the node work and the cutover.
 
-## gluetun
+## Backup Strategy
 
-Runs as a sidecar in the slskd and tidarr pods, which share the pod network namespace with it. The app port and 9999
-are in `FIREWALL_INPUT_PORTS`; `10.42.0.0/16` and `10.43.0.0/16` are in `FIREWALL_OUTBOUND_SUBNETS` so cluster DNS and
-Traefik keep working. slskd also keeps Mullvad's forwarded port 47594 through `FIREWALL_VPN_INPUT_PORTS`, or inbound
-Soulseek peers would be dropped.
+Previously I had **restic** (`services/backup/restic.nix`) which backs up to `b2:kuipr-restic` with a prune timer and a verify timer.
+Because I am now using Kubernetes the strategy needs to be reworked to be k8s native. This means researching backup
+tools/functionality that can backup PVCs and/or volumes while still keeping withing the 10Gb limit of free Backblaze.
 
-Open: both pods still read a placeholder Secret, so the tunnel never handshakes and egress goes nowhere. Create the
-item `gluetun` in the `Homelab` vault with the fields `WIREGUARD_PRIVATE_KEY` and `WIREGUARD_ADDRESSES`, point
-`cluster/apps/music/namespace.nix` at it, and drop the placeholder.
+https://docs.k8up.io/k8up/2.16/index.html seems like the closest fit. It uses restic under the hood so not much of the ergonomics
+changes. It also runs directly inside k8s as an operator. 
+
+### 3-2-1 Backup
+
+- 3: one live copy, one on backblaze and one on my HDD in sorbet
+- 2: two media types: HDD and cloud
+- 1: one offsite in backblaze
 
 ## Stays a NixOS unit
 
 - **technitium** (`services/technitium.nix`) — authoritative DNS for the LAN. It cannot live in the cluster: pods need
   DNS to start, and Technitium answers that DNS. Port it to `modules/nixos/common/` as a host unit.
-- **restic** (`services/backup/restic.nix`) — backs up to `b2:kuipr-restic` with a prune timer and a verify timer.
 - **btrfs-snapshots** (`services/backup/btrfs-snapshots.nix`) — read-only snapshots per filesystem.
 
 Both backup units cover host paths. Once the cluster holds state, they must also cover the PVCs in the next section.
@@ -71,3 +74,15 @@ folders k3s writes to when storing data of pods.
 - **exit-node** — Pangolin newt covers the tunnel role.
 - **navidrome** — Aurral provides the Subsonic API.
 - **upsnap** — Home Assistant sends the magic packets itself; one `wake_on_lan` switch per machine.
+
+## After Cutover
+
+### gluetun
+
+Open: both pods still read a placeholder Secret, so the tunnel never handshakes and egress goes nowhere. Create the
+item `gluetun` in the `Homelab` vault with the fields `WIREGUARD_PRIVATE_KEY` and `WIREGUARD_ADDRESSES`, point
+`cluster/apps/music/namespace.nix` at it, and drop the placeholder.
+
+### Home Assistant
+
+HAS needs to be tweaked a bit -> run MCP against Deepseek to fix.

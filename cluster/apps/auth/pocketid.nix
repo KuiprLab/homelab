@@ -3,6 +3,7 @@ _: {
     kubernetes.resources = {
       persistentVolumeClaims.pocket-id-data = {
         metadata.namespace = "auth";
+        metadata.annotations."k8up.io/backup" = "true";
         spec = {
           accessModes = ["ReadWriteOnce"];
           storageClassName = "local-path";

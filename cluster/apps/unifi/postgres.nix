@@ -79,6 +79,7 @@ _: {
 
       persistentVolumeClaims.unifi-postgres-data = {
         metadata.namespace = "unifi";
+        metadata.annotations."k8up.io/backup" = "true";
         spec = {
           accessModes = ["ReadWriteOnce"];
           storageClassName = "local-path";

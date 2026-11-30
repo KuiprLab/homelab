@@ -3,6 +3,7 @@ _: {
     kubernetes.resources = {
       persistentVolumeClaims.igotify-data = {
         metadata.namespace = "monitoring";
+        metadata.annotations."k8up.io/backup" = "true";
         spec = {
           accessModes = ["ReadWriteOnce"];
           storageClassName = "local-path";

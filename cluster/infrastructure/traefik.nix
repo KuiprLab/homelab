@@ -5,6 +5,7 @@ _: {
 
       persistentVolumeClaims.traefik-acme = {
         metadata.namespace = "traefik";
+        metadata.annotations."k8up.io/backup" = "true";
         spec = {
           accessModes = ["ReadWriteOnce"];
           storageClassName = "local-path";

@@ -76,6 +76,7 @@ in {
 
       persistentVolumeClaims.homeassistant-config = {
         metadata.namespace = "homeassistant";
+        metadata.annotations."k8up.io/backup" = "true";
         spec = {
           accessModes = ["ReadWriteOnce"];
           storageClassName = "local-path";
