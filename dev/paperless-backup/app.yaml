@@ -59,14 +59,13 @@ spec:
                   readOnly: true
           initContainers:
             - args:
+                - document_exporter
+                - ../export
                 - --no-thumbnail
                 - --no-progress-bar
                 - --no-color
                 - --compare-checksums
                 - --delete
-              command:
-                - document_exporter
-                - ../export
               env:
                 - name: PAPERLESS_DBENGINE
                   value: sqlite
