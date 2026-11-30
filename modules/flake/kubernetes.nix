@@ -57,34 +57,85 @@ in {
     pkgs,
     self',
     ...
-  }: {
+  }: let
+    # One evaluation of every module, so invariants are checked across the whole
+    # cluster and not per app.
+    cluster = inputs.kubenix.evalModules.${system} {
+      module = {kubenix, ...}: {
+        imports =
+          [
+            kubenix.modules.k8s
+            kubenix.modules.helm
+            ./_prelude.nix
+            "${inputs.kubenix}/modules/testing/test-options.nix"
+          ]
+          ++ builtins.attrValues k8sModules
+          ++ [../../cluster/_assertions.nix];
+        kubenix.project = "assertions";
+        kubernetes.addHashLabel = false;
+        kubernetes.version = "1.36";
+      };
+    };
+
+    # Every hostPath a pod mounts. checks.persistence compares them with what the
+    # node keeps across the reboot that makes its root ephemeral.
+    hostPaths =
+      builtins.concatMap (
+        o: let
+          candidates = [
+            (o.spec.template.spec or null)
+            (o.spec.jobTemplate.spec.template.spec or null)
+            (o.spec or null)
+          ];
+          pod = lib.findFirst (c: c != null && (c ? volumes)) {volumes = [];} candidates;
+        in
+          map (v: v.hostPath.path)
+          (builtins.filter (v: (v.hostPath or null) != null) pod.volumes)
+      )
+      cluster.config.kubernetes.objects;
+
+    sorbet = config.flake.nixosConfigurations.sorbet.config.environment.persistence."/persist";
+    persisted =
+      map (d:
+        if builtins.isString d
+        then d
+        else d.file or d.directory) (sorbet.files ++ sorbet.directories)
+      ++ map (
+        d: "/home/daniel/${builtins.toString (
+          if builtins.isString d
+          then d
+          else d.directory or d.file
+        )}"
+      )
+      (sorbet.users.daniel.directories or []);
+  in {
     checks = {
       manifests = self'.packages.manifests;
 
-      # One evaluation of every module, so invariants are checked across the whole
-      # cluster and not per app. Fails the build on the first broken rule.
+      # Fails the build on the first broken rule.
       assertions = let
-        evaled = inputs.kubenix.evalModules.${system} {
-          module = {kubenix, ...}: {
-            imports =
-              [
-                kubenix.modules.k8s
-                kubenix.modules.helm
-                ./_prelude.nix
-                "${inputs.kubenix}/modules/testing/test-options.nix"
-              ]
-              ++ builtins.attrValues k8sModules
-              ++ [../../cluster/_assertions.nix];
-            kubenix.project = "assertions";
-            kubernetes.addHashLabel = false;
-            kubernetes.version = "1.36";
-          };
-        };
-        failed = builtins.filter (a: !a.assertion) evaled.config.test.assertions;
+        failed = builtins.filter (a: !a.assertion) cluster.config.test.assertions;
       in
         if failed == []
         then pkgs.emptyFile
         else throw (lib.concatMapStringsSep "\n" (a: "assertion failed: ${a.message}") failed);
+
+      # A hostPath that is not persisted is data a reboot removes without a word.
+      persistence = let
+        # /dev, /run and /sys come from the kernel and the boot, not from a disk.
+        volatile = ["/dev" "/run" "/sys" "/proc"];
+        uncovered =
+          builtins.filter (
+            p:
+              !(builtins.any (v: lib.hasPrefix v p) volatile)
+              && !(lib.hasPrefix "/media/data" p)
+              && !(builtins.any (c: lib.hasPrefix c p) persisted)
+          )
+          hostPaths;
+      in
+        if uncovered == []
+        then pkgs.emptyFile
+        else throw (lib.concatMapStringsSep "\n" (p: "hostPath not persisted: ${p}") uncovered);
     };
 
     packages =
