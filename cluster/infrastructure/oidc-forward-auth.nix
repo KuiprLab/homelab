@@ -29,6 +29,28 @@
       middlewares:
     ${lib.concatStringsSep "\n" (lib.mapAttrsToList (app: _host: indent (middleware app)) apps)}
   '';
+
+  # A router written here can name a ServersTransport, because both live in the
+  # same provider. Through an Ingress annotation Traefik ignores the reference,
+  # which is why this host is not an Ingress.
+  unifi = ''
+    http:
+      routers:
+        unifi:
+          rule: Host(`unifi.dev.kuipr.de`)
+          entryPoints: [websecure]
+          service: unifi
+          tls: {}
+      services:
+        unifi:
+          loadBalancer:
+            servers:
+              - url: https://unifi.unifi.svc.cluster.local:443
+            serversTransport: unifi-insecure
+      serversTransports:
+        unifi-insecure:
+          insecureSkipVerify: true
+  '';
 in {
   flake.k8sModules.oidc-forward-auth = _: {
     kubernetes.resources = {
@@ -37,6 +59,7 @@ in {
         data = {
           "oidc.yml" = dynamic;
           # UniFi serves a self-signed certificate on 443.
+          "unifi.yml" = unifi;
         };
       };
 

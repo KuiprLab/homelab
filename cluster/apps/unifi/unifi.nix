@@ -37,34 +37,8 @@ in {
         };
       };
 
-      ingresses.unifi = {
-        metadata = {
-          namespace = "unifi";
-          annotations = {
-            # UniFi serves a self-signed certificate.
-            "traefik.ingress.kubernetes.io/service.serversscheme" = "https";
-          };
-        };
-        spec = {
-          ingressClassName = "traefik";
-          tls = [{hosts = ["unifi.dev.kuipr.de"];}];
-          rules = [
-            {
-              host = "unifi.dev.kuipr.de";
-              http.paths = [
-                {
-                  path = "/";
-                  pathType = "Prefix";
-                  backend.service = {
-                    name = "unifi";
-                    port.number = 443;
-                  };
-                }
-              ];
-            }
-          ];
-        };
-      };
+      # The router lives in the file provider, because only there can it name a
+      # ServersTransport that skips verification of UniFi's self-signed cert.
     };
 
     kubernetes.helm.releases.unifi = {
