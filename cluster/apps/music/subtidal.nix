@@ -3,7 +3,7 @@ _: {
     kubernetes.resources = {
       onePasswordItems.subtidal = {
         metadata.namespace = "music";
-        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/subtidal";
+        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/jwvtr3fjheak6qnwxef3qca5eu";
       };
 
       deployments.subtidal = {
