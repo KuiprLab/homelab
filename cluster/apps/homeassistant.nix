@@ -32,6 +32,24 @@ _: let
         roles:
           admin: admin
 
+      # Wake-on-LAN for the gaming PC. The switch turns it on with a magic packet
+      # and off over SSH; the key on the host carries a forced poweroff command.
+      switch:
+        - platform: wake_on_lan
+          name: tiramisu
+          mac: "74:56:3c:30:fc:b7"
+          host: tiramisu
+          broadcast_address: "192.168.0.255"
+          broadcast_port: 9
+          turn_off:
+            service: shell_command.tiramisu_poweroff
+
+      shell_command:
+        tiramisu_poweroff: >-
+          ssh -i /secrets/wol/id_ed25519 -o IdentitiesOnly=yes
+          -o StrictHostKeyChecking=accept-new -o ConnectTimeout=5
+          power@tiramisu poweroff
+
       rest_command:
         aurral_get:
           url: "{{ url }}"
@@ -63,6 +81,12 @@ in {
           storageClassName = "local-path";
           resources.requests.storage = "5Gi";
         };
+      };
+
+      # Private key for the poweroff user on tiramisu.
+      onePasswordItems.wol-ssh = {
+        metadata.namespace = "homeassistant";
+        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/wol-ssh";
       };
 
       onePasswordItems.homeassistant = {
@@ -186,6 +210,11 @@ in {
                     mountPath = "/src/http";
                     readOnly = true;
                   }
+                  {
+                    name = "wol";
+                    mountPath = "/secrets/wol";
+                    readOnly = true;
+                  }
                 ];
                 securityContext = {
                   runAsUser = 0;
@@ -287,6 +316,14 @@ in {
                 {
                   name = "dbus";
                   hostPath.path = "/run/dbus";
+                }
+                {
+                  # ssh refuses a key that others can read.
+                  name = "wol";
+                  secret = {
+                    secretName = "wol-ssh";
+                    defaultMode = 256;
+                  };
                 }
               ];
             };
