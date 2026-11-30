@@ -5,7 +5,7 @@ _: {
     kubernetes.resources = {
       onePasswordItems.paperless-backup-ping = {
         metadata.namespace = "paperless";
-        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/paperless-backup-ping";
+        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/joa5ssqclnikv6qr6mtkfbgmze";
       };
 
       onePasswordItems.paperless-rclone = {
