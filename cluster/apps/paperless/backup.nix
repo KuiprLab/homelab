@@ -133,8 +133,12 @@ _: {
                     }
 
                     ping "''${PING_URL:-}/start"
+                    # rclone refreshes the OAuth token and wants to save it; the
+                    # Secret mount is read-only, so work from a copy.
+                    cp /config/rclone.conf /tmp/rclone.conf
+
                     if rclone sync /export gdrive:paperless-backup \
-                        --config /config/rclone.conf --fast-list \
+                        --config /tmp/rclone.conf --fast-list \
                         --transfers 2 --checkers 4; then
                       ping "''${PING_URL:-}"
                     else
