@@ -52,6 +52,11 @@ _: {
                     value = "redis://paperless-redis:6379";
                   }
                   {
+                    # The exporter writes files; the embedding migration is dead weight.
+                    name = "PAPERLESS_AI_ENABLED";
+                    value = "false";
+                  }
+                  {
                     name = "PAPERLESS_DATA_DIR";
                     value = "/usr/src/paperless/data";
                   }
