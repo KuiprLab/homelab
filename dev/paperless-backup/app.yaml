@@ -98,6 +98,8 @@ spec:
                   name: media
                 - mountPath: /usr/src/paperless/export
                   name: export
+                - mountPath: /usr/src/paperless/consume
+                  name: consume
           restartPolicy: Never
           securityContext:
             fsGroup: 315
@@ -116,6 +118,8 @@ spec:
                 path: /media/data/Paperless-export
                 type: DirectoryOrCreate
               name: export
+            - emptyDir: {}
+              name: consume
             - name: rclone
               secret:
                 items:
