@@ -22,11 +22,20 @@ spec:
       containers:
         - args:
             - serve
+          env:
+            - name: NTFY_AUTH_USERS
+              valueFrom:
+                configMapKeyRef:
+                  key: NTFY_AUTH_USERS
+                  name: ntfy-config
+            - name: NTFY_AUTH_ACCESS
+              valueFrom:
+                configMapKeyRef:
+                  key: NTFY_AUTH_ACCESS
+                  name: ntfy-config
           envFrom:
-            - configMapRef:
-                name: ntfy-config
             - secretRef:
-                name: ntfy-tokens
+                name: ntfy
           image: docker.io/binwiederhier/ntfy:v2.38.3
           livenessProbe:
             httpGet:
