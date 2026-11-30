@@ -227,6 +227,8 @@ data:
           Title: "{{ title }}"
           Priority: "{{ priority }}"
           Markdown: "yes"
+          Tags: "house"
+          Icon: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/home-assistant.png"
         payload: "{{ message }}"
         timeout: 15
 
