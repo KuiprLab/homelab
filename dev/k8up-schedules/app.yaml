@@ -18,14 +18,14 @@ spec:
         key: secret-access-key
         name: k8up-auth
   backup:
-    retention:
-      keepDaily: 7
-      keepMonthly: 6
-      keepWeekly: 4
     schedule: 0 2 * * *
   check:
     schedule: 0 5 * * 0
   prune:
+    retention:
+      keepDaily: 7
+      keepMonthly: 6
+      keepWeekly: 4
     schedule: 0 4 * * 0
 ---
 apiVersion: k8up.io/v1
@@ -48,14 +48,14 @@ spec:
         key: secret-access-key
         name: k8up-monitoring
   backup:
-    retention:
-      keepDaily: 7
-      keepMonthly: 6
-      keepWeekly: 4
     schedule: 0 2 * * *
   check:
     schedule: 0 5 * * 0
   prune:
+    retention:
+      keepDaily: 7
+      keepMonthly: 6
+      keepWeekly: 4
     schedule: 0 4 * * 0
 ---
 apiVersion: k8up.io/v1
@@ -78,14 +78,14 @@ spec:
         key: secret-access-key
         name: k8up-traefik
   backup:
-    retention:
-      keepDaily: 7
-      keepMonthly: 6
-      keepWeekly: 4
     schedule: 0 2 * * *
   check:
     schedule: 0 5 * * 0
   prune:
+    retention:
+      keepDaily: 7
+      keepMonthly: 6
+      keepWeekly: 4
     schedule: 0 4 * * 0
 ---
 apiVersion: k8up.io/v1
@@ -108,14 +108,14 @@ spec:
         key: secret-access-key
         name: k8up-homeassistant
   backup:
-    retention:
-      keepDaily: 7
-      keepMonthly: 6
-      keepWeekly: 4
     schedule: 0 2 * * *
   check:
     schedule: 0 5 * * 0
   prune:
+    retention:
+      keepDaily: 7
+      keepMonthly: 6
+      keepWeekly: 4
     schedule: 0 4 * * 0
 ---
 apiVersion: k8up.io/v1
@@ -138,13 +138,13 @@ spec:
         key: secret-access-key
         name: k8up-unifi
   backup:
-    retention:
-      keepDaily: 7
-      keepMonthly: 6
-      keepWeekly: 4
     schedule: 0 2 * * *
   check:
     schedule: 0 5 * * 0
   prune:
+    retention:
+      keepDaily: 7
+      keepMonthly: 6
+      keepWeekly: 4
     schedule: 0 4 * * 0
 ---
