@@ -1,0 +1,65 @@
+apiVersion: v1
+kind: Endpoints
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: technitium
+  name: technitium
+  namespace: traefik
+subsets:
+  - addresses:
+      - ip: 192.168.0.85
+    ports:
+      - port: 5380
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: technitium
+  name: technitium
+  namespace: traefik
+spec:
+  ports:
+    - name: http
+      port: 5380
+      targetPort: 5380
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: technitium
+  name: technitium
+  namespace: traefik
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: technitium.int.kuipr.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: technitium
+                port:
+                  number: 5380
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - technitium.int.kuipr.de
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: technitium
+  name: technitium
+  namespace: traefik
+spec:
+  callbackUrls:
+    - https://technitium.int.kuipr.de/sso/callback
+  name: Technitium DNS
