@@ -91,6 +91,9 @@ spec:
                 requests:
                   cpu: 50m
                   memory: 256Mi
+              securityContext:
+                runAsGroup: 0
+                runAsUser: 0
               volumeMounts:
                 - mountPath: /usr/src/paperless/data
                   name: data
