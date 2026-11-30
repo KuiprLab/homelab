@@ -120,6 +120,38 @@ in {
         then pkgs.emptyFile
         else throw (lib.concatMapStringsSep "\n" (a: "assertion failed: ${a.message}") failed);
 
+      # A custom resource applies only after its CRD is served. Flux sorts CRDs
+      # first, but nothing checks that the CRD is in the render at all.
+      crds =
+        pkgs.runCommand "crds" {
+          nativeBuildInputs = [pkgs.yq-go];
+          src = self'.packages.manifests;
+        } ''
+          set -euo pipefail
+          crds=$(yq -N 'select(.kind == "CustomResourceDefinition") | .spec.group + "/" + .spec.names.kind' "$src"/*/app.yaml | sort -u)
+
+          builtin="core apps batch autoscaling policy scheduling.k8s.io storage.k8s.io networking.k8s.io node.k8s.io rbac.authorization.k8s.io coordination.k8s.io discovery.k8s.io events.k8s.io apiextensions.k8s.io certificates.k8s.io admissionregistration.k8s.io flowcontrol.apiserver.k8s.io"
+          # Installed by the Flux bootstrap in hosts/sorbet/_flux.nix, not by the render.
+          external="helm.toolkit.fluxcd.io kustomize.toolkit.fluxcd.io notification.toolkit.fluxcd.io source.toolkit.fluxcd.io"
+
+          missing=""
+          while IFS='|' read -r api kind; do
+            [ -n "$api" ] || continue
+            case "$api" in
+              */*) group=''${api%%/*} ;;
+              *) group="core" ;;
+            esac
+            case " $builtin $external " in *" $group "*) continue ;; esac
+            grep -qxF "$group/$kind" <<<"$crds" || missing="$missing $group/$kind"
+          done < <(yq -N 'select(.kind != null and .kind != "CustomResourceDefinition") | .apiVersion + "|" + .kind' "$src"/*/app.yaml | sort -u)
+
+          if [ -n "$missing" ]; then
+            echo "custom resources without a CRD in the same render:$missing" >&2
+            exit 1
+          fi
+          touch $out
+        '';
+
       # A hostPath that is not persisted is data a reboot removes without a word.
       persistence = let
         # /dev, /run and /sys come from the kernel and the boot, not from a disk.
