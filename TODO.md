@@ -112,11 +112,13 @@ What must survive, and why:
 - [x] Back up the volumes that now hold state: `pocket-id-data`, `gotify-data`, `beszel-hub-data`, `traefik-acme`,
       `homeassistant-config`, the unifi StatefulSet claims, and the music and paperless hostPaths. A `local-path` PVC
       lives under `/var/lib/rancher/k3s/storage`, so the restic unit can take it as a path.
-- [ ] Traefik runs with `--serversTransport.insecureSkipVerify=true`, because the UniFi console serves a self-signed
-      certificate and Traefik ignores a cross-provider `serverstransport` annotation. Revisit if a second HTTPS backend
-      with a real certificate appears.
-- [ ] The paperless backup CronJob drops the healthchecks.io ping the old unit sent. Radar sees a failed Job, but a
-      missed run that never starts is silent.
+- [x] Traefik no longer disables certificate verification globally. UniFi's router lives in the file provider, where a
+      service can name a `ServersTransport`; an Ingress annotation is ignored across providers. Verified: the console
+      answers 200 and no `x509` error appears.
+- [x] The paperless backup Job pings healthchecks.io before the sync, after success and on failure. A run that never
+      starts is the absence of a ping, which the check reports.
+- [ ] Create the item `paperless-backup-ping` with the field `url`; the env is optional, so the Job runs either way.
+      `opsops read secrets/sorbet/paperless-backup-ping` in the old repo holds the URL.
 
 ## Data Preservation Strategy
 
