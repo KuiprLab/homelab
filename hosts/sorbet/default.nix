@@ -36,6 +36,7 @@ in {
       self.nixosModules.sorbetHardwareConfiguration
       ./_k3s.nix
       ./_flux.nix
+      ./_btrfs-snapshots.nix
       (import ./_network.nix {inherit constants;})
     ];
 
