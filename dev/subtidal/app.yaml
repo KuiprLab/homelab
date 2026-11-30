@@ -1,0 +1,146 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: subtidal
+  name: subtidal
+  namespace: music
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: subtidal
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: subtidal
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: TZ
+              value: Europe/Berlin
+            - name: XDG_CONFIG_HOME
+              value: /config
+            - name: SUBTIDAL_TOKEN_FILE
+              value: /data/tokens.json
+            - name: RUST_LOG
+              value: info
+          image: ghcr.io/frostplexx/subtidal:latest@sha256:c1cc682ef0e1db824c16d256fe739a3ba8bd599e77c29f8bebd8902b4199c291
+          name: subtidal
+          ports:
+            - containerPort: 8000
+              name: http
+          readinessProbe:
+            exec:
+              command:
+                - curl
+                - -fsS
+                - http://127.0.0.1:8000/rest/ping
+          resources:
+            limits:
+              cpu: 200m
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: /data
+              name: data
+            - mountPath: /config/subtidal/settings.toml
+              name: settings
+              readOnly: true
+              subPath: SETTINGS_TOML
+      initContainers:
+        - command:
+            - sh
+            - -c
+            - chown -R 986:986 /data
+          image: docker.io/library/busybox:1.37
+          name: prepare
+          resources:
+            limits:
+              cpu: 100m
+              memory: 32Mi
+            requests:
+              cpu: 5m
+              memory: 16Mi
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - mountPath: /data
+              name: data
+      securityContext:
+        runAsGroup: 986
+        runAsUser: 986
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - hostPath:
+            path: /var/lib/subtidal
+            type: DirectoryOrCreate
+          name: data
+        - name: settings
+          secret:
+            secretName: subtidal
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: subtidal
+  name: subtidal
+  namespace: music
+spec:
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+  selector:
+    app: subtidal
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: subtidal
+  name: subtidal
+  namespace: music
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: subtidal.dev.kuipr.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: subtidal
+                port:
+                  number: 8000
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - subtidal.dev.kuipr.de
+---
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: subtidal
+  name: subtidal
+  namespace: music
+spec:
+  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/subtidal
