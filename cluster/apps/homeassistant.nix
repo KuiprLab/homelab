@@ -86,7 +86,7 @@ in {
       # Private key for the poweroff user on tiramisu.
       onePasswordItems.wol-ssh = {
         metadata.namespace = "homeassistant";
-        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/wol-ssh";
+        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/qa6meuj2aag2tuk5wt3owcfzhq";
       };
 
       onePasswordItems.homeassistant = {
