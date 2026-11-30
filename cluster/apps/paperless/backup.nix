@@ -85,6 +85,11 @@ _: {
                     name = "export";
                     mountPath = "/usr/src/paperless/export";
                   }
+                  {
+                    # The entrypoint refuses to start unless the consume dir is writable.
+                    name = "consume";
+                    mountPath = "/usr/src/paperless/consume";
+                  }
                 ];
                 resources = {
                   requests = {
@@ -169,6 +174,10 @@ _: {
                     path = "/media/data/Paperless-export";
                     type = "DirectoryOrCreate";
                   };
+                }
+                {
+                  name = "consume";
+                  emptyDir = {};
                 }
                 {
                   name = "rclone";
