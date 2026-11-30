@@ -198,10 +198,7 @@ _: {
                     }
                   ];
                 };
-                securityContext = {
-                  allowPrivilegeEscalation = false;
-                  capabilities.drop = ["ALL"];
-                };
+                # s6 drops privileges to USERMAP_UID, which needs CAP_SETUID.
                 resources = {
                   requests = {
                     cpu = "100m";
