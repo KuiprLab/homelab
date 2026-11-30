@@ -144,7 +144,7 @@ metadata:
   name: paperless-backup-ping
   namespace: paperless
 spec:
-  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/paperless-backup-ping
+  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/joa5ssqclnikv6qr6mtkfbgmze
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
