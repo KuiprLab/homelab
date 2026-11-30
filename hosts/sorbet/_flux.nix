@@ -4,9 +4,12 @@
   pkgs,
   ...
 }: let
+  # No helm-controller: charts render at build time through kubenix, so nothing
+  # in this cluster creates a HelmRelease.
   install = pkgs.runCommand "gotk-components.yaml" {} ''
     export HOME=$TMPDIR
-    ${lib.getExe pkgs.fluxcd} install --export > $out
+    ${lib.getExe pkgs.fluxcd} install --export \
+      --components=source-controller,kustomize-controller,notification-controller > $out
   '';
 
   # Seed only. Flux owns these objects once they exist, so this never overwrites them.
@@ -64,6 +67,12 @@ in {
 
       # Controllers are reapplied on every boot: the node owns them, Flux owns the workloads.
       k3s kubectl apply -f ${install}
+
+      # An earlier bootstrap installed helm-controller. Applying does not remove it.
+      k3s kubectl -n flux-system delete deployment/helm-controller \
+        serviceaccount/helm-controller --ignore-not-found
+      k3s kubectl delete clusterrole/helm-controller clusterrolebinding/helm-controller \
+        --ignore-not-found
 
       if k3s kubectl -n flux-system get gitrepository/flux-system >/dev/null 2>&1; then
         echo "flux already bootstrapped"
