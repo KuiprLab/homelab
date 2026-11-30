@@ -45,7 +45,10 @@ folders k3s writes to when storing data of pods.
 
 ## Gaps before cutover
 
-- [ ] Back up the volumes that now hold state: `pocket-id-data`, `gotify-data`, `beszel-hub-data`, `traefik-acme`,
+- [ ] Second backup target: k8up cannot write to a `hostPath`, so the HDD on sorbet needs either a local S3 on
+      `/media/data` or a nightly `restic copy` from B2. Revisit once the cluster is live. The PVC backups to B2 work
+      without it.
+- [x] Back up the volumes that now hold state: `pocket-id-data`, `gotify-data`, `beszel-hub-data`, `traefik-acme`,
       `homeassistant-config`, the unifi StatefulSet claims, and the music and paperless hostPaths. A `local-path` PVC
       lives under `/var/lib/rancher/k3s/storage`, so the restic unit can take it as a path.
 - [ ] Secrets for the remaining apps: `paperless` (`PAPERLESS_SECRET_KEY`, `PAPERLESS_SOCIALACCOUNT_PROVIDERS`),
