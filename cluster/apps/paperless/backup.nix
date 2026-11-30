@@ -5,7 +5,7 @@ _: {
     kubernetes.resources = {
       onePasswordItems.paperless-rclone = {
         metadata.namespace = "paperless";
-        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/paperless-rclone";
+        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/uvikhvjthciutt26qgnusc2nau";
       };
 
       cronJobs.paperless-backup = {

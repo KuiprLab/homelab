@@ -6,7 +6,7 @@ _: {
       # Two env var names the image reads directly.
       onePasswordItems.paperless = {
         metadata.namespace = "paperless";
-        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/paperless";
+        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/5w3v4jekfhvk3e5kh3cwhyk63i";
       };
 
       deployments.paperless = {
