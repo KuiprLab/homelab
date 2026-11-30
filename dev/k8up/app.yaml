@@ -27923,7 +27923,7 @@ metadata:
   name: k8up-auth
   namespace: auth
 spec:
-  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/k8up
+  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/lexjcrea3ysdctst5nobvgudey
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
@@ -27934,7 +27934,7 @@ metadata:
   name: k8up-homeassistant
   namespace: homeassistant
 spec:
-  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/k8up
+  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/lexjcrea3ysdctst5nobvgudey
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
@@ -27945,7 +27945,7 @@ metadata:
   name: k8up-monitoring
   namespace: monitoring
 spec:
-  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/k8up
+  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/lexjcrea3ysdctst5nobvgudey
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
@@ -27956,7 +27956,7 @@ metadata:
   name: k8up-traefik
   namespace: traefik
 spec:
-  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/k8up
+  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/lexjcrea3ysdctst5nobvgudey
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
@@ -27967,7 +27967,7 @@ metadata:
   name: k8up-unifi
   namespace: unifi
 spec:
-  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/k8up
+  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/lexjcrea3ysdctst5nobvgudey
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
