@@ -1,0 +1,150 @@
+apiVersion: k8up.io/v1
+kind: Schedule
+metadata:
+  name: cluster
+  namespace: auth
+spec:
+  backend:
+    repoPasswordSecretRef:
+      key: repo-password
+      name: k8up
+    s3:
+      accessKeyIDSecretRef:
+        key: access-key-id
+        name: k8up
+      bucket: kuipr-restic
+      endpoint: s3.eu-central-003.backblazeb2.com
+      secretAccessKeySecretRef:
+        key: secret-access-key
+        name: k8up
+  backup:
+    retention:
+      keepDaily: 7
+      keepMonthly: 6
+      keepWeekly: 4
+    schedule: 0 2 * * *
+  check:
+    schedule: 0 5 * * 0
+  prune:
+    schedule: 0 4 * * 0
+---
+apiVersion: k8up.io/v1
+kind: Schedule
+metadata:
+  name: cluster
+  namespace: monitoring
+spec:
+  backend:
+    repoPasswordSecretRef:
+      key: repo-password
+      name: k8up
+    s3:
+      accessKeyIDSecretRef:
+        key: access-key-id
+        name: k8up
+      bucket: kuipr-restic
+      endpoint: s3.eu-central-003.backblazeb2.com
+      secretAccessKeySecretRef:
+        key: secret-access-key
+        name: k8up
+  backup:
+    retention:
+      keepDaily: 7
+      keepMonthly: 6
+      keepWeekly: 4
+    schedule: 0 2 * * *
+  check:
+    schedule: 0 5 * * 0
+  prune:
+    schedule: 0 4 * * 0
+---
+apiVersion: k8up.io/v1
+kind: Schedule
+metadata:
+  name: cluster
+  namespace: traefik
+spec:
+  backend:
+    repoPasswordSecretRef:
+      key: repo-password
+      name: k8up
+    s3:
+      accessKeyIDSecretRef:
+        key: access-key-id
+        name: k8up
+      bucket: kuipr-restic
+      endpoint: s3.eu-central-003.backblazeb2.com
+      secretAccessKeySecretRef:
+        key: secret-access-key
+        name: k8up
+  backup:
+    retention:
+      keepDaily: 7
+      keepMonthly: 6
+      keepWeekly: 4
+    schedule: 0 2 * * *
+  check:
+    schedule: 0 5 * * 0
+  prune:
+    schedule: 0 4 * * 0
+---
+apiVersion: k8up.io/v1
+kind: Schedule
+metadata:
+  name: cluster
+  namespace: homeassistant
+spec:
+  backend:
+    repoPasswordSecretRef:
+      key: repo-password
+      name: k8up
+    s3:
+      accessKeyIDSecretRef:
+        key: access-key-id
+        name: k8up
+      bucket: kuipr-restic
+      endpoint: s3.eu-central-003.backblazeb2.com
+      secretAccessKeySecretRef:
+        key: secret-access-key
+        name: k8up
+  backup:
+    retention:
+      keepDaily: 7
+      keepMonthly: 6
+      keepWeekly: 4
+    schedule: 0 2 * * *
+  check:
+    schedule: 0 5 * * 0
+  prune:
+    schedule: 0 4 * * 0
+---
+apiVersion: k8up.io/v1
+kind: Schedule
+metadata:
+  name: cluster
+  namespace: unifi
+spec:
+  backend:
+    repoPasswordSecretRef:
+      key: repo-password
+      name: k8up
+    s3:
+      accessKeyIDSecretRef:
+        key: access-key-id
+        name: k8up
+      bucket: kuipr-restic
+      endpoint: s3.eu-central-003.backblazeb2.com
+      secretAccessKeySecretRef:
+        key: secret-access-key
+        name: k8up
+  backup:
+    retention:
+      keepDaily: 7
+      keepMonthly: 6
+      keepWeekly: 4
+    schedule: 0 2 * * *
+  check:
+    schedule: 0 5 * * 0
+  prune:
+    schedule: 0 4 * * 0
+---

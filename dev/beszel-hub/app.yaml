@@ -2,6 +2,7 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   annotations:
+    k8up.io/backup: "true"
     kubenix/k8s-version: "1.36"
     kubenix/project-name: beszel-hub
   name: beszel-hub-data
