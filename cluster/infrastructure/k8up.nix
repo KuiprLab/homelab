@@ -1,10 +1,10 @@
 {lib, ...}: let
   # k8up backs up the PersistentVolumeClaims of the namespace its Schedule lives
-  # in, so every namespace that holds state gets one. The credential Secret is
-  # read from the same namespace, so the item is copied into each.
+  # in, and reads the repository credentials from there too, so each namespace
+  # that holds state gets a Schedule and a Secret of its own.
   namespaces = ["auth" "monitoring" "traefik" "homeassistant" "unifi"];
 
-  key = "k8up";
+  secretName = ns: "k8up-${ns}";
 
   schedule = ns: {
     apiVersion = "k8up.io/v1";
@@ -16,18 +16,18 @@
     spec = {
       backend = {
         repoPasswordSecretRef = {
-          name = key;
+          name = secretName ns;
           key = "repo-password";
         };
         s3 = {
           endpoint = "s3.eu-central-003.backblazeb2.com";
           bucket = "kuipr-restic";
           accessKeyIDSecretRef = {
-            name = key;
+            name = secretName ns;
             key = "access-key-id";
           };
           secretAccessKeySecretRef = {
-            name = key;
+            name = secretName ns;
             key = "secret-access-key";
           };
         };
@@ -52,8 +52,8 @@ in {
     kubernetes.resources = {
       namespaces.k8up = {};
 
-      onePasswordItems = lib.genAttrs namespaces (ns: {
-        metadata.namespace = ns;
+      onePasswordItems = lib.genAttrs (map secretName namespaces) (name: {
+        metadata.namespace = lib.removePrefix "k8up-" name;
         spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/k8up";
       });
     };
