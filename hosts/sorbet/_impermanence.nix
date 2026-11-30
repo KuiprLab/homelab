@@ -8,6 +8,9 @@ in {
 
   environment.persistence."/persist" = {
     hideMounts = true;
+    # The mount script takes four arguments and systemd drops a trailing empty
+    # one, so every `files` entry fails unless debugging is on.
+    enableDebugging = true;
 
     directories = [
       # Cluster: API server, kubelet, network and the kubeconfig.
