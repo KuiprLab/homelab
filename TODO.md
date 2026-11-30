@@ -39,10 +39,29 @@ following: technitium, btrfs-snapshots, and k3s.
 
 ## Impermanence
 
-All services now run in k8s, the underlying OS should be agnostic, and not hold any information.
-To that end enable impermanence such that there cannot exist any non-nix generated files on the underlying host.
-Some exceptions need to be made for a) the units described above that stay as nixos units and b) the path bindings/concrete 
-folders k3s writes to when storing data of pods.
+All workloads run in the cluster, so the OS should hold no state of its own. Enable impermanence so no file that Nix did
+not generate survives a reboot, with a short allow-list.
+
+- [ ] Turn on impermanence for the root filesystem, with a persistent volume for the paths below.
+
+What must survive, and why:
+
+| path | why |
+| --- | --- |
+| `/var/lib/sops/age-key.txt` | decrypts every host secret; losing it loses the host |
+| `/var/lib/rancher/k3s` | cluster state, SQLite datastore and pod logs |
+| `/var/lib/rancher/k3s/storage` | every `local-path` PersistentVolume, so all PVC data |
+| `/var/lib/kubelet`, `/var/lib/cni`, `/etc/rancher` | kubelet, CNI state and the kubeconfig |
+| `/var/lib/comin` | the deployment agent's checkout and state |
+| `/var/lib/technitium-dns-server` | DNS and DHCP configuration, blocklists, leases |
+| `/var/lib/technitium-converge` | the applied SSO hash, so the converge does not reapply it |
+| `/media/data` | music, paperless media, ollama models, btrfs snapshots |
+| `/var/lib/slskd`, `/var/lib/koito`, `/var/lib/subtidal`, `/var/lib/multi-scrobbler` | hostPath state of the music pods |
+| `/home/daniel/slskd-downloads` | downloads that slskd writes |
+| `/var/lib/private` | passwords and other service state that NixOS puts there |
+
+Everything else on `/` is rebuilt from the flake. The hostPath directories under `/var/lib` are the fragile ones: their
+data is not a PVC, so k8up does not back it up.
 
 ## Gaps before cutover
 
