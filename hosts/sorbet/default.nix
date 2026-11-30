@@ -47,6 +47,9 @@ in {
       ./_k3s.nix
       ./_flux.nix
       ./_dev.nix
+      # Same persistence layout as sorbet, so the VM proves the bind mounts work
+      # before the node that matters switches over.
+      (import ./_impermanence.nix {inherit inputs;})
     ];
   };
 }
