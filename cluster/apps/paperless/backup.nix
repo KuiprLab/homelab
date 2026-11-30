@@ -3,6 +3,11 @@ _: {
   # image that wrote the database; rclone runs in its own.
   flake.k8sModules.paperless-backup = _: {
     kubernetes.resources = {
+      onePasswordItems.paperless-backup-ping = {
+        metadata.namespace = "paperless";
+        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/paperless-backup-ping";
+      };
+
       onePasswordItems.paperless-rclone = {
         metadata.namespace = "paperless";
         spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/uvikhvjthciutt26qgnusc2nau";
@@ -82,18 +87,38 @@ _: {
               };
               containers.rclone = {
                 image = "docker.io/rclone/rclone:1";
+                env = [
+                  {
+                    # healthchecks.io: a run that never starts is silence, and the
+                    # check notices that as well.
+                    name = "PING_URL";
+                    valueFrom.secretKeyRef = {
+                      name = "paperless-backup-ping";
+                      key = "url";
+                      optional = true;
+                    };
+                  }
+                ];
+                command = ["/bin/sh" "-c"];
                 # A low request rate keeps the remote's limits intact.
                 args = [
-                  "sync"
-                  "/export"
-                  "gdrive:paperless-backup"
-                  "--config"
-                  "/config/rclone.conf"
-                  "--fast-list"
-                  "--transfers"
-                  "2"
-                  "--checkers"
-                  "4"
+                  ''
+                    set -eu
+                    ping() {
+                      [ -n "''${PING_URL:-}" ] || return 0
+                      wget -q -O /dev/null --timeout=10 "$1" || true
+                    }
+
+                    ping "''${PING_URL:-}/start"
+                    if rclone sync /export gdrive:paperless-backup \
+                        --config /config/rclone.conf --fast-list \
+                        --transfers 2 --checkers 4; then
+                      ping "''${PING_URL:-}"
+                    else
+                      ping "''${PING_URL:-}/fail"
+                      exit 1
+                    fi
+                  ''
                 ];
                 volumeMounts = [
                   {
