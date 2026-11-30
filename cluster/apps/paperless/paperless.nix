@@ -461,7 +461,7 @@ _: {
           name = "Paperless";
           description = "Document archive";
           callbackUrls = [
-            "https://paperless.dev.kuipr.de/accounts/oidc/pocket-id/login/callback/"
+            "https://paperless.dev.kuipr.de/accounts/oidc/pocketid/login/callback/"
           ];
         };
       };
