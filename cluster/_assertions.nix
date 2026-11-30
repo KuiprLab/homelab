@@ -52,6 +52,14 @@ in {
         ) (ofKind "Service");
         message = "every Service must select pods or have hand-made Endpoints";
       }
+      {
+        # A title lookup breaks the moment two items share a title, and it costs
+        # three API reads instead of one. Every itemPath names the uuid.
+        assertion = builtins.all (
+          i: builtins.match "vaults/[a-z0-9]+/items/[a-z0-9]{26}" i.spec.itemPath != null
+        ) (ofKind "OnePasswordItem");
+        message = "every OnePasswordItem must use the item uuid, not its title";
+      }
     ]
     # A chart that renders a Helm test Pod would deploy it as a real workload.
     ++ lib.optional (ofKind "Pod" != []) {

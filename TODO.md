@@ -117,8 +117,9 @@ What must survive, and why:
       answers 200 and no `x509` error appears.
 - [x] The paperless backup Job pings healthchecks.io before the sync, after success and on failure. A run that never
       starts is the absence of a ping, which the check reports.
-- [ ] Create the item `paperless-backup-ping` with the field `url`; the env is optional, so the Job runs either way.
-      `opsops read secrets/sorbet/paperless-backup-ping` in the old repo holds the URL.
+- [x] The item `paperless-backup-ping` holds the `url`. A job run completes and pings it; a run that never starts is
+      the missing ping. An assertion now refuses item titles in `itemPath`, because two items shared one and the lookup
+      became ambiguous.
 
 ## Data Preservation Strategy
 

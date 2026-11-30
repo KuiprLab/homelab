@@ -11,7 +11,7 @@ in {
       # else. Create the item before the first apply.
       onePasswordItems.unifi-rabbitmq = {
         metadata.namespace = "unifi";
-        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/unifi-rabbitmq";
+        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/wfgc27ppektcdfzljxgex4qxkm";
       };
 
       # PostgreSQL trusts the pod, so this password never reaches authentication.
