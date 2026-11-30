@@ -466,7 +466,7 @@ metadata:
   name: paperless
   namespace: paperless
 spec:
-  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/paperless
+  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/5w3v4jekfhvk3e5kh3cwhyk63i
 ---
 apiVersion: pocketid.internal/v1alpha1
 kind: PocketIDOIDCClient
