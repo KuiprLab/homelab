@@ -9,12 +9,12 @@ have before kubelet can start, or that owns a host resource, stays a NixOS unit 
 - [x] Traefik with ACME, Pocket ID, 1Password operator, Radar, whoami
 - [x] Gotify, iGotify, Beszel, Home Assistant
 - [x] Music: aurral, tidarr, koito, slskd, multi-scrobbler, samba, subtidal (navidrome missing)
+- [x] Paperless with tika, gotenberg, redis and ollama, plus a nightly export CronJob
 
 ## Workloads for the cluster
 
 | service | old repo | port | notes |
 |---|---|---|---|
-| paperless | `services/paperless/paperless.nix` | 8000 | Needs three objects: `paperless`, `ollama` (1118), `paperless-backup`. Consume directory on the node. |
 
 ### gluetun
 

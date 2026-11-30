@@ -1,0 +1,147 @@
+_: {
+  # Nightly export, then one rclone sync per remote. The export runs in the same
+  # image that wrote the database; rclone runs in its own.
+  flake.k8sModules.paperless-backup = _: {
+    kubernetes.resources = {
+      onePasswordItems.paperless-rclone = {
+        metadata.namespace = "paperless";
+        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/paperless-rclone";
+      };
+
+      cronJobs.paperless-backup = {
+        metadata.namespace = "paperless";
+        spec = {
+          schedule = "30 1 * * *";
+          concurrencyPolicy = "Forbid";
+          jobTemplate.spec = {
+            backoffLimit = 1;
+            template.spec = {
+              restartPolicy = "Never";
+              automountServiceAccountToken = false;
+              securityContext = {
+                runAsUser = 315;
+                runAsGroup = 315;
+                fsGroup = 315;
+                seccompProfile.type = "RuntimeDefault";
+              };
+              initContainers.export = {
+                image = "ghcr.io/paperless-ngx/paperless-ngx:latest@sha256:8508853b8a0f8394074260957d0be186c8c64f346973b24a7583de4580f306b9";
+                command = ["document_exporter" "../export"];
+                args = [
+                  "--no-thumbnail"
+                  "--no-progress-bar"
+                  "--no-color"
+                  "--compare-checksums"
+                  "--delete"
+                ];
+                env = [
+                  {
+                    name = "PAPERLESS_DBENGINE";
+                    value = "sqlite";
+                  }
+                  {
+                    name = "PAPERLESS_DATA_DIR";
+                    value = "/usr/src/paperless/data";
+                  }
+                  {
+                    name = "PAPERLESS_MEDIA_ROOT";
+                    value = "/usr/src/paperless/media";
+                  }
+                  {
+                    name = "PAPERLESS_SECRET_KEY";
+                    valueFrom.secretKeyRef = {
+                      name = "paperless";
+                      key = "PAPERLESS_SECRET_KEY";
+                    };
+                  }
+                ];
+                volumeMounts = [
+                  {
+                    name = "data";
+                    mountPath = "/usr/src/paperless/data";
+                  }
+                  {
+                    name = "media";
+                    mountPath = "/usr/src/paperless/media";
+                  }
+                  {
+                    name = "export";
+                    mountPath = "/usr/src/paperless/export";
+                  }
+                ];
+                resources = {
+                  requests = {
+                    cpu = "50m";
+                    memory = "256Mi";
+                  };
+                  limits = {
+                    cpu = "1";
+                    memory = "1Gi";
+                  };
+                };
+              };
+              containers.rclone = {
+                image = "docker.io/rclone/rclone:1";
+                # A low request rate keeps the remote's limits intact.
+                args = [
+                  "sync"
+                  "/export"
+                  "gdrive:paperless-backup"
+                  "--config"
+                  "/config/rclone.conf"
+                  "--fast-list"
+                  "--transfers"
+                  "2"
+                  "--checkers"
+                  "4"
+                ];
+                volumeMounts = [
+                  {
+                    name = "export";
+                    mountPath = "/export";
+                  }
+                  {
+                    name = "rclone";
+                    mountPath = "/config";
+                    readOnly = true;
+                  }
+                ];
+                resources = {
+                  requests = {
+                    cpu = "20m";
+                    memory = "64Mi";
+                  };
+                  limits = {
+                    cpu = "500m";
+                    memory = "256Mi";
+                  };
+                };
+              };
+              volumes = [
+                {
+                  name = "data";
+                  hostPath.path = "/var/lib/paperless";
+                }
+                {
+                  name = "media";
+                  hostPath.path = "/media/data/data/Paperless-data";
+                }
+                {
+                  name = "export";
+                  hostPath = {
+                    path = "/media/data/Paperless-export";
+                    type = "DirectoryOrCreate";
+                  };
+                }
+                {
+                  name = "rclone";
+                  secret.secretName = "paperless-rclone";
+                }
+              ];
+            };
+          };
+        };
+      };
+    };
+  };
+}
