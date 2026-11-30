@@ -35,10 +35,22 @@ in {
         message = "every namespaced object must name a namespace";
       }
       {
+        # A Service without a selector is fine only when something hands it
+        # endpoints by hand, which is how a host service joins the cluster.
         assertion = builtins.all (
-          s: (s.spec.selector or null) != null || s.spec.type == "ExternalName"
+          s:
+            (s.spec.selector or null)
+            != null
+            || (s.spec.type or "") == "ExternalName"
+            || builtins.any (
+              e:
+                e.metadata.name
+                == s.metadata.name
+                && (e.metadata.namespace or "default") == (s.metadata.namespace or "default")
+            )
+            (ofKind "Endpoints")
         ) (ofKind "Service");
-        message = "every Service must select pods";
+        message = "every Service must select pods or have hand-made Endpoints";
       }
     ]
     # A chart that renders a Helm test Pod would deploy it as a real workload.
