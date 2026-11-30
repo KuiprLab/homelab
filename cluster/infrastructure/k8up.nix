@@ -35,13 +35,16 @@
       # Only PVCs annotated k8up.io/backup=true are taken.
       backup = {
         schedule = "0 2 * * *";
+      };
+      prune = {
+        schedule = "0 4 * * 0";
+        # Retention belongs to prune in this version, not to backup.
         retention = {
           keepDaily = 7;
           keepWeekly = 4;
           keepMonthly = 6;
         };
       };
-      prune.schedule = "0 4 * * 0";
       check.schedule = "0 5 * * 0";
     };
   };
