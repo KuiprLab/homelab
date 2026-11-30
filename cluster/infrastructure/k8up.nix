@@ -55,6 +55,82 @@ in {
     kubernetes.resources = {
       namespaces.k8up = {};
 
+      # k8up's chart deletes leftover pod-executor RBAC in a post-install hook.
+      # There are no hooks here, so the same loop runs as a Job of its own.
+      serviceAccounts.k8up-cleanup.metadata.namespace = "k8up";
+
+      clusterRoles.k8up-cleanup.rules = [
+        {
+          apiGroups = [""];
+          resources = ["namespaces"];
+          verbs = ["get" "list"];
+        }
+        {
+          apiGroups = ["rbac.authorization.k8s.io"];
+          resources = ["roles" "rolebindings"];
+          verbs = ["delete"];
+        }
+      ];
+
+      clusterRoleBindings.k8up-cleanup = {
+        roleRef = {
+          apiGroup = "rbac.authorization.k8s.io";
+          kind = "ClusterRole";
+          name = "k8up-cleanup";
+        };
+        subjects = [
+          {
+            kind = "ServiceAccount";
+            name = "k8up-cleanup";
+            namespace = "k8up";
+          }
+        ];
+      };
+
+      jobs.k8up-cleanup = {
+        metadata.namespace = "k8up";
+        spec = {
+          backoffLimit = 1;
+          template.spec = {
+            restartPolicy = "Never";
+            serviceAccountName = "k8up-cleanup";
+            automountServiceAccountToken = true;
+            securityContext = {
+              runAsNonRoot = true;
+              runAsUser = 65532;
+              seccompProfile.type = "RuntimeDefault";
+            };
+            containers.cleanup = {
+              image = "ghcr.io/k8up-io/k8up:v2.16.1";
+              command = ["/bin/sh" "-c"];
+              args = [
+                ''
+                  set -eo pipefail
+                  for ns in $(kubectl get namespace -o jsonpath='{.items[*].metadata.name}'); do
+                    kubectl -n "$ns" delete rolebinding pod-executor-namespaced --ignore-not-found
+                    kubectl -n "$ns" delete role pod-executor --ignore-not-found
+                  done
+                ''
+              ];
+              securityContext = {
+                allowPrivilegeEscalation = false;
+                capabilities.drop = ["ALL"];
+              };
+              resources = {
+                requests = {
+                  cpu = "10m";
+                  memory = "32Mi";
+                };
+                limits = {
+                  cpu = "200m";
+                  memory = "128Mi";
+                };
+              };
+            };
+          };
+        };
+      };
+
       onePasswordItems = lib.genAttrs (map secretName namespaces) (name: {
         metadata.namespace = lib.removePrefix "k8up-" name;
         spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/lexjcrea3ysdctst5nobvgudey";
