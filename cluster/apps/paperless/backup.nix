@@ -47,6 +47,11 @@ _: {
                     value = "sqlite";
                   }
                   {
+                    # The entrypoint waits for it before running the command.
+                    name = "PAPERLESS_REDIS";
+                    value = "redis://paperless-redis:6379";
+                  }
+                  {
                     name = "PAPERLESS_DATA_DIR";
                     value = "/usr/src/paperless/data";
                   }
