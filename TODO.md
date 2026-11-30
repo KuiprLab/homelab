@@ -8,18 +8,13 @@ have before kubelet can start, or that owns a host resource, stays a NixOS unit 
 - [x] k3s node, Flux, rendered manifests
 - [x] Traefik with ACME, Pocket ID, 1Password operator, Radar, whoami
 - [x] Gotify, iGotify, Beszel, Home Assistant
-- [x] Music: aurral, tidarr, koito, slskd, multi-scrobbler, samba (navidrome and subtidal missing)
-- [ ] Everything below
+- [x] Music: aurral, tidarr, koito, slskd, multi-scrobbler, samba, subtidal (navidrome missing)
 
 ## Workloads for the cluster
 
 | service | old repo | port | notes |
 |---|---|---|---|
-| navidrome | `services/music/navidrome.nix` | 4533 | Library at `/media/data/music`, so `hostPath` like the rest of the music stack. Needs a scan of the same tree slskd writes to. |
-| subtidal | `services/music/subtidal.nix` | 8000 | Sits next to tidarr; both talk to the same Tidal account. |
 | paperless | `services/paperless/paperless.nix` | 8000 | Needs three objects: `paperless`, `ollama` (1118), `paperless-backup`. Consume directory on the node. |
-| upsnap | `services/upsnap.nix` | 8090 | Wake-on-LAN. Needs the LAN broadcast domain, so `hostNetwork` or a MAC-aware broadcast from a pod will not reach sleeping hosts. Test before porting. |
-| unifi | `services/infrastructure/unifi.nix` | 8443 | UniFi OS server. Large: check memory against the node before scheduling it. |
 
 ### gluetun
 
@@ -44,18 +39,6 @@ item holds the two fields `WIREGUARD_PRIVATE_KEY` and `WIREGUARD_ADDRESSES`. The
 Both backup units currently cover host paths. Once the cluster holds state, they must also cover the PVCs listed in the
 next section.
 
-## Charts over hand-written manifests
-
-Charts run through `kubernetes.helm.releases`, so `helm template` runs at build time and the output is plain manifests.
-
-- [x] 1Password operator and Connect, from chart `connect`. Bootstrap steps: [[Runbook - 1Password operator]].
-- [x] Traefik, with Bunny DNS-01, the wildcard domain, the request timeout, the file provider and the OIDC plugin as
-      values. The chart cannot adopt live objects, so delete the old Deployment, Service, ServiceAccount and RBAC first.
-- [x] Beszel hub, from the chart the Beszel author publishes.
-
-Remaining Nix workloads have no upstream chart: Pocket ID (community charts only), gotify (community), the music
-apps, iGotify, Radar, whoami and Home Assistant.
-
 ## Cluster gaps before cutover
 
 - [ ] Back up the volumes that now hold state: `pocket-id-data`, `gotify-data`, `beszel-hub-data`, `traefik-acme`,
@@ -79,3 +62,5 @@ apps, iGotify, Radar, whoami and Home Assistant.
 - **lldap** — replaced by Pocket ID.
 - **podman-proxy-network** — the k3s pod network replaces it.
 - **exit-node** — Pangolin newt covers the tunnel role.
+- **navidrome** -- Aurral provides Subsonic API
+- **upsnap** -- Home Assistant sends the magic packets itself; one `wake_on_lan` switch per machine.
