@@ -7,16 +7,16 @@ spec:
   backend:
     repoPasswordSecretRef:
       key: repo-password
-      name: k8up
+      name: k8up-auth
     s3:
       accessKeyIDSecretRef:
         key: access-key-id
-        name: k8up
+        name: k8up-auth
       bucket: kuipr-restic
       endpoint: s3.eu-central-003.backblazeb2.com
       secretAccessKeySecretRef:
         key: secret-access-key
-        name: k8up
+        name: k8up-auth
   backup:
     retention:
       keepDaily: 7
@@ -37,16 +37,16 @@ spec:
   backend:
     repoPasswordSecretRef:
       key: repo-password
-      name: k8up
+      name: k8up-monitoring
     s3:
       accessKeyIDSecretRef:
         key: access-key-id
-        name: k8up
+        name: k8up-monitoring
       bucket: kuipr-restic
       endpoint: s3.eu-central-003.backblazeb2.com
       secretAccessKeySecretRef:
         key: secret-access-key
-        name: k8up
+        name: k8up-monitoring
   backup:
     retention:
       keepDaily: 7
@@ -67,16 +67,16 @@ spec:
   backend:
     repoPasswordSecretRef:
       key: repo-password
-      name: k8up
+      name: k8up-traefik
     s3:
       accessKeyIDSecretRef:
         key: access-key-id
-        name: k8up
+        name: k8up-traefik
       bucket: kuipr-restic
       endpoint: s3.eu-central-003.backblazeb2.com
       secretAccessKeySecretRef:
         key: secret-access-key
-        name: k8up
+        name: k8up-traefik
   backup:
     retention:
       keepDaily: 7
@@ -97,16 +97,16 @@ spec:
   backend:
     repoPasswordSecretRef:
       key: repo-password
-      name: k8up
+      name: k8up-homeassistant
     s3:
       accessKeyIDSecretRef:
         key: access-key-id
-        name: k8up
+        name: k8up-homeassistant
       bucket: kuipr-restic
       endpoint: s3.eu-central-003.backblazeb2.com
       secretAccessKeySecretRef:
         key: secret-access-key
-        name: k8up
+        name: k8up-homeassistant
   backup:
     retention:
       keepDaily: 7
@@ -127,16 +127,16 @@ spec:
   backend:
     repoPasswordSecretRef:
       key: repo-password
-      name: k8up
+      name: k8up-unifi
     s3:
       accessKeyIDSecretRef:
         key: access-key-id
-        name: k8up
+        name: k8up-unifi
       bucket: kuipr-restic
       endpoint: s3.eu-central-003.backblazeb2.com
       secretAccessKeySecretRef:
         key: secret-access-key
-        name: k8up
+        name: k8up-unifi
   backup:
     retention:
       keepDaily: 7
