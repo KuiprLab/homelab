@@ -57,7 +57,7 @@ in {
 
       onePasswordItems = lib.genAttrs (map secretName namespaces) (name: {
         metadata.namespace = lib.removePrefix "k8up-" name;
-        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/k8up";
+        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/lexjcrea3ysdctst5nobvgudey";
       });
     };
 
