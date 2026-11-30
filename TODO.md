@@ -34,7 +34,8 @@ changes. It also runs directly inside k8s as an operator.
   DNS to start, and Technitium answers that DNS. Port it to `modules/nixos/common/` as a host unit.
 - **btrfs-snapshots** (`services/backup/btrfs-snapshots.nix`) — read-only snapshots per filesystem.
 
-Both backup units cover host paths. Once the cluster holds state, they must also cover the PVCs in the next section.
+These units will still live on sorbet i.e. they need to be ported to the new setup. In the end sorbet will contai nthe
+following: technitium, btrfs-snapshots, and k3s.
 
 ## Impermanence
 
@@ -45,27 +46,29 @@ folders k3s writes to when storing data of pods.
 
 ## Gaps before cutover
 
-- [ ] Second backup target: k8up cannot write to a `hostPath`, so the HDD on sorbet needs either a local S3 on
-      `/media/data` or a nightly `restic copy` from B2. Revisit once the cluster is live. The PVC backups to B2 work
-      without it.
 - [x] Back up the volumes that now hold state: `pocket-id-data`, `gotify-data`, `beszel-hub-data`, `traefik-acme`,
       `homeassistant-config`, the unifi StatefulSet claims, and the music and paperless hostPaths. A `local-path` PVC
       lives under `/var/lib/rancher/k3s/storage`, so the restic unit can take it as a path.
-- [ ] Secrets for the remaining apps: `paperless` (`PAPERLESS_SECRET_KEY`, `PAPERLESS_SOCIALACCOUNT_PROVIDERS`),
-      `paperless-rclone` (`rclone.conf`), and the Mullvad keys for `gluetun`.
-- [ ] The paperless OIDC client: the provider id inside the `PAPERLESS_SOCIALACCOUNT_PROVIDERS` JSON decides the
-      callback URL, so confirm `PocketIDOIDCClients.paperless` matches it.
-- [ ] Home Assistant shuts tiramisu down over SSH. `tiramisu` must resolve from the pod, or the switch needs its LAN IP.
 - [ ] Traefik runs with `--serversTransport.insecureSkipVerify=true`, because the UniFi console serves a self-signed
       certificate and Traefik ignores a cross-provider `serverstransport` annotation. Revisit if a second HTTPS backend
       with a real certificate appears.
-- [ ] UpSnap is gone; the WoL switches live in `homeassistant.nix`. Only tiramisu is configured.
 - [ ] The paperless backup CronJob drops the healthchecks.io ping the old unit sent. Radar sees a failed Job, but a
       missed run that never starts is silent.
 
+## Data Preservation Strategy
+
+Find a strategy that lets me cut over to k8s without losing data: Once the PR
+https://github.com/KuiprLab/homelab/pull/766 is merged, comin will spring into action and replace the whole setup with 
+kubernetes. The main challenge is that the cluster runs on the **same** machine that also runs the current podman setup. 
+
+1. Backup **all** data to the HDD
+2. **Verify** if the backups are restorable/complete
+3. Cut over to kubernetes and wait for the cluster to be green
+4. **Restore** the backups from step one, verify that all the data is present
+5. Back up immediatly to B2, verify that the backups are restorable/complete
+
 ## Prod cutover
 
-- [ ] Move Technitium off the old host before the switch. Nothing else on the LAN resolves without it.
 - [ ] Point comin on sorbet at this repository, then push a signed commit to `main`.
 - [ ] Move the ext/int DNS records as each service lands.
 - [ ] Delete `services/` in the old repository once sorbet boots from this one.
@@ -78,7 +81,7 @@ folders k3s writes to when storing data of pods.
 - **navidrome** — Aurral provides the Subsonic API.
 - **upsnap** — Home Assistant sends the magic packets itself; one `wake_on_lan` switch per machine.
 
-## After Cutover
+## TODOs After Cutover
 
 ### gluetun
 
@@ -89,3 +92,16 @@ item `gluetun` in the `Homelab` vault with the fields `WIREGUARD_PRIVATE_KEY` an
 ### Home Assistant
 
 HAS needs to be tweaked a bit -> run MCP against Deepseek to fix.
+UpSnap is gone; the WoL switches live in `homeassistant.nix`. Only tiramisu is configured.
+
+## Gaps after cutover
+
+- [ ] Second backup target: k8up cannot write to a `hostPath`, so the HDD on sorbet needs either a local S3 on
+      `/media/data` or a nightly `restic copy` from B2. Revisit once the cluster is live. The PVC backups to B2 work
+      without it.
+
+- [ ] Secrets for the remaining apps: `paperless` (`PAPERLESS_SECRET_KEY`, `PAPERLESS_SOCIALACCOUNT_PROVIDERS`),
+      `paperless-rclone` (`rclone.conf`), and the Mullvad keys for `gluetun`.
+- [ ] The paperless OIDC client: the provider id inside the `PAPERLESS_SOCIALACCOUNT_PROVIDERS` JSON decides the
+      callback URL, so confirm `PocketIDOIDCClients.paperless` matches it.
+- [ ] Home Assistant shuts tiramisu down over SSH. `tiramisu` must resolve from the pod, or the switch needs its LAN IP.
