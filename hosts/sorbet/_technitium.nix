@@ -6,7 +6,8 @@
   serverIp = constants.lanIp;
   zone = constants.intDomain;
 
-  apiUrl = "http://127.0.0.1:5380/api";
+  # Loopback logins block after failed attempts; use the LAN address.
+  apiUrl = "http://${serverIp}:5380/api";
 
   # Names outside the int zone need a zone of their own; the int zone wildcards.
   extHosts =
