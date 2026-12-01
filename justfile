@@ -1,13 +1,16 @@
 devHost := "192.168.139.139"
 devMachine := "nixos"
+envs := "dev prod"
 
 [private]
 default:
     just --list
 
 [group('kubernetes')]
-render env="dev":
-    @./scripts/render.sh {{env}}
+render targets=envs:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for env in {{targets}}; do ./scripts/render.sh "$env"; done
 
 [group('misc')]
 random-string:
@@ -66,19 +69,9 @@ charts:
 
 # Diff the manifests this tree renders against what Flux last applied
 [group('kubernetes')]
-diff env="dev":
+diff targets=envs:
     #!/usr/bin/env bash
     set -euo pipefail
-    src=$(nix build .#manifests-{{env}} --no-link --print-out-paths)
-    tmp=$(mktemp -d)
-    trap 'rm -rf "$tmp"' EXIT
-
-    git fetch --quiet origin rendered 2>/dev/null || true
-    if ! git cat-file -e "FETCH_HEAD:{{env}}" 2>/dev/null; then
-      echo "no {{env}} tree on the rendered branch yet" >&2
-      exit 1
-    fi
-    git archive FETCH_HEAD "{{env}}" | tar -x -C "$tmp"
 
     flatten() {
       local root=$1
@@ -88,15 +81,30 @@ diff env="dev":
       done)
     }
 
-    flatten "$tmp/{{env}}" > "$tmp/applied.txt"
-    flatten "$src" > "$tmp/tree.txt"
+    git fetch --quiet origin rendered 2>/dev/null || true
 
-    if diff -q "$tmp/applied.txt" "$tmp/tree.txt" >/dev/null; then
-      echo "working tree matches what Flux applied"
-    else
-      diff -u --label "applied/{{env}}" --label "working-tree" \
-        "$tmp/applied.txt" "$tmp/tree.txt" || true
-    fi
+    for env in {{targets}}; do
+      src=$(nix build .#manifests-"$env" --no-link --print-out-paths)
+      tmp=$(mktemp -d)
+
+      if ! git cat-file -e "FETCH_HEAD:$env" 2>/dev/null; then
+        echo "no $env tree on the rendered branch yet" >&2
+        exit 1
+      fi
+      git archive FETCH_HEAD "$env" | tar -x -C "$tmp"
+
+      flatten "$tmp/$env" > "$tmp/applied.txt"
+      flatten "$src" > "$tmp/tree.txt"
+
+      if diff -q "$tmp/applied.txt" "$tmp/tree.txt" >/dev/null; then
+        echo "$env: working tree matches what Flux applied"
+      else
+        diff -u --label "applied/$env" --label "working-tree-$env" \
+          "$tmp/applied.txt" "$tmp/tree.txt" || true
+      fi
+
+      rm -rf "$tmp"
+    done
 
 
 
