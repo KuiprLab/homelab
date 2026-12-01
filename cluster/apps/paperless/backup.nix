@@ -109,7 +109,7 @@ _: {
                 };
               };
               containers.rclone = {
-                image = "docker.io/rclone/rclone:1";
+                image = "docker.io/rclone/rclone:1@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466";
                 env = [
                   {
                     # healthchecks.io: a run that never starts is silence, and the

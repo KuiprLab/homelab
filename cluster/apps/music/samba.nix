@@ -18,7 +18,7 @@ _: {
               automountServiceAccountToken = false;
               securityContext.seccompProfile.type = "RuntimeDefault";
               containers.samba = {
-                image = "docker.io/dperson/samba:latest";
+                image = "docker.io/dperson/samba:latest@sha256:66088b78a19810dd1457a8f39340e95e663c728083efa5fe7dc0d40b2478e869";
                 # dperson/samba takes its configuration as arguments, not as env.
                 command = ["/bin/sh" "-c"];
                 args = [

@@ -159,7 +159,7 @@ in {
               automountServiceAccountToken = false;
               securityContext.seccompProfile.type = "RuntimeDefault";
               initContainers.secrets = {
-                image = "docker.io/library/busybox:1.37";
+                image = "docker.io/library/busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec";
                 command = ["/bin/sh" "-c"];
                 args = [
                   # HA clears /config on restore, so nothing may be mounted inside it.

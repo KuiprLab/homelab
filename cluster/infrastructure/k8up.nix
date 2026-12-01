@@ -101,7 +101,7 @@ in {
               seccompProfile.type = "RuntimeDefault";
             };
             containers.cleanup = {
-              image = "ghcr.io/k8up-io/k8up:v2.16.1";
+              image = "ghcr.io/k8up-io/k8up:v2.16.1@sha256:f59bfa37c51511d5ad67e53816fb55c62d0e6411890e59bb6b965923129f30b5";
               command = ["/bin/sh" "-c"];
               args = [
                 ''

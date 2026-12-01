@@ -25,7 +25,7 @@ _: {
                 seccompProfile.type = "RuntimeDefault";
               };
               initContainers.prepare = {
-                image = "docker.io/library/busybox:1.37";
+                image = "docker.io/library/busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec";
                 # hostPath directories arrive as root, so the pod cannot write them.
                 command = ["sh" "-c" "chown -R 986:986 /data"];
                 volumeMounts = [
