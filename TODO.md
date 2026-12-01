@@ -54,6 +54,8 @@ with their data.
 - [ ] Then mount `/` on tmpfs and `/persist` on the ext4 partition, with `/nix` bind-mounted from `/persist/nix`. That
       is the step that actually discards everything else at boot.
 
+Do not make the root tmpfs until the new cluster has every app restored and verified. The old root is the rollback path.
+
 ### Copying prod data
 
 Two quirks cost a round trip on dev, so expect them:
@@ -64,7 +66,7 @@ Two quirks cost a round trip on dev, so expect them:
    them, or the units fail.
 
 ```sh
-sudo systemctl stop k3s comin
+sudo systemctl stop 'podman-*' comin
 sudo mkdir -p /persist
 
 # Directories: move when same filesystem, rsync when not.
