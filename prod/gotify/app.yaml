@@ -38,7 +38,7 @@ spec:
             - name: GOTIFY_OIDC_ENABLED
               value: "true"
             - name: GOTIFY_OIDC_ISSUER
-              value: https://id.dev.kuipr.de
+              value: https://id.ext.kuipr.de
             - name: GOTIFY_OIDC_CLIENTID
               valueFrom:
                 secretKeyRef:
@@ -55,7 +55,7 @@ spec:
                   key: GOTIFY_DEFAULTUSER_PASS
                   name: gotify
             - name: GOTIFY_OIDC_REDIRECTURL
-              value: https://gotify.dev.kuipr.de/auth/oidc/callback
+              value: https://gotify.ext.kuipr.de/auth/oidc/callback
             - name: GOTIFY_OIDC_AUTOREGISTER
               value: "true"
             - name: GOTIFY_OIDC_LINK_BY_USERNAME
@@ -155,7 +155,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: gotify.dev.kuipr.de
+    - host: gotify.ext.kuipr.de
       http:
         paths:
           - backend:
@@ -167,7 +167,7 @@ spec:
             pathType: Prefix
   tls:
     - hosts:
-        - gotify.dev.kuipr.de
+        - gotify.ext.kuipr.de
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
@@ -190,6 +190,6 @@ metadata:
   namespace: monitoring
 spec:
   callbackUrls:
-    - https://gotify.dev.kuipr.de/auth/oidc/callback
+    - https://gotify.ext.kuipr.de/auth/oidc/callback
   description: Push notifications
   name: Gotify

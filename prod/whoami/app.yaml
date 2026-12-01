@@ -88,7 +88,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: whoami.dev.kuipr.de
+    - host: whoami.int.kuipr.de
       http:
         paths:
           - backend:
@@ -100,4 +100,4 @@ spec:
             pathType: Prefix
   tls:
     - hosts:
-        - whoami.dev.kuipr.de
+        - whoami.int.kuipr.de

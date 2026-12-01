@@ -145,7 +145,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: tidarr.dev.kuipr.de
+    - host: tidarr.int.kuipr.de
       http:
         paths:
           - backend:
@@ -157,4 +157,4 @@ spec:
             pathType: Prefix
   tls:
     - hosts:
-        - tidarr.dev.kuipr.de
+        - tidarr.int.kuipr.de

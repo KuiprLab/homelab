@@ -118,7 +118,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: igotify.dev.kuipr.de
+    - host: igotify.ext.kuipr.de
       http:
         paths:
           - backend:
@@ -130,4 +130,4 @@ spec:
             pathType: Prefix
   tls:
     - hosts:
-        - igotify.dev.kuipr.de
+        - igotify.ext.kuipr.de

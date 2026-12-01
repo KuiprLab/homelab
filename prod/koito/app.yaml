@@ -81,7 +81,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: koito.dev.kuipr.de
+    - host: koito.int.kuipr.de
       http:
         paths:
           - backend:
@@ -93,4 +93,4 @@ spec:
             pathType: Prefix
   tls:
     - hosts:
-        - koito.dev.kuipr.de
+        - koito.int.kuipr.de

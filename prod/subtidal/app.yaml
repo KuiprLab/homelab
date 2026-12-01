@@ -120,7 +120,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: subtidal.dev.kuipr.de
+    - host: subtidal.int.kuipr.de
       http:
         paths:
           - backend:
@@ -132,7 +132,7 @@ spec:
             pathType: Prefix
   tls:
     - hosts:
-        - subtidal.dev.kuipr.de
+        - subtidal.int.kuipr.de
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem

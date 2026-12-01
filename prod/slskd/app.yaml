@@ -143,7 +143,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: slskd.dev.kuipr.de
+    - host: slskd.int.kuipr.de
       http:
         paths:
           - backend:
@@ -155,7 +155,7 @@ spec:
             pathType: Prefix
   tls:
     - hosts:
-        - slskd.dev.kuipr.de
+        - slskd.int.kuipr.de
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem

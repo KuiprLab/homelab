@@ -62,7 +62,7 @@ spec:
             - name: PAPERLESS_TIME_ZONE
               value: Europe/Berlin
             - name: PAPERLESS_URL
-              value: https://paperless.dev.kuipr.de
+              value: https://paperless.int.kuipr.de
             - name: PAPERLESS_PAGINATION
               value: "50"
             - name: PAPERLESS_PAGINATION_MAX
@@ -70,7 +70,7 @@ spec:
             - name: PAPERLESS_PAGINATION_MIN
               value: "10"
             - name: PAPERLESS_LOGOUT_REDIRECT_URL
-              value: https://id.dev.kuipr.de/logout
+              value: https://id.ext.kuipr.de/logout
             - name: PAPERLESS_APPS
               value: allauth.socialaccount.providers.openid_connect
             - name: PAPERLESS_ACCOUNT_DEFAULT_HTTP_PROTOCOL
@@ -112,7 +112,7 @@ spec:
             httpGet:
               httpHeaders:
                 - name: Host
-                  value: paperless.dev.kuipr.de
+                  value: paperless.int.kuipr.de
               path: /
               port: 8000
           resources:
@@ -433,7 +433,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: paperless.dev.kuipr.de
+    - host: paperless.int.kuipr.de
       http:
         paths:
           - backend:
@@ -445,7 +445,7 @@ spec:
             pathType: Prefix
   tls:
     - hosts:
-        - paperless.dev.kuipr.de
+        - paperless.int.kuipr.de
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
@@ -468,6 +468,6 @@ metadata:
   namespace: paperless
 spec:
   callbackUrls:
-    - https://paperless.dev.kuipr.de/accounts/oidc/pocketid/login/callback/
+    - https://paperless.int.kuipr.de/accounts/oidc/pocketid/login/callback/
   description: Document archive
   name: Paperless

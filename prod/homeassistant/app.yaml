@@ -174,8 +174,8 @@ data:
     scene: !include scenes.yaml
 
     homeassistant:
-      external_url: "https://has.dev.kuipr.de"
-      internal_url: "https://has.dev.kuipr.de"
+      external_url: "https://has.int.kuipr.de"
+      internal_url: "https://has.int.kuipr.de"
 
     # Traefik terminates TLS, so HA must trust the pod network for the client IP.
     http:
@@ -188,7 +188,7 @@ data:
     auth_oidc:
       client_id: !secret auth_oidc_client_id
       client_secret: !secret auth_oidc_client_secret
-      discovery_url: https://id.dev.kuipr.de/.well-known/openid-configuration
+      discovery_url: https://id.ext.kuipr.de/.well-known/openid-configuration
       display_name: Pocket ID
       roles:
         admin: admin
@@ -294,7 +294,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: has.dev.kuipr.de
+    - host: has.int.kuipr.de
       http:
         paths:
           - backend:
@@ -306,7 +306,7 @@ spec:
             pathType: Prefix
   tls:
     - hosts:
-        - has.dev.kuipr.de
+        - has.int.kuipr.de
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
@@ -340,5 +340,5 @@ metadata:
   namespace: homeassistant
 spec:
   callbackUrls:
-    - https://has.dev.kuipr.de/auth/oidc/callback
+    - https://has.int.kuipr.de/auth/oidc/callback
   name: Home Assistant

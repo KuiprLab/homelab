@@ -22,7 +22,7 @@ spec:
       containers:
         - env:
             - name: APP_URL
-              value: https://id.dev.kuipr.de
+              value: https://id.ext.kuipr.de
             - name: STATIC_API_KEY
               valueFrom:
                 secretKeyRef:
@@ -117,7 +117,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: id.dev.kuipr.de
+    - host: id.ext.kuipr.de
       http:
         paths:
           - backend:
@@ -129,7 +129,7 @@ spec:
             pathType: Prefix
   tls:
     - hosts:
-        - id.dev.kuipr.de
+        - id.ext.kuipr.de
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem

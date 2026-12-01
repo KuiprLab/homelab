@@ -30,7 +30,7 @@ spec:
             - name: TRUST_PROXY
               value: "true"
             - name: AURRAL_PUBLIC_URL
-              value: https://aurral.dev.kuipr.de
+              value: https://aurral.int.kuipr.de
             - name: LIBRARY_FOLDER
               value: /music
             - name: FILE_BROWSE_ROOTS
@@ -40,7 +40,7 @@ spec:
             - name: OIDC_ENABLED
               value: "true"
             - name: OIDC_ISSUER
-              value: https://id.dev.kuipr.de
+              value: https://id.ext.kuipr.de
             - name: OIDC_CLIENT_ID
               valueFrom:
                 secretKeyRef:
@@ -52,9 +52,9 @@ spec:
                   key: client_secret
                   name: aurral-oidc-credentials
             - name: OIDC_REDIRECT_URI
-              value: https://aurral.dev.kuipr.de/sso/callback
+              value: https://aurral.int.kuipr.de/sso/callback
             - name: OIDC_DOMAIN
-              value: https://id.dev.kuipr.de
+              value: https://id.ext.kuipr.de
           image: ghcr.io/lklynet/aurral:latest@sha256:17d1f8ff2aaa3907d846c38b47eebdd44b10fbe00b2c993373a6da940ac2504f
           name: aurral
           ports:
@@ -141,7 +141,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: aurral.dev.kuipr.de
+    - host: aurral.int.kuipr.de
       http:
         paths:
           - backend:
@@ -153,7 +153,7 @@ spec:
             pathType: Prefix
   tls:
     - hosts:
-        - aurral.dev.kuipr.de
+        - aurral.int.kuipr.de
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
@@ -176,5 +176,5 @@ metadata:
   namespace: music
 spec:
   callbackUrls:
-    - https://aurral.dev.kuipr.de/sso/callback
+    - https://aurral.int.kuipr.de/sso/callback
   name: Aurral

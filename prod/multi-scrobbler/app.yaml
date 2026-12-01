@@ -24,7 +24,7 @@ spec:
             - name: TZ
               value: Europe/Berlin
             - name: BASE_URL
-              value: https://scrobble.dev.kuipr.de
+              value: https://scrobble.int.kuipr.de
             - name: AUTH_MODE
               value: disabled
             - name: NODE_OPTIONS
@@ -96,7 +96,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: scrobble.dev.kuipr.de
+    - host: scrobble.int.kuipr.de
       http:
         paths:
           - backend:
@@ -108,7 +108,7 @@ spec:
             pathType: Prefix
   tls:
     - hosts:
-        - scrobble.dev.kuipr.de
+        - scrobble.int.kuipr.de
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
