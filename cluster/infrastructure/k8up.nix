@@ -91,6 +91,8 @@ in {
         metadata.namespace = "k8up";
         spec = {
           backoffLimit = 1;
+          # A completed Job is immutable; the TTL lets Flux replace it on an image change.
+          ttlSecondsAfterFinished = 600;
           template.spec = {
             restartPolicy = "Never";
             serviceAccountName = "k8up-cleanup";
