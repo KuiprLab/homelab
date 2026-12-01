@@ -2,6 +2,7 @@ _: {
   flake.k8sModules.kwatch = {
     config,
     kubenix,
+    lib,
     ...
   }: let
     env = config.homelab.env;
@@ -52,8 +53,9 @@ _: {
         values = {
           fullnameOverride = "kwatch";
           configSecretName = "kwatch";
-          # Read-only and no wildcard. Least privilege leaves kinds outside its list
-          # as permission_denied in /health; a wide grant is the larger risk.
+          # Read-only, and every kind, custom resources included. RBAC cannot subtract
+          # one resource from a wildcard, so this grant also permits reading Secrets;
+          # kwatch itself is told not to watch them.
           rbac.mode = "least-privilege";
           # Secrets stay out of reach. The certificate and dangling-reference checks
           # report that they cannot verify.
@@ -156,6 +158,32 @@ _: {
           ];
         };
       };
+
+      # The chart builds its ClusterRole from the mode, and least-privilege reports 22
+      # kinds as permission_denied. Replace the rules with the chart's own full set,
+      # which covers custom resources without granting a single write verb.
+      resources.clusterRoles.kwatch-monitoring.rules = lib.mkForce [
+        {
+          apiGroups = ["*"];
+          resources = ["*"];
+          verbs = ["list" "watch"];
+        }
+        {
+          apiGroups = [""];
+          resources = ["namespaces" "nodes"];
+          verbs = ["get"];
+        }
+        {
+          apiGroups = [""];
+          resources = ["nodes/stats" "nodes/metrics" "pods/log"];
+          verbs = ["get"];
+        }
+        {
+          apiGroups = ["authorization.k8s.io"];
+          resources = ["selfsubjectaccessreviews"];
+          verbs = ["create"];
+        }
+      ];
 
       # The provisioner mints the token on its own schedule, so a fresh apply starts
       # kwatch before the file exists and it exits on a config error. The chart has no
