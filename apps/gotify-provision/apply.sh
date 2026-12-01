@@ -141,4 +141,19 @@ for app in $(printf '%s' "$apps_json_desired" | jq -r 'keys[]'); do
   fi
 done
 
+# One Secret for every token. Applying per app would replace the whole data map
+# each time and leave only the last key.
+if [ -n "$secret_name" ] && command -v kubectl >/dev/null 2>&1; then
+  tmp=$(mktemp -d)
+  for f in "$token_dir"/*.token; do
+    [ -e "$f" ] || continue
+    cp "$f" "$tmp/$(basename "$f" .token)"
+  done
+  kubectl -n "${POD_NAMESPACE:-monitoring}" create secret generic "$secret_name" \
+    --from-file="$tmp" --dry-run=client -o yaml |
+    kubectl -n "${POD_NAMESPACE:-monitoring}" apply -f - >/dev/null ||
+    echo "could not write the tokens into Secret $secret_name" >&2
+  rm -rf "$tmp"
+fi
+
 echo "reconcile finished"

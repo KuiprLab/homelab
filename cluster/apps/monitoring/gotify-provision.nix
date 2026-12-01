@@ -23,7 +23,7 @@ _: let
       description = "Dead man's switch";
     };
     radar = {
-      icon = "radar";
+      icon = "kubernetes";
       description = "Cluster issues";
     };
   };
