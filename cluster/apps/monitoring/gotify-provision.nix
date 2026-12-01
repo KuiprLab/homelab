@@ -85,6 +85,28 @@ in {
                   runAsUser = 65532;
                   seccompProfile.type = "RuntimeDefault";
                 };
+                initContainers.prepare = {
+                  image = "docker.io/library/busybox:1.37";
+                  # The hostPath arrives owned by root; the job runs unprivileged.
+                  command = ["sh" "-c" "chown -R 65532:65532 /tokens"];
+                  securityContext = {runAsUser = 0;};
+                  volumeMounts = [
+                    {
+                      name = "tokens";
+                      mountPath = "/tokens";
+                    }
+                  ];
+                  resources = {
+                    requests = {
+                      cpu = "5m";
+                      memory = "16Mi";
+                    };
+                    limits = {
+                      cpu = "100m";
+                      memory = "32Mi";
+                    };
+                  };
+                };
                 containers.provision = {
                   # Ships curl, jq and kubectl; no image of our own to maintain.
                   image = "ghcr.io/k8up-io/k8up:v2.16.1";
