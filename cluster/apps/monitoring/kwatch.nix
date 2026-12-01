@@ -60,9 +60,10 @@ _: {
           watch.secrets = false;
           # No KwatchConfig overlay, so the chart drops that Role and its watch.
           config.crd.enabled = false;
-          # Egress: DNS and the API server on the k3s service range, the kubelet for
-          # node stats, and gotify. Nothing else, including the internet.
-          # The range is k3s's default; hosts/sorbet/_k3s.nix does not override it.
+          # Egress is what kwatch needs and nothing else. The policy sees the address
+          # after the service rewrites it, so DNS means the CoreDNS pod on the cluster
+          # range, and the API server means the node on 6443. Both ranges are the k3s
+          # defaults; hosts/sorbet/_k3s.nix does not override them.
           networkPolicy = {
             enabled = true;
             allowDefaults = false;
@@ -83,7 +84,10 @@ _: {
             ];
             egress = [
               {
-                to = [{ipBlock.cidr = "10.43.0.0/16";}];
+                to = [
+                  {ipBlock.cidr = "10.42.0.0/16";}
+                  {ipBlock.cidr = "10.43.0.0/16";}
+                ];
                 ports = [
                   {
                     protocol = "UDP";
@@ -93,14 +97,15 @@ _: {
                     protocol = "TCP";
                     port = 53;
                   }
-                  {
-                    protocol = "TCP";
-                    port = 443;
-                  }
                 ];
               }
               {
+                # 6443 is the node that serves the API, 10250 the kubelet for node stats.
                 ports = [
+                  {
+                    protocol = "TCP";
+                    port = 6443;
+                  }
                   {
                     protocol = "TCP";
                     port = 10250;
