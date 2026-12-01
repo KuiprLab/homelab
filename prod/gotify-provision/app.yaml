@@ -45,7 +45,7 @@ spec:
                       key: GOTIFY_PROVISION_USER_PASS
                       name: gotify
                       optional: true
-              image: ghcr.io/k8up-io/k8up:v2.16.1
+              image: ghcr.io/k8up-io/k8up:v2.16.1@sha256:f59bfa37c51511d5ad67e53816fb55c62d0e6411890e59bb6b965923129f30b5
               name: provision
               resources:
                 limits:
@@ -72,7 +72,7 @@ spec:
                 - sh
                 - -c
                 - chown -R 65532:65532 /tokens
-              image: docker.io/library/busybox:1.37
+              image: docker.io/library/busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
               name: prepare
               resources:
                 limits:
