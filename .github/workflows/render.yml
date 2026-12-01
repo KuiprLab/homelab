@@ -13,4 +13,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: DeterminateSystems/nix-installer-action@main
-      - run: ./scripts/render.sh dev
+      - run: |
+          for env in dev prod; do ./scripts/render.sh "$env"; done

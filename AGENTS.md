@@ -85,7 +85,8 @@ wins. `kubernetes.api.defaults` applies one rule to every object of a kind, so a
 
 `hosts/sorbet/_flux.nix` runs `flux-bootstrap.service` on the node. It installs Flux from the pinned nixpkgs version
 and creates the `GitRepository` and root `Kustomization` once. After that Flux owns those objects, and the unit only
-logs that Flux is already bootstrapped.
+logs that Flux is already bootstrapped. Sorbet reads `./prod` and sorbet-dev reads `./dev`. The seed does not touch an
+existing object, so moving a live cluster to another env needs one manual `kubectl patch` of the root Kustomization.
 
 # Secrets
 

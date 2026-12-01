@@ -1,4 +1,4 @@
-{
+{env}: {
   config,
   lib,
   pkgs,
@@ -13,6 +13,7 @@
   '';
 
   # Seed only. Flux owns these objects once they exist, so this never overwrites them.
+  # A host that switches env needs the live Kustomization patched by hand once.
   sync =
     pkgs.writeText "flux-sync.yaml"
     /*
@@ -37,7 +38,7 @@
         namespace: flux-system
       spec:
         interval: 10m
-        path: ./dev
+        path: ./${env}
         prune: true
         wait: false
         sourceRef:

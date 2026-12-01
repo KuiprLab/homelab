@@ -35,7 +35,7 @@ in {
     sorbet = mkSorbet "x86_64-linux" [
       self.nixosModules.sorbetHardwareConfiguration
       ./_k3s.nix
-      ./_flux.nix
+      (import ./_flux.nix {env = "prod";})
       ./_btrfs-snapshots.nix
       (import ./_impermanence.nix {inherit inputs;})
       (import ./_technitium.nix {inherit constants;})
@@ -45,7 +45,7 @@ in {
     # aarch64-linux: the OrbStack VM on the workstation.
     sorbet-dev = mkSorbet "aarch64-linux" [
       ./_k3s.nix
-      ./_flux.nix
+      (import ./_flux.nix {env = "dev";})
       ./_dev.nix
       # Same persistence layout as sorbet, so the VM proves the bind mounts work
       # before the node that matters switches over.
