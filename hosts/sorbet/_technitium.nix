@@ -6,7 +6,8 @@
   serverIp = constants.lanIp;
   zone = constants.intDomain;
 
-  apiUrl = "http://127.0.0.1:5380/api";
+  # Loopback logins block after failed attempts; use the LAN address.
+  apiUrl = "http://${serverIp}:5380/api";
 
   # Names outside the int zone need a zone of their own; the int zone wildcards.
   extHosts =
@@ -79,8 +80,13 @@ in {
     })
   ];
 
-  # The UI listens on the LAN address; port 53 is opened by the module itself.
-  networking.firewall.allowedTCPPorts = [5380];
+  # The UI listens on the LAN address; DNS and DHCP must pass the host firewall.
+  networking.firewall = {
+    allowedTCPPorts = [53 5380];
+    allowedUDPPorts = [53 67 68];
+  };
+
+  systemd.tmpfiles.rules = ["d /var/lib/technitium-dns-server 0755 root root - -"];
 
   sops.secrets."technitium.env" = {
     sopsFile = ../../secrets/sorbet/technitium.env;
@@ -98,6 +104,12 @@ in {
     # A switch that restarts DNS kills image pulls in the same transaction.
     restartIfChanged = false;
     # Read only while Technitium creates auth.config on a fresh state dir.
-    serviceConfig.EnvironmentFile = config.sops.secrets."technitium.env".path;
+    serviceConfig = {
+      EnvironmentFile = config.sops.secrets."technitium.env".path;
+      # DynamicUser makes a symlink that conflicts with the /persist bind mount.
+      DynamicUser = lib.mkForce false;
+      User = lib.mkForce "root";
+      Group = lib.mkForce "root";
+    };
   };
 }

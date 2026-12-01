@@ -41,7 +41,14 @@ _: {
       ];
 
       shellHook = ''
-        export KUBECONFIG="''${KUBECONFIG:-$HOME/.kube/sorbet-dev.yaml}"
+        # Prefer the merged kubeconfig so both clusters are available.
+        if [ -z "''${KUBECONFIG:-}" ]; then
+          if [ -f "$HOME/.kube/config" ]; then
+            export KUBECONFIG="$HOME/.kube/config"
+          else
+            export KUBECONFIG="$HOME/.kube/sorbet-dev.yaml"
+          fi
+        fi
         # The cluster runs kwatch in monitoring. The manager defaults to kwatch.
         export KWATCH_NAMESPACE="''${KWATCH_NAMESPACE:-monitoring}"
       '';

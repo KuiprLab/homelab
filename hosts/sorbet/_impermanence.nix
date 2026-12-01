@@ -43,8 +43,6 @@ in {
 
       # Tokens minted for the Gotify applications; comin on the node reads one.
       "/var/lib/gotify-provision"
-      # The Beszel agent keeps its fingerprint here.
-      "/var/lib/beszel-agent"
     ];
 
     files =
