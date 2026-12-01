@@ -213,7 +213,10 @@ _: {
         spec = {
           name = "Gotify";
           description = "Push notifications";
-          callbackUrls = ["https://${host}/auth/oidc/callback"];
+          callbackUrls = [
+            "https://${host}/auth/oidc/callback"
+            "gotify://oidc/callback"
+          ];
         };
       };
     };
