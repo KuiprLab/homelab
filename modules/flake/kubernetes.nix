@@ -104,11 +104,18 @@ in {
     clusters = lib.genAttrs envs (clusterOf system);
 
     sorbet = config.flake.nixosConfigurations.sorbet.config.environment.persistence."/persist";
+    sorbetConfig = config.flake.nixosConfigurations.sorbet.config;
+
+    # A separate data disk is already persistent; do not bind-mount it from /persist.
+    dataMounts =
+      builtins.filter (p: p != "/" && p != "/boot") (builtins.attrNames sorbetConfig.fileSystems);
+
     persisted =
       map (d:
         if builtins.isString d
         then d
         else d.file or d.directory) (sorbet.files ++ sorbet.directories)
+      ++ dataMounts
       ++ map (
         d: "/home/daniel/${builtins.toString (
           if builtins.isString d
@@ -210,7 +217,6 @@ in {
         builtins.filter (
           p:
             !(builtins.any (v: lib.hasPrefix v p) volatile)
-            && !(lib.hasPrefix "/media/data" p)
             && !(builtins.any (c: lib.hasPrefix c p) persisted)
         )
         (hostPathsOf clusters.${env});

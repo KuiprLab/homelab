@@ -12,6 +12,7 @@ in {
     # one, so every `files` entry fails unless debugging is on.
     enableDebugging = true;
 
+    # /media/data is a separate btrfs disk in hardware-configuration.nix, not a /persist entry.
     directories = [
       # Cluster: API server, kubelet, network and the kubeconfig.
       "/etc/rancher"
