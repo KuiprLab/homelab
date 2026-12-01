@@ -1,4 +1,1 @@
-# The item path in modules/_beszel.nix is a 1Password reference, not a secret.
-secret:
-  ignored_paths:
-    - "modules/_beszel.nix"
+version: 2
