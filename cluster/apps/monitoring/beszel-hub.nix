@@ -1,6 +1,11 @@
-_: {
+_: let
+  beszel = import ../../../modules/_beszel.nix;
+in {
   flake.k8sModules.beszel-hub = {config, ...}: let
-    host = "beszel.${config.homelab.zone.ext}";
+    host =
+      if config.homelab.env == "prod"
+      then beszel.host
+      else "beszel.${config.homelab.zone.ext}";
   in {
     kubernetes.resources = {
       persistentVolumeClaims.beszel-hub-data = {
