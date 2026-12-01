@@ -23,6 +23,8 @@ _: {
         communityProvider: gotify
       telemetry:
         enabled: false
+      upgrader:
+        disableUpdateCheck: true
       alert:
         gotify:
           url: http://gotify.monitoring.svc.cluster.local
@@ -50,12 +52,77 @@ _: {
         values = {
           fullnameOverride = "kwatch";
           configSecretName = "kwatch";
-          # Least privilege leaves 65 kinds unwatched, so a CRD failure is invisible.
-          rbac.mode = "full";
-          # full mode cannot exclude one resource from its wildcard, so the secret
-          # watch has to stay on or 65 kinds report permission_denied. Values are
-          # hashed in the informer cache, never stored or sent.
-          watch.secrets = true;
+          # Read-only and no wildcard. Least privilege leaves kinds outside its list
+          # as permission_denied in /health; a wide grant is the larger risk.
+          rbac.mode = "least-privilege";
+          # Secrets stay out of reach. The certificate and dangling-reference checks
+          # report that they cannot verify.
+          watch.secrets = false;
+          # No KwatchConfig overlay, so the chart drops that Role and its watch.
+          config.crd.enabled = false;
+          # Egress: DNS and the API server on the k3s service range, the kubelet for
+          # node stats, and gotify. Nothing else, including the internet.
+          # The range is k3s's default; hosts/sorbet/_k3s.nix does not override it.
+          networkPolicy = {
+            enabled = true;
+            allowDefaults = false;
+            ingress = [
+              {
+                from = [
+                  {
+                    namespaceSelector.matchLabels."kubernetes.io/metadata.name" = "monitoring";
+                  }
+                ];
+                ports = [
+                  {
+                    protocol = "TCP";
+                    port = 8060;
+                  }
+                ];
+              }
+            ];
+            egress = [
+              {
+                to = [{ipBlock.cidr = "10.43.0.0/16";}];
+                ports = [
+                  {
+                    protocol = "UDP";
+                    port = 53;
+                  }
+                  {
+                    protocol = "TCP";
+                    port = 53;
+                  }
+                  {
+                    protocol = "TCP";
+                    port = 443;
+                  }
+                ];
+              }
+              {
+                ports = [
+                  {
+                    protocol = "TCP";
+                    port = 10250;
+                  }
+                ];
+              }
+              {
+                to = [
+                  {
+                    namespaceSelector.matchLabels."kubernetes.io/metadata.name" = "monitoring";
+                    podSelector.matchLabels.app = "gotify";
+                  }
+                ];
+                ports = [
+                  {
+                    protocol = "TCP";
+                    port = 8080;
+                  }
+                ];
+              }
+            ];
+          };
           persistence = {
             size = "2Gi";
             storageClass = "local-path";
