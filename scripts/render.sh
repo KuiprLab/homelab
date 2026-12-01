@@ -3,7 +3,7 @@ set -euo pipefail
 target=${1:-dev}
 branch=${RENDER_BRANCH:-rendered}
 
-src=$(nix build --no-link --print-out-paths .#manifests)
+src=$(nix build --no-link --print-out-paths .#manifests-$target)
 rev=$(git rev-parse --short HEAD)
 
 git worktree prune

@@ -1,5 +1,18 @@
 _: {
-  flake.k8sModules.traefik = {kubenix, ...}: {
+  flake.k8sModules.traefik = {
+    kubenix,
+    lib,
+    config,
+    ...
+  }: let
+    # One wildcard certificate per zone: int for the LAN and VPN, ext for the tunnel.
+    zones = lib.unique (lib.attrValues config.homelab.zone);
+    tlsDomains = lib.concatLists (lib.imap0 (i: z: [
+        "--entrypoints.websecure.http.tls.domains[${toString i}].main=${z}"
+        "--entrypoints.websecure.http.tls.domains[${toString i}].sans=*.${z}"
+      ])
+      zones);
+  in {
     kubernetes.resources = {
       namespaces.traefik = {};
 
@@ -56,26 +69,28 @@ _: {
           moduleName = "github.com/sevensolutions/traefik-oidc-auth";
           version = "v0.23.0";
         };
-        additionalArguments = [
-          # Default readTimeout is 60s and covers the request body; Home Assistant
-          # backup uploads are larger than that.
-          "--entrypoints.websecure.transport.respondingTimeouts.readTimeout=0"
-          "--entrypoints.websecure.transport.respondingTimeouts.idleTimeout=600s"
-          "--entrypoints.web.transport.respondingTimeouts.readTimeout=0"
-          # Redirect by port: websecure listens on 8443 inside the pod.
-          "--entrypoints.web.http.redirections.entrypoint.to=:443"
-          "--entrypoints.web.http.redirections.entrypoint.scheme=https"
-          "--entrypoints.web.http.redirections.entrypoint.permanent=true"
-          "--entrypoints.websecure.http.tls.certresolver=letsencrypt"
-          "--entrypoints.websecure.http.tls.domains[0].main=dev.kuipr.de"
-          "--entrypoints.websecure.http.tls.domains[0].sans=*.dev.kuipr.de"
-          "--certificatesresolvers.letsencrypt.acme.email=62436912+frostplexx@users.noreply.github.com"
-          "--certificatesresolvers.letsencrypt.acme.storage=/data/acme.json"
-          "--certificatesresolvers.letsencrypt.acme.dnsChallenge.provider=bunny"
-          "--certificatesresolvers.letsencrypt.acme.dnsChallenge.resolvers=1.1.1.1:53,9.9.9.9:53"
-          "--providers.file.directory=/etc/traefik/dynamic"
-          "--providers.file.watch=true"
-        ];
+        additionalArguments =
+          [
+            # Default readTimeout is 60s and covers the request body; Home Assistant
+            # backup uploads are larger than that.
+            "--entrypoints.websecure.transport.respondingTimeouts.readTimeout=0"
+            "--entrypoints.websecure.transport.respondingTimeouts.idleTimeout=600s"
+            "--entrypoints.web.transport.respondingTimeouts.readTimeout=0"
+            # Redirect by port: websecure listens on 8443 inside the pod.
+            "--entrypoints.web.http.redirections.entrypoint.to=:443"
+            "--entrypoints.web.http.redirections.entrypoint.scheme=https"
+            "--entrypoints.web.http.redirections.entrypoint.permanent=true"
+            "--entrypoints.websecure.http.tls.certresolver=letsencrypt"
+          ]
+          ++ tlsDomains
+          ++ [
+            "--certificatesresolvers.letsencrypt.acme.email=62436912+frostplexx@users.noreply.github.com"
+            "--certificatesresolvers.letsencrypt.acme.storage=/data/acme.json"
+            "--certificatesresolvers.letsencrypt.acme.dnsChallenge.provider=bunny"
+            "--certificatesresolvers.letsencrypt.acme.dnsChallenge.resolvers=1.1.1.1:53,9.9.9.9:53"
+            "--providers.file.directory=/etc/traefik/dynamic"
+            "--providers.file.watch=true"
+          ];
         env = [
           {
             # DNS-01 through the Bunny API; the wildcard needs no inbound port.

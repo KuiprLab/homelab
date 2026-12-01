@@ -74,9 +74,14 @@ Everything else belongs in the cluster.
 - `just deploy-dev` activates `sorbet-dev`. `just kubeconfig` writes `~/.kube/sorbet-dev.yaml`.
 - `nix develop` provides kubectl, helm, flux, kustomize and k9s, with `KUBECONFIG` set to the dev cluster.
 
-Workloads are Nix. A service contributes a kubenix module to `flake.k8sModules`. `nix build .#manifests` renders
-that option into YAML, `just render` pushes it to the `rendered` branch, and Flux reconciles `./dev` from there. CI
-renders on every push to `main` and `staging`, into `rendered` and `rendered-staging`.
+Workloads are Nix. A service contributes a kubenix module to `flake.k8sModules`. `nix build .#manifests-dev` (or
+`.#manifests-prod`) renders that option into YAML, `just render` pushes it to the `rendered` branch, and Flux
+reconciles `./<env>` from there. CI renders on every push to `main` and `staging`, into `rendered` and
+`rendered-staging`.
+
+Each env evaluates the same modules. `cluster/env/_<env>.nix` is imported last and overrides what the apps set, the
+same way the module system merges any two definitions. A plain value that collides fails the build; `lib.mkForce`
+wins. `kubernetes.api.defaults` applies one rule to every object of a kind, so a dev cap is three lines.
 
 `hosts/sorbet/_flux.nix` runs `flux-bootstrap.service` on the node. It installs Flux from the pinned nixpkgs version
 and creates the `GitRepository` and root `Kustomization` once. After that Flux owns those objects, and the unit only

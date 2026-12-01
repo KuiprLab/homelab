@@ -65,5 +65,12 @@ in {
     ++ lib.optional (ofKind "Pod" != []) {
       assertion = false;
       message = "no bare Pods: charts must render with noHooks = true";
+    }
+    # cluster/env/_dev.nix caps a workload at one replica. This proves the cap reached
+    # the objects, including the ones a chart renders.
+    ++ lib.optional (config.homelab.env == "dev") {
+      assertion =
+        builtins.all (o: (o.spec.replicas or 1) <= 1) (ofKind "Deployment" ++ ofKind "StatefulSet");
+      message = "a dev workload must not run more than one replica";
     };
 }
