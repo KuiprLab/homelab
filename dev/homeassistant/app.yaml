@@ -112,11 +112,6 @@ spec:
                 secretKeyRef:
                   key: AURRAL_API_KEY
                   name: homeassistant
-            - name: NTFY_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  key: ha
-                  name: ntfy-auth
           image: docker.io/library/busybox:1.37
           name: secrets
           resources:
@@ -217,21 +212,6 @@ data:
         power@tiramisu poweroff
 
     rest_command:
-      # ntfy has no Home Assistant integration that lives in YAML, so this is
-      # the declarative path: a plain POST with the ha token.
-      ntfy:
-        url: "https://ntfy.dev.kuipr.de/{{ topic }}"
-        method: POST
-        headers:
-          Authorization: "Bearer {{ token }}"
-          Title: "{{ title }}"
-          Priority: "{{ priority }}"
-          Markdown: "yes"
-          Tags: "house"
-          Icon: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/home-assistant.png"
-        payload: "{{ message }}"
-        timeout: 15
-
       aurral_get:
         url: "{{ url }}"
         method: GET
@@ -338,17 +318,6 @@ metadata:
   namespace: homeassistant
 spec:
   itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/edadkym4xkgaxx57ur6rzy4izi
----
-apiVersion: onepassword.com/v1
-kind: OnePasswordItem
-metadata:
-  annotations:
-    kubenix/k8s-version: "1.36"
-    kubenix/project-name: homeassistant
-  name: ntfy-auth
-  namespace: homeassistant
-spec:
-  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/uckbxp3vhrswtkzlb46how5owq
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
