@@ -27,55 +27,91 @@ _: {
           token: ''${file:/tokens/kwatch}
     '';
   in {
-    kubernetes.resources.secrets.kwatch = {
-      metadata.namespace = "monitoring";
-      stringData."config.yaml" = configYaml;
-    };
-
-    # The upstream chart owns the Deployment, PVC, RBAC and the KwatchConfig CRD.
-    kubernetes.helm.releases.kwatch = {
-      namespace = "monitoring";
-      # The chart puts its control-plane lease Role in kube-system under the same
-      # name it uses elsewhere; a blanket namespace override collides with it.
-      overrideNamespace = false;
-      chart = kubenix.lib.helm.fetch {
-        repo = "https://kwatch.dev/charts";
-        chart = "kwatch";
-        version = "1.3.0";
-        sha256 = "CwQZBpobhrwSspVJkmyYCXbdijrtT74tUa/A5Wny1tg=";
+    kubernetes = {
+      resources.secrets.kwatch = {
+        metadata.namespace = "monitoring";
+        stringData."config.yaml" = configYaml;
       };
-      values = {
-        fullnameOverride = "kwatch";
-        configSecretName = "kwatch";
-        # Secrets belong to 1Password. kwatch only hashes them, and the grant is
-        # cluster-wide, so the checks that need them stay off.
-        watch.secrets = false;
-        persistence = {
-          size = "2Gi";
-          storageClass = "local-path";
+
+      # The upstream chart owns the Deployment, PVC, RBAC and the KwatchConfig CRD.
+      helm.releases.kwatch = {
+        namespace = "monitoring";
+        # The chart puts its control-plane lease Role in kube-system under the same
+        # name it uses elsewhere; a blanket namespace override collides with it.
+        overrideNamespace = false;
+        chart = kubenix.lib.helm.fetch {
+          repo = "https://kwatch.dev/charts";
+          chart = "kwatch";
+          version = "1.3.0";
+          sha256 = "CwQZBpobhrwSspVJkmyYCXbdijrtT74tUa/A5Wny1tg=";
         };
-        resources = {
-          requests = {
-            cpu = "10m";
-            memory = "64Mi";
+        values = {
+          fullnameOverride = "kwatch";
+          configSecretName = "kwatch";
+          # Secrets belong to 1Password. kwatch only hashes them, and the grant is
+          # cluster-wide, so the checks that need them stay off.
+          watch.secrets = false;
+          persistence = {
+            size = "2Gi";
+            storageClass = "local-path";
           };
-          limits = {
-            cpu = "300m";
-            memory = "256Mi";
+          resources = {
+            requests = {
+              cpu = "10m";
+              memory = "64Mi";
+            };
+            limits = {
+              cpu = "300m";
+              memory = "256Mi";
+            };
           };
+          extraVolumes = [
+            {
+              name = "gotify-token";
+              secret.secretName = "gotify-app-tokens";
+            }
+          ];
+          extraVolumeMounts = [
+            {
+              name = "gotify-token";
+              mountPath = "/tokens";
+            }
+          ];
         };
-        extraVolumes = [
-          {
-            name = "gotify-token";
-            secret.secretName = "gotify-app-tokens";
-          }
-        ];
-        extraVolumeMounts = [
+      };
+
+      # The provisioner mints the token on its own schedule, so a fresh apply starts
+      # kwatch before the file exists and it exits on a config error. The chart has no
+      # init container value, so the object is patched here.
+      resources.deployments.kwatch.spec.template.spec.initContainers.wait-for-token = {
+        image = "docker.io/library/busybox:1.37";
+        command = ["sh" "-c" "until [ -s /tokens/kwatch ]; do sleep 5; done"];
+        securityContext = {
+          runAsUser = 1000;
+          runAsGroup = 1000;
+          runAsNonRoot = true;
+          allowPrivilegeEscalation = false;
+          readOnlyRootFilesystem = true;
+          capabilities.drop = ["ALL"];
+          seccompProfile.type = "RuntimeDefault";
+        };
+        volumeMounts = [
           {
             name = "gotify-token";
             mountPath = "/tokens";
+            readOnly = true;
           }
         ];
+        resources = {
+          requests = {
+            cpu = "5m";
+            memory = "8Mi";
+          };
+          limits = {
+            cpu = "50m";
+            memory = "16Mi";
+          };
+        };
       };
     };
   };
