@@ -39,6 +39,9 @@ in {
       # UID and GID assignments. Without it the users above can come back with
       # different ids and no longer own their own files.
       "/var/lib/nixos"
+
+      # Tokens minted for the Gotify applications; comin on the node reads one.
+      "/var/lib/gotify-provision"
     ];
 
     files =

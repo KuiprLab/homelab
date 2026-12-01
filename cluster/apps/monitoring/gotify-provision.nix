@@ -1,0 +1,182 @@
+_: let
+  # One application per producer. Icons come from the selfh.st set through
+  # jsDelivr, the same source the old host unit used.
+  apps = {
+    "comin-sorbet" = {
+      icon = "nixos";
+      description = "Deployment notifications for sorbet";
+    };
+    "comin-eclair" = {
+      icon = "nixos";
+      description = "Deployment notifications for eclair";
+    };
+    aurral = {
+      icon = "aurral";
+      description = "Music library sync";
+    };
+    beszel = {
+      icon = "beszel";
+      description = "Host monitoring alerts";
+    };
+    healthchecks = {
+      icon = "healthchecks";
+      description = "Dead man's switch";
+    };
+    radar = {
+      icon = "radar";
+      description = "Cluster issues";
+    };
+  };
+
+  script = builtins.readFile ../../../apps/gotify-provision/apply.sh;
+in {
+  flake.k8sModules.gotify-provision = _: {
+    kubernetes.resources = {
+      configMaps.gotify-provision = {
+        metadata.namespace = "monitoring";
+        data."apply.sh" = script;
+      };
+
+      # The Job writes the tokens it mints into this Secret, so a pod can use one
+      # without reaching for the host. Flux does not manage it.
+      roles.gotify-provision = {
+        metadata.namespace = "monitoring";
+        rules = [
+          {
+            apiGroups = [""];
+            resources = ["secrets"];
+            verbs = ["get" "create" "patch" "update"];
+          }
+        ];
+      };
+
+      roleBindings.gotify-provision = {
+        metadata.namespace = "monitoring";
+        roleRef = {
+          apiGroup = "rbac.authorization.k8s.io";
+          kind = "Role";
+          name = "gotify-provision";
+        };
+        subjects = [
+          {
+            kind = "ServiceAccount";
+            name = "gotify-provision";
+            namespace = "monitoring";
+          }
+        ];
+      };
+
+      serviceAccounts.gotify-provision.metadata.namespace = "monitoring";
+
+      cronJobs.gotify-provision = {
+        metadata.namespace = "monitoring";
+        spec = {
+          schedule = "*/5 * * * *";
+          concurrencyPolicy = "Forbid";
+          jobTemplate.spec = {
+            backoffLimit = 1;
+            template = {
+              metadata.labels.app = "gotify-provision";
+              spec = {
+                restartPolicy = "Never";
+                serviceAccountName = "gotify-provision";
+                securityContext = {
+                  runAsNonRoot = true;
+                  runAsUser = 65532;
+                  seccompProfile.type = "RuntimeDefault";
+                };
+                containers.provision = {
+                  # Ships curl, jq and kubectl; no image of our own to maintain.
+                  image = "ghcr.io/k8up-io/k8up:v2.16.1";
+                  command = ["/bin/sh" "/scripts/apply.sh"];
+                  env = [
+                    {
+                      name = "GOTIFY_BASE_URL";
+                      value = "http://gotify.monitoring.svc.cluster.local";
+                    }
+                    {
+                      name = "GOTIFY_APPS_JSON";
+                      value = builtins.toJSON apps;
+                    }
+                    {
+                      name = "GOTIFY_USER_NAME";
+                      value = "daniel";
+                    }
+                    {
+                      name = "TOKEN_DIR";
+                      value = "/tokens";
+                    }
+                    {
+                      name = "TOKEN_SECRET";
+                      value = "gotify-app-tokens";
+                    }
+                    {
+                      name = "POD_NAMESPACE";
+                      value = "monitoring";
+                    }
+                    {
+                      name = "GOTIFY_DEFAULTUSER_PASS";
+                      valueFrom.secretKeyRef = {
+                        name = "gotify";
+                        key = "GOTIFY_DEFAULTUSER_PASS";
+                      };
+                    }
+                    {
+                      # Apps land under daniel once this exists; without it they
+                      # belong to admin.
+                      name = "GOTIFY_PROVISION_USER_PASS";
+                      valueFrom.secretKeyRef = {
+                        name = "gotify";
+                        key = "GOTIFY_PROVISION_USER_PASS";
+                        optional = true;
+                      };
+                    }
+                  ];
+                  volumeMounts = [
+                    {
+                      name = "script";
+                      mountPath = "/scripts";
+                      readOnly = true;
+                    }
+                    {
+                      # comin runs on the node and reads its token from here.
+                      name = "tokens";
+                      mountPath = "/tokens";
+                    }
+                  ];
+                  securityContext = {
+                    allowPrivilegeEscalation = false;
+                    capabilities.drop = ["ALL"];
+                  };
+                  resources = {
+                    requests = {
+                      cpu = "10m";
+                      memory = "32Mi";
+                    };
+                    limits = {
+                      cpu = "200m";
+                      memory = "128Mi";
+                    };
+                  };
+                };
+                volumes = [
+                  {
+                    name = "script";
+                    configMap.name = "gotify-provision";
+                  }
+                  {
+                    name = "tokens";
+                    hostPath = {
+                      path = "/var/lib/gotify-provision";
+                      type = "DirectoryOrCreate";
+                    };
+                  }
+                ];
+              };
+            };
+          };
+        };
+      };
+    };
+  };
+}

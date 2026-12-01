@@ -1,88 +1,98 @@
-#!/usr/bin/env bash
-# A missing Gotify must not abort a deployment: a failed run exits 0.
+#!/bin/sh
+# Reconciles Gotify users, applications, icons and descriptions.
+# A missing Gotify must not fail a deployment: the run exits 0 and the next one retries.
 
-set -euo pipefail
+set -eu
 
-base="$GOTIFY_BASE_URL"
-token_dir=/var/lib/gotify-provision
-apps_json_desired="$GOTIFY_APPS_JSON"
-user_name="$GOTIFY_USER_NAME"
+base=$GOTIFY_BASE_URL
+apps_json_desired=$GOTIFY_APPS_JSON
+user_name=${GOTIFY_USER_NAME:-daniel}
+token_dir=${TOKEN_DIR:-/tokens}
+secret_name=${TOKEN_SECRET:-}
+
+admin_pass=${GOTIFY_DEFAULTUSER_PASS:-}
+if [ -z "$admin_pass" ]; then
+  echo "no admin password in the environment" >&2
+  exit 1
+fi
+
+# Apps are owned by a user, so create them as that user when its password is
+# known and fall back to admin otherwise.
+if [ -n "${GOTIFY_PROVISION_USER_PASS:-}" ]; then
+  owner=$user_name
+  owner_pass=$GOTIFY_PROVISION_USER_PASS
+else
+  owner=admin
+  owner_pass=$admin_pass
+fi
 
 ready=false
-for _ in $(seq 1 60); do
+i=0
+while [ "$i" -lt 30 ]; do
   if curl -fsS --max-time 5 "$base/health" >/dev/null 2>&1; then
     ready=true
     break
   fi
+  i=$((i + 1))
   sleep 2
 done
 if [ "$ready" != true ]; then
-  echo "gotify not reachable at $base; retrying on the next timer run" >&2
+  echo "gotify not reachable at $base; retrying on the next run" >&2
   exit 0
 fi
-
-set -a
-# shellcheck disable=SC1090,SC1091
-. "$GOTIFY_ADMIN_ENV_FILE"
-set +a
-
-admin_pass="$GOTIFY_DEFAULTUSER_PASS"
-user_pass="$GOTIFY_PROVISION_USER_PASS"
 
 admin_api() {
-  curl -fsS --max-time 15 -u "admin:$admin_pass" \
-    -H 'Content-Type: application/json' "$@"
+  curl -fsS --max-time 15 -u "admin:$admin_pass" -H 'Content-Type: application/json' "$@"
 }
 
-user_api() {
-  curl -fsS --max-time 15 -u "$user_name:$user_pass" \
-    -H 'Content-Type: application/json' "$@"
+owner_api() {
+  curl -fsS --max-time 15 -u "$owner:$owner_pass" -H 'Content-Type: application/json' "$@"
 }
 
-user_upload() {
-  curl -fsS --max-time 30 -u "$user_name:$user_pass" "$@"
-}
-
-# If the OIDC login auto-registered the row first, add a local password to it.
-users=$(admin_api "$base/user" 2>/dev/null || true)
-if [ -z "$users" ]; then
-  echo "could not list gotify users; retrying on the next timer run" >&2
-  exit 0
-fi
-user_id=$(printf '%s' "$users" | jq -r --arg n "$user_name" '.[] | select(.name == $n) | .id' | head -n1)
-if [ -z "$user_id" ]; then
-  admin_api -X POST "$base/user" \
-    -d "$(jq -n --arg n "$user_name" --arg p "$user_pass" '{name: $n, pass: $p, admin: true}')" \
-    >/dev/null 2>&1 || true
-else
-  admin_api -X POST "$base/user/$user_id" \
-    -d "$(jq -n --arg n "$user_name" --arg p "$user_pass" '{name: $n, pass: $p, admin: true}')" \
-    >/dev/null 2>&1 || true
+# The owner row can appear through the OIDC login instead, so only create it when absent.
+if [ "$owner" = "$user_name" ]; then
+  users=$(admin_api "$base/user" 2>/dev/null || true)
+  if [ -z "$users" ]; then
+    echo "could not list gotify users; retrying on the next run" >&2
+    exit 0
+  fi
+  user_id=$(printf '%s' "$users" | jq -r --arg n "$user_name" '.[] | select(.name == $n) | .id' | head -n1)
+  if [ -z "$user_id" ]; then
+    admin_api -X POST "$base/user" \
+      -d "$(jq -n --arg n "$user_name" --arg p "$owner_pass" '{name: $n, pass: $p, admin: true}')" \
+      >/dev/null 2>&1 || true
+  fi
 fi
 
-apps_json=$(user_api "$base/application" 2>/dev/null || true)
+apps_json=$(owner_api "$base/application" 2>/dev/null || true)
 if [ -z "$apps_json" ]; then
-  echo "could not list gotify applications as $user_name; retrying on the next timer run" >&2
+  echo "could not list gotify applications as $owner; retrying on the next run" >&2
   exit 0
 fi
 
-mapfile -t apps < <(jq -r 'keys[]' <<<"$apps_json_desired")
-for app in "${apps[@]}"; do
+for app in $(printf '%s' "$apps_json_desired" | jq -r 'keys[]'); do
   token_file="$token_dir/$app.token"
-  icon_ref=$(jq -r --arg n "$app" '.[$n].icon // empty' <<<"$apps_json_desired")
+  icon_ref=$(printf '%s' "$apps_json_desired" | jq -r --arg n "$app" '.[$n].icon // empty')
+  description=$(printf '%s' "$apps_json_desired" | jq -r --arg n "$app" '.[$n].description // empty')
   id=$(printf '%s' "$apps_json" | jq -r --arg n "$app" '.[] | select(.name == $n) | .id' | head -n1)
+
+  if [ -n "$id" ]; then
+    # Keep name and description in step with the flake; the token stays untouched.
+    owner_api -X PUT "$base/application/$id" \
+      -d "$(jq -n --arg n "$app" --arg d "$description" '{name: $n, description: $d}')" >/dev/null 2>&1 || true
+  fi
 
   if [ -n "$id" ] && [ -s "$token_file" ]; then
     echo "gotify app $app already provisioned"
   else
     token=""
     if [ -n "$id" ]; then
-      token=$(user_api -X PUT "$base/application/$id/security" \
+      token=$(owner_api -X PUT "$base/application/$id/security" \
         -d '{"regenerateToken":true}' 2>/dev/null |
         jq -r '.regenerateToken.token // empty' 2>/dev/null || true)
     else
-      response=$(user_api -X POST "$base/application" \
-        -d "$(jq -n --arg n "$app" '{name: $n}')" 2>/dev/null || true)
+      response=$(owner_api -X POST "$base/application" \
+        -d "$(jq -n --arg n "$app" --arg d "$description" '{name: $n, description: $d}')" 2>/dev/null || true)
       token=$(printf '%s' "$response" | jq -r '.token // empty' 2>/dev/null || true)
       id=$(printf '%s' "$response" | jq -r '.id // empty' 2>/dev/null || true)
     fi
@@ -92,19 +102,20 @@ for app in "${apps[@]}"; do
       continue
     fi
 
-    install -m 0400 /dev/null "$token_file"
-    printf '%s' "$token" >"$token_file"
+    (umask 077 && printf '%s' "$token" >"$token_file")
     echo "provisioned gotify app $app"
 
-    if [ "$app" = "beets" ]; then
-      install -m 0400 /dev/null "$token_dir/beets.env"
-      printf 'GOTIFY_TOKEN=%s\n' "$token" >"$token_dir/beets.env"
+    if [ -n "$secret_name" ] && command -v kubectl >/dev/null 2>&1; then
+      kubectl -n "${POD_NAMESPACE:-monitoring}" create secret generic "$secret_name" \
+        --from-file="$app=$token_file" --dry-run=client -o yaml |
+        kubectl -n "${POD_NAMESPACE:-monitoring}" apply -f - >/dev/null ||
+        echo "could not write $app into Secret $secret_name" >&2
     fi
   fi
 
   if [ -n "$icon_ref" ] && [ -n "$id" ]; then
     case "$icon_ref" in
-    http://* | https://*) icon_url="$icon_ref" ;;
+    http://* | https://*) icon_url=$icon_ref ;;
     *) icon_url="https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/$icon_ref.png" ;;
     esac
     icon_file="$token_dir/$app.icon"
@@ -116,19 +127,18 @@ for app in "${apps[@]}"; do
     if [ "$current_image" != "static/defaultapp.png" ] && [ "$icon_ref" = "$old_ref" ] && [ -s "$hash_file" ]; then
       :
     elif curl -fsSL --max-time 20 "$icon_url" -o "$icon_file"; then
-      hash=$(sha256sum "$icon_file" | cut -d' ' -f1)
-      if user_upload -X POST "$base/application/$id/image" \
-        -F "file=@$icon_file;filename=icon.png" >/dev/null 2>&1; then
-        install -m 0400 /dev/null "$hash_file"
-        printf '%s' "$hash" >"$hash_file"
-        install -m 0400 /dev/null "$ref_file"
+      if curl -fsS --max-time 20 -u "$owner:$owner_pass" \
+        -X POST "$base/application/$id/image" -F "file=@$icon_file;filename=icon.png" >/dev/null 2>&1; then
+        sha256sum "$icon_file" | cut -d' ' -f1 >"$hash_file"
         printf '%s' "$icon_ref" >"$ref_file"
         echo "uploaded icon for $app"
       else
         echo "could not upload icon for $app" >&2
       fi
     else
-      echo "could not download icon for $app" >&2
+      echo "could not download icon $icon_ref for $app" >&2
     fi
   fi
 done
+
+echo "reconcile finished"

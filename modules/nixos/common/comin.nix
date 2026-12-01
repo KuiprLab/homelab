@@ -6,7 +6,7 @@
   }: let
     gotifyBase =
       if config.networking.hostName == "sorbet"
-      then "http://gotify:80"
+      then "https://gotify.dev.kuipr.de"
       else "https://gotify.ext.kuipr.de";
     gotifyTokenFile = "/var/lib/gotify-provision/comin-${config.networking.hostName}.token";
   in {
