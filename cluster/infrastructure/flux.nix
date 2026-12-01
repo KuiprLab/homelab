@@ -28,6 +28,10 @@ _: {
           path = "./${config.homelab.env}";
           prune = true;
           wait = false;
+          timeout = "20m";
+          retryInterval = "2m";
+          # Home Assistant allows a 15-minute startup, so the check cannot fail faster.
+          healthChecks = config.homelab.healthChecks;
           sourceRef = {
             kind = "GitRepository";
             name = "flux-system";

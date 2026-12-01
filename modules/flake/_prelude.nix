@@ -6,6 +6,12 @@
       description = "Cluster this render targets. Set by the render, never by an app.";
     };
 
+    healthChecks = lib.mkOption {
+      type = lib.types.listOf lib.types.raw;
+      default = [];
+      description = "Workloads the root Kustomization waits for. Filled by the render.";
+    };
+
     zone = lib.mkOption {
       type = lib.types.submodule {
         options = {

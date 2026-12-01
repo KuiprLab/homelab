@@ -118,11 +118,25 @@ in {
       )
       (sorbet.users.daniel.directories or []);
 
+    # Health checks cover the workloads only. A Job is done when it completes and a
+    # CR without status conditions would never become ready.
+    workloadKinds = ["Deployment" "StatefulSet" "DaemonSet"];
+
+    healthChecksOf = cluster:
+      map (o: {
+        inherit (o) apiVersion kind;
+        inherit (o.metadata) name namespace;
+      }) (builtins.filter (o: builtins.elem o.kind workloadKinds && (o.spec.replicas or 1) != 0) cluster.config.kubernetes.objects);
+
+    appModules = env: name: module:
+      [module]
+      ++ lib.optional (name == "flux") {homelab.healthChecks = healthChecksOf clusters.${env};};
+
     manifests = lib.genAttrs envs (env:
       pkgs.linkFarm "manifests-${env}" (
         lib.mapAttrsToList (name: module: {
           name = "${name}/app.yaml";
-          path = render system env name [module];
+          path = render system env name (appModules env name module);
         })
         k8sModules
         ++ lib.mapAttrsToList (name: text: {
@@ -221,7 +235,7 @@ in {
         }
         // lib.mapAttrs' (
           name: module:
-            lib.nameValuePair "manifests-${env}-${name}" (render system env name [module])
+            lib.nameValuePair "manifests-${env}-${name}" (render system env name (appModules env name module))
         )
         k8sModules)
       clusters
