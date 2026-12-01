@@ -85,13 +85,20 @@ spec:
             - |
               set -eu
               mkdir -p /config/.storage
+              if [ -f /config/configuration.yaml ] && [ ! -f /config/configuration.yaml.precutover ]; then
+                cp /config/configuration.yaml /config/configuration.yaml.precutover
+              fi
               cp /src/config/configuration.yaml /config/configuration.yaml
-              cp /src/config/automations.yaml /config/automations.yaml
-              cp /src/config/scripts.yaml /config/scripts.yaml
-              cp /src/config/scenes.yaml /config/scenes.yaml
+              for f in automations.yaml scripts.yaml scenes.yaml; do
+                [ -e "/config/$f" ] || cp "/src/config/$f" "/config/$f"
+              done
               cp /src/http/http /config/.storage/http
+              touch /config/secrets.yaml
+              for key in auth_oidc_client_id auth_oidc_client_secret aurral_api_key; do
+                sed -i "/^$key:/d" /config/secrets.yaml
+              done
               printf 'auth_oidc_client_id: %s\nauth_oidc_client_secret: %s\naurral_api_key: %s\n' \
-                "$OIDC_CLIENT_ID" "$OIDC_CLIENT_SECRET" "$AURRAL_API_KEY" > /config/secrets.yaml
+                "$OIDC_CLIENT_ID" "$OIDC_CLIENT_SECRET" "$AURRAL_API_KEY" >> /config/secrets.yaml
               chmod 600 /config/secrets.yaml
           command:
             - /bin/sh
