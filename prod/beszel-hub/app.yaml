@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  annotations:
+    k8up.io/backup: "true"
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: beszel-hub
+  name: beszel-hub-data
+  namespace: monitoring
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+  storageClassName: local-path
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: beszel-hub
+  name: beszel-hub
+  namespace: monitoring
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: beszel.dev.kuipr.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: beszel-hub
+                port:
+                  number: 8090
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - beszel.dev.kuipr.de
+---
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: beszel-hub
+  name: beszel-hub
+  namespace: monitoring
+spec:
+  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/ewrsllnfcrw4bhjknf5yegsfpi
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: beszel-hub
+  name: beszel
+  namespace: monitoring
+spec:
+  callbackUrls:
+    - https://beszel.dev.kuipr.de/api/oauth2-redirect
+  description: Host monitoring
+  name: Beszel

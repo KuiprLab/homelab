@@ -1,0 +1,110 @@
+apiVersion: v1
+data:
+  oidc.yml: |
+    http:
+      middlewares:
+        koito-auth:
+          plugin:
+            traefik-oidc-auth:
+              Secret: "${file:/secrets/koito/client_secret}"
+              Provider:
+                Url: "https://id.dev.kuipr.de"
+                ClientId: "koito-forward-auth"
+                ClientSecret: "${file:/secrets/koito/client_secret}"
+                UsePkce: "true"
+              Scopes: ["openid", "profile", "email", "groups"]
+              SessionCookie:
+                Domain: "dev.kuipr.de"
+        scrobble-auth:
+          plugin:
+            traefik-oidc-auth:
+              Secret: "${file:/secrets/scrobble/client_secret}"
+              Provider:
+                Url: "https://id.dev.kuipr.de"
+                ClientId: "scrobble-forward-auth"
+                ClientSecret: "${file:/secrets/scrobble/client_secret}"
+                UsePkce: "true"
+              Scopes: ["openid", "profile", "email", "groups"]
+              SessionCookie:
+                Domain: "dev.kuipr.de"
+        slskd-auth:
+          plugin:
+            traefik-oidc-auth:
+              Secret: "${file:/secrets/slskd/client_secret}"
+              Provider:
+                Url: "https://id.dev.kuipr.de"
+                ClientId: "slskd-forward-auth"
+                ClientSecret: "${file:/secrets/slskd/client_secret}"
+                UsePkce: "true"
+              Scopes: ["openid", "profile", "email", "groups"]
+              SessionCookie:
+                Domain: "dev.kuipr.de"
+  unifi.yml: |
+    http:
+      routers:
+        unifi:
+          rule: Host(`unifi.dev.kuipr.de`)
+          entryPoints: [websecure]
+          service: unifi
+          tls: {}
+      services:
+        unifi:
+          loadBalancer:
+            servers:
+              - url: https://unifi.unifi.svc.cluster.local:443
+            serversTransport: unifi-insecure
+      serversTransports:
+        unifi-insecure:
+          insecureSkipVerify: true
+kind: ConfigMap
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: oidc-forward-auth
+  name: traefik-dynamic
+  namespace: traefik
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: oidc-forward-auth
+  name: koito
+  namespace: traefik
+spec:
+  callbackUrls:
+    - https://koito.dev.kuipr.de/oidc/callback
+  clientID: koito-forward-auth
+  name: koito forward auth
+  pkceEnabled: true
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: oidc-forward-auth
+  name: scrobble
+  namespace: traefik
+spec:
+  callbackUrls:
+    - https://scrobble.dev.kuipr.de/oidc/callback
+  clientID: scrobble-forward-auth
+  name: scrobble forward auth
+  pkceEnabled: true
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: oidc-forward-auth
+  name: slskd
+  namespace: traefik
+spec:
+  callbackUrls:
+    - https://slskd.dev.kuipr.de/oidc/callback
+  clientID: slskd-forward-auth
+  name: slskd forward auth
+  pkceEnabled: true

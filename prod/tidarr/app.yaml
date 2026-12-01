@@ -1,0 +1,160 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: tidarr
+  name: tidarr
+  namespace: music
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: tidarr
+  template:
+    metadata:
+      labels:
+        app: tidarr
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: VPN_SERVICE_PROVIDER
+              value: mullvad
+            - name: VPN_TYPE
+              value: wireguard
+            - name: SERVER_CITIES
+              value: Stockholm
+            - name: FIREWALL
+              value: "on"
+            - name: FIREWALL_OUTBOUND_SUBNETS
+              value: 10.42.0.0/16,10.43.0.0/16
+            - name: FIREWALL_INPUT_PORTS
+              value: 9999,8484
+            - name: HEALTH_SERVER_ADDRESS
+              value: :9999
+          envFrom:
+            - secretRef:
+                name: gluetun
+          image: ghcr.io/qdm12/gluetun@sha256:6d21823e204e99adbb0aa811105504514d16150cc5299f443f191c28792fcf4b
+          name: gluetun
+          ports:
+            - containerPort: 9999
+              name: health
+          readinessProbe:
+            failureThreshold: 30
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            tcpSocket:
+              port: 9999
+          resources:
+            limits:
+              cpu: 200m
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          securityContext:
+            capabilities:
+              add:
+                - NET_ADMIN
+          volumeMounts:
+            - mountPath: /dev/net/tun
+              name: tun
+        - env:
+            - name: TZ
+              value: Europe/Berlin
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "100"
+            - name: GOTIFY_URL
+              value: http://gotify.monitoring.svc.cluster.local
+            - name: GOTIFY_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: tidarr
+                  name: gotify-app-tokens
+                  optional: true
+            - name: COREPACK_HOME
+              value: /tmp/corepack
+          image: docker.io/cstaelen/tidarr:latest
+          name: tidarr
+          ports:
+            - containerPort: 8484
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8484
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 10m
+              memory: 128Mi
+          volumeMounts:
+            - mountPath: /shared
+              name: config
+            - mountPath: /music
+              name: music
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - hostPath:
+            path: /media/data/tidarr/config
+            type: DirectoryOrCreate
+          name: config
+        - hostPath:
+            path: /media/data/music
+            type: DirectoryOrCreate
+          name: music
+        - hostPath:
+            path: /dev/net/tun
+            type: CharDevice
+          name: tun
+        - emptyDir: {}
+          name: corepack
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: tidarr
+  name: tidarr
+  namespace: music
+spec:
+  ports:
+    - name: http
+      port: 8484
+      targetPort: 8484
+  selector:
+    app: tidarr
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: tidarr
+  name: tidarr
+  namespace: music
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: tidarr.dev.kuipr.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: tidarr
+                port:
+                  number: 8484
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - tidarr.dev.kuipr.de

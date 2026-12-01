@@ -1,0 +1,64 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDInstance
+metadata:
+  name: pocket-id
+  namespace: auth
+spec:
+  # v0.16.3 has no apiUrl: url is the API base, and only a metrics label.
+  external:
+    url: http://pocket-id.auth.svc.cluster.local:1411
+    apiKeySecretRef:
+      name: pocket-id-static-api-key
+      key: STATIC_API_KEY
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUser
+metadata:
+  name: daniel
+  namespace: auth
+spec:
+  username:
+    value: daniel
+  email:
+    value: daniel.inama02@gmail.com
+  firstName:
+    value: Daniel
+  admin: true
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUser
+metadata:
+  name: alice
+  namespace: auth
+spec:
+  username:
+    value: alice
+  email:
+    value: alice@kuipr.de
+  firstName:
+    value: Alice
+  admin: false
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: admin
+  namespace: auth
+spec:
+  name: admin
+  friendlyName: Administrators
+  users:
+    userRefs:
+      - name: daniel
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: users
+  namespace: auth
+spec:
+  name: users
+  friendlyName: Users
+  users:
+    userRefs:
+      - name: alice

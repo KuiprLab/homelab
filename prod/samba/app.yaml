@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: samba
+  name: samba
+  namespace: music
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: samba
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: samba
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - args:
+            - |
+              set -eu
+              exec /usr/bin/samba.sh \
+                -u "daniel;$SAMBA_PASSWORD" \
+                -s "data;/media/data;yes;no;no;daniel;daniel;daniel" \
+                -p
+          command:
+            - /bin/sh
+            - -c
+          env:
+            - name: TZ
+              value: Europe/Berlin
+            - name: SAMBA_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: SAMBA_PASSWORD
+                  name: samba
+          image: docker.io/dperson/samba:latest
+          name: samba
+          ports:
+            - containerPort: 445
+              name: smb
+          resources:
+            limits:
+              cpu: 300m
+              memory: 256Mi
+            requests:
+              cpu: 10m
+              memory: 64Mi
+          volumeMounts:
+            - mountPath: /media/data
+              name: data
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - hostPath:
+            path: /media/data
+            type: DirectoryOrCreate
+          name: data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: samba
+  name: samba
+  namespace: music
+spec:
+  ports:
+    - name: smb
+      port: 445
+      targetPort: 445
+  selector:
+    app: samba
+---
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: samba
+  name: samba
+  namespace: music
+spec:
+  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/qpealqbaljxmbvk567dmtypfwm

@@ -1,0 +1,122 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: multi-scrobbler
+  name: multi-scrobbler
+  namespace: music
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: multi-scrobbler
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: multi-scrobbler
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: TZ
+              value: Europe/Berlin
+            - name: BASE_URL
+              value: https://scrobble.dev.kuipr.de
+            - name: AUTH_MODE
+              value: disabled
+            - name: NODE_OPTIONS
+              value: --dns-result-order=ipv6first
+          image: ghcr.io/foxxmd/multi-scrobbler:latest@sha256:73f8aa6cf475f841e0d21ffc191f66e74ac8e6d652c68b9dd187b65aedbb5395
+          name: multi-scrobbler
+          ports:
+            - containerPort: 9078
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 9078
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 10m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsGroup: 0
+            runAsUser: 0
+          volumeMounts:
+            - mountPath: /config
+              name: config
+            - mountPath: /config/config.json
+              name: config-file
+              readOnly: true
+              subPath: CONFIG_JSON
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - hostPath:
+            path: /var/lib/multi-scrobbler
+            type: DirectoryOrCreate
+          name: config
+        - name: config-file
+          secret:
+            secretName: multi-scrobbler
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: multi-scrobbler
+  name: multi-scrobbler
+  namespace: music
+spec:
+  ports:
+    - name: http
+      port: 9078
+      targetPort: 9078
+  selector:
+    app: multi-scrobbler
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: multi-scrobbler
+    traefik.ingress.kubernetes.io/router.middlewares: scrobble-auth@file
+  name: multi-scrobbler
+  namespace: music
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: scrobble.dev.kuipr.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: multi-scrobbler
+                port:
+                  number: 9078
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - scrobble.dev.kuipr.de
+---
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: multi-scrobbler
+  name: multi-scrobbler
+  namespace: music
+spec:
+  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/wow4vsfbasztjn2miuqtghfm5q

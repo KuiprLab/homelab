@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: music
+  name: music
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: music
+  name: gluetun
+  namespace: music
+stringData:
+  WIREGUARD_ADDRESSES: 10.64.0.1/32
+  WIREGUARD_PRIVATE_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
