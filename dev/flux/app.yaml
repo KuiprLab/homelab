@@ -15,10 +15,121 @@ metadata:
   name: flux-system
   namespace: flux-system
 spec:
+  healthChecks:
+    - apiVersion: apps/v1
+      kind: DaemonSet
+      name: beszel-agent
+      namespace: monitoring
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: aurral
+      namespace: music
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: beszel-hub
+      namespace: monitoring
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: gotify
+      namespace: monitoring
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: homeassistant
+      namespace: homeassistant
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: igotify
+      namespace: monitoring
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: k8up
+      namespace: k8up
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: koito
+      namespace: music
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: kwatch
+      namespace: monitoring
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: multi-scrobbler
+      namespace: music
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: onepassword-connect
+      namespace: onepassword
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: onepassword-connect-operator
+      namespace: onepassword
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: paperless
+      namespace: paperless
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: paperless-gotenberg
+      namespace: paperless
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: paperless-ollama
+      namespace: paperless
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: paperless-redis
+      namespace: paperless
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: paperless-tika
+      namespace: paperless
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: pocket-id
+      namespace: auth
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: radar
+      namespace: radar
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: samba
+      namespace: music
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: slskd
+      namespace: music
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: subtidal
+      namespace: music
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: traefik
+      namespace: traefik
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: unifi-postgres
+      namespace: unifi
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: whoami
+      namespace: whoami
+    - apiVersion: apps/v1
+      kind: StatefulSet
+      name: monolith
+      namespace: unifi
+    - apiVersion: apps/v1
+      kind: StatefulSet
+      name: unifi-rabbitmq
+      namespace: unifi
   interval: 10m
   path: ./dev
   prune: true
+  retryInterval: 2m
   sourceRef:
     kind: GitRepository
     name: flux-system
+  timeout: 20m
   wait: false

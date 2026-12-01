@@ -467,7 +467,7 @@ spec:
             - sh
             - -c
             - until [ -s /tokens/kwatch ]; do sleep 5; done
-          image: docker.io/library/busybox:1.37
+          image: docker.io/library/busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
           name: wait-for-token
           resources:
             limits:
