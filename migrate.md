@@ -9,6 +9,24 @@ pass: back up, cut over, restore into the cluster that the cutover itself create
 The rule: old podman named volumes become Kubernetes claims. Old host directories keep their path, but they must move
 under `/persist` so the reboot that makes `/` ephemeral does not remove them.
 
+## Restore policy
+
+Content survives. Sessions, local logins and derived state do not.
+
+Start fresh, do not copy:
+
+- Pocket ID: the operator creates users, groups and OIDC clients.
+- Gotify and iGotify: the provisioner creates applications and tokens.
+- Beszel: agents register again.
+- Traefik: certificates reissue.
+
+Restore:
+
+- Home Assistant: configuration, database, automations and `.storage`. Re-login is acceptable.
+- Paperless: data directory, media and consume directory.
+- UniFi: the controller backup file.
+- Music: library, Aurral, Koito, Multi-scrobbler, Slskd, Subtidal and Tidarr.
+
 ## 1. Inventory
 
 ### 1.1 Podman volume becomes a claim
@@ -22,6 +40,8 @@ under `/persist` so the reboot that makes `/` ephemeral does not remove them.
 | Home Assistant | volume `home-assistant` | PVC `homeassistant-config` in `homeassistant` | `/config` | 5Gi |
 | Traefik | volume `sorbet-traefik-acme` | PVC `traefik-acme` in `traefik` | `/data` | 1Gi |
 | UniFi OS | volumes `unifi-os-server--*` | claims below | see 4.5 | 18Gi |
+
+The Pocket ID, Gotify, iGotify and Beszel rows stay empty. The restore policy starts them fresh.
 
 UniFi also carries `data-unifi-rabbitmq-0` (1Gi) and `unifi-postgres-data` (2Gi). Neither needs a file copy: the
 controller fills them from its own backup file.
