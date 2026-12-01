@@ -15,6 +15,8 @@ Every workload now runs in the cluster. What remains is the node work and the cu
 
 ## Backup Strategy
 
+The per-app move list, with the source path and the target claim for every service, is in [migrate.md](migrate.md).
+
 Previously I had **restic** (`services/backup/restic.nix`) which backs up to `b2:kuipr-restic` with a prune timer and a verify timer.
 Because I am now using Kubernetes the strategy needs to be reworked to be k8s native. This means researching backup
 tools/functionality that can backup PVCs and/or volumes while still keeping withing the 10Gb limit of free Backblaze.
