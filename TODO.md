@@ -133,6 +133,10 @@ kubernetes. The main challenge is that the cluster runs on the **same** machine 
 4. **Restore** the backups from step one, verify that all the data is present
 5. Back up immediatly to B2, verify that the backups are restorable/complete
 
+
+WARNING: The Unifi dashboard my need to be a special case as I need to transfer it in such a way that the stuff gets
+migrated instead of me having to reset it manually
+
 ## Prod cutover
 
 - [ ] Point comin on sorbet at this repository, then push a signed commit to `main`.
