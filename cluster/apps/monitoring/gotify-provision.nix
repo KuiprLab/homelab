@@ -14,6 +14,10 @@ _: let
       icon = "aurral";
       description = "Music library sync";
     };
+    tidarr = {
+      icon = "tidarr";
+      description = "Tidal downloads";
+    };
     beszel = {
       icon = "beszel";
       description = "Host monitoring alerts";

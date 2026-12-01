@@ -36,6 +36,20 @@ in {
                         value = "100";
                       }
                       {
+                        # tidarr pushes to Gotify itself; the token comes from the
+                        # app the provisioner mints.
+                        name = "GOTIFY_URL";
+                        value = "http://gotify.monitoring.svc.cluster.local";
+                      }
+                      {
+                        name = "GOTIFY_TOKEN";
+                        valueFrom.secretKeyRef = {
+                          name = "gotify-app-tokens";
+                          key = "tidarr";
+                          optional = true;
+                        };
+                      }
+                      {
                         # /shared is a hostPath: a half-installed pnpm there poisons every start.
                         name = "COREPACK_HOME";
                         value = "/tmp/corepack";
