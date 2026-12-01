@@ -62,7 +62,7 @@ spec:
           operator: Exists
       volumes:
         - hostPath:
-            path: /var/lib/beszel-agent
+            path: /var/lib/private/beszel-agent
             type: DirectoryOrCreate
           name: data
 ---
