@@ -30,6 +30,8 @@ spec:
                   optional: true
             - name: LISTEN
               value: "45876"
+            - name: DATA_DIR
+              value: /data
           image: docker.io/henrygd/beszel-agent:0.21.2
           name: beszel-agent
           ports:
@@ -48,6 +50,9 @@ spec:
               drop:
                 - ALL
             readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: /data
+              name: data
       dnsPolicy: ClusterFirstWithHostNet
       hostNetwork: true
       hostPID: true
@@ -55,6 +60,11 @@ spec:
         - effect: NoSchedule
           key: node-role.kubernetes.io/control-plane
           operator: Exists
+      volumes:
+        - hostPath:
+            path: /var/lib/beszel-agent
+            type: DirectoryOrCreate
+          name: data
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
