@@ -73,6 +73,11 @@ in {
         spec = {
           schedule = "*/5 * * * *";
           concurrencyPolicy = "Forbid";
+          # A CronJob never rewrites an existing Job, so stale ones would sit here
+          # forever. Keep one success and two failures, then drop them.
+          successfulJobsHistoryLimit = 1;
+          failedJobsHistoryLimit = 2;
+          ttlSecondsAfterFinished = 600;
           jobTemplate.spec = {
             backoffLimit = 1;
             template = {

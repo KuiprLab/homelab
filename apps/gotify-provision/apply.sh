@@ -49,7 +49,8 @@ owner_api() {
   curl -fsS --max-time 15 -u "$owner:$owner_pass" -H 'Content-Type: application/json' "$@"
 }
 
-# The owner row can appear through the OIDC login instead, so only create it when absent.
+# The owner row can appear through the OIDC login first, so an existing user is
+# updated rather than skipped: the password has to match the one in the Secret.
 if [ "$owner" = "$user_name" ]; then
   users=$(admin_api "$base/user" 2>/dev/null || true)
   if [ -z "$users" ]; then
@@ -57,10 +58,11 @@ if [ "$owner" = "$user_name" ]; then
     exit 0
   fi
   user_id=$(printf '%s' "$users" | jq -r --arg n "$user_name" '.[] | select(.name == $n) | .id' | head -n1)
+  body=$(jq -n --arg n "$user_name" --arg p "$owner_pass" '{name: $n, pass: $p, admin: true}')
   if [ -z "$user_id" ]; then
-    admin_api -X POST "$base/user" \
-      -d "$(jq -n --arg n "$user_name" --arg p "$owner_pass" '{name: $n, pass: $p, admin: true}')" \
-      >/dev/null 2>&1 || true
+    admin_api -X POST "$base/user" -d "$body" >/dev/null 2>&1 || true
+  else
+    admin_api -X POST "$base/user/$user_id" -d "$body" >/dev/null 2>&1 || true
   fi
 fi
 
