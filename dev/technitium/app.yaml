@@ -37,7 +37,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: technitium.int.kuipr.de
+    - host: technitium.dev.kuipr.de
       http:
         paths:
           - backend:
@@ -49,7 +49,7 @@ spec:
             pathType: Prefix
   tls:
     - hosts:
-        - technitium.int.kuipr.de
+        - technitium.dev.kuipr.de
 ---
 apiVersion: pocketid.internal/v1alpha1
 kind: PocketIDOIDCClient
@@ -61,5 +61,5 @@ metadata:
   namespace: traefik
 spec:
   callbackUrls:
-    - https://technitium.int.kuipr.de/sso/callback
+    - https://technitium.dev.kuipr.de/sso/callback
   name: Technitium DNS
