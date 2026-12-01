@@ -52,9 +52,9 @@ A host is a pangolin site by default. `modules/host.nix` supplies the shared bas
 # Architecture
 
 Eclair is a VPS running Pangolin (with Traefik/Gerbil) with its main purpose being a proxy for external domains
-(`*.ext.kuipr.de`). Sorbet is the main homelab server. It runs NixOS and a single-node k3s cluster. Workloads run as
-Kubernetes objects, not as NixOS services. Stuff that should only be accessible from inside the LAN (or through VPN)
-lives on the (`*.int.kuipr.de`) subdomain.
+(`*.ext.kuipr.de`). It runs Pangolin and CrowdSec only: 1 vCPU, 1 GB RAM. Sorbet is the main homelab server. It runs
+NixOS and a single-node k3s cluster. Workloads run as Kubernetes objects, not as NixOS services. Stuff that should only
+be accessible from inside the LAN (or through VPN) lives on the (`*.int.kuipr.de`) subdomain.
 
 # Kubernetes
 
