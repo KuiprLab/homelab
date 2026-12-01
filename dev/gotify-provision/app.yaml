@@ -58,6 +58,8 @@ spec:
                 capabilities:
                   drop:
                     - ALL
+                runAsNonRoot: true
+                runAsUser: 65532
               volumeMounts:
                 - mountPath: /scripts
                   name: script
@@ -79,14 +81,13 @@ spec:
                   cpu: 5m
                   memory: 16Mi
               securityContext:
+                runAsNonRoot: false
                 runAsUser: 0
               volumeMounts:
                 - mountPath: /tokens
                   name: tokens
           restartPolicy: Never
           securityContext:
-            runAsNonRoot: true
-            runAsUser: 65532
             seccompProfile:
               type: RuntimeDefault
           serviceAccountName: gotify-provision
