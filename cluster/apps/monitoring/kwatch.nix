@@ -33,9 +33,73 @@ _: {
     '';
   in {
     kubernetes = {
-      resources.secrets.kwatch = {
-        metadata.namespace = "monitoring";
-        stringData."config.yaml" = configYaml;
+      resources = {
+        secrets.kwatch = {
+          metadata.namespace = "monitoring";
+          stringData."config.yaml" = configYaml;
+        };
+
+        # The chart derives its ClusterRole from the mode, and least-privilege reports 22
+        # kinds as permission_denied. Replace the rules with the chart's own full set,
+        # which covers custom resources without granting a single write verb. RBAC cannot
+        # subtract one resource from a wildcard, so this also permits reading Secrets;
+        # the config below stops kwatch from watching them.
+        clusterRoles."kwatch-monitoring".rules = lib.mkForce [
+          {
+            apiGroups = ["*"];
+            resources = ["*"];
+            verbs = ["list" "watch"];
+          }
+          {
+            apiGroups = [""];
+            resources = ["namespaces" "nodes"];
+            verbs = ["get"];
+          }
+          {
+            apiGroups = [""];
+            resources = ["nodes/stats" "nodes/metrics" "pods/log"];
+            verbs = ["get"];
+          }
+          {
+            apiGroups = ["authorization.k8s.io"];
+            resources = ["selfsubjectaccessreviews"];
+            verbs = ["create"];
+          }
+        ];
+
+        # The provisioner mints the token on its own schedule, so a fresh apply starts
+        # kwatch before the file exists and it exits on a config error. The chart has no
+        # init container value, so the object is patched here.
+        deployments.kwatch.spec.template.spec.initContainers.wait-for-token = {
+          image = "docker.io/library/busybox:1.37";
+          command = ["sh" "-c" "until [ -s /tokens/kwatch ]; do sleep 5; done"];
+          securityContext = {
+            runAsUser = 1000;
+            runAsGroup = 1000;
+            runAsNonRoot = true;
+            allowPrivilegeEscalation = false;
+            readOnlyRootFilesystem = true;
+            capabilities.drop = ["ALL"];
+            seccompProfile.type = "RuntimeDefault";
+          };
+          volumeMounts = [
+            {
+              name = "gotify-token";
+              mountPath = "/tokens";
+              readOnly = true;
+            }
+          ];
+          resources = {
+            requests = {
+              cpu = "5m";
+              memory = "8Mi";
+            };
+            limits = {
+              cpu = "50m";
+              memory = "16Mi";
+            };
+          };
+        };
       };
 
       # The upstream chart owns the Deployment, PVC, RBAC and the KwatchConfig CRD.
@@ -53,11 +117,8 @@ _: {
         values = {
           fullnameOverride = "kwatch";
           configSecretName = "kwatch";
-          # Read-only, and every kind, custom resources included. RBAC cannot subtract
-          # one resource from a wildcard, so this grant also permits reading Secrets;
-          # kwatch itself is told not to watch them.
           rbac.mode = "least-privilege";
-          # Secrets stay out of reach. The certificate and dangling-reference checks
+          # kwatch never lists a Secret. The certificate and dangling-reference checks
           # report that they cannot verify.
           watch.secrets = false;
           # No KwatchConfig overlay, so the chart drops that Role and its watch.
@@ -156,66 +217,6 @@ _: {
               mountPath = "/tokens";
             }
           ];
-        };
-      };
-
-      # The chart builds its ClusterRole from the mode, and least-privilege reports 22
-      # kinds as permission_denied. Replace the rules with the chart's own full set,
-      # which covers custom resources without granting a single write verb.
-      resources.clusterRoles.kwatch-monitoring.rules = lib.mkForce [
-        {
-          apiGroups = ["*"];
-          resources = ["*"];
-          verbs = ["list" "watch"];
-        }
-        {
-          apiGroups = [""];
-          resources = ["namespaces" "nodes"];
-          verbs = ["get"];
-        }
-        {
-          apiGroups = [""];
-          resources = ["nodes/stats" "nodes/metrics" "pods/log"];
-          verbs = ["get"];
-        }
-        {
-          apiGroups = ["authorization.k8s.io"];
-          resources = ["selfsubjectaccessreviews"];
-          verbs = ["create"];
-        }
-      ];
-
-      # The provisioner mints the token on its own schedule, so a fresh apply starts
-      # kwatch before the file exists and it exits on a config error. The chart has no
-      # init container value, so the object is patched here.
-      resources.deployments.kwatch.spec.template.spec.initContainers.wait-for-token = {
-        image = "docker.io/library/busybox:1.37";
-        command = ["sh" "-c" "until [ -s /tokens/kwatch ]; do sleep 5; done"];
-        securityContext = {
-          runAsUser = 1000;
-          runAsGroup = 1000;
-          runAsNonRoot = true;
-          allowPrivilegeEscalation = false;
-          readOnlyRootFilesystem = true;
-          capabilities.drop = ["ALL"];
-          seccompProfile.type = "RuntimeDefault";
-        };
-        volumeMounts = [
-          {
-            name = "gotify-token";
-            mountPath = "/tokens";
-            readOnly = true;
-          }
-        ];
-        resources = {
-          requests = {
-            cpu = "5m";
-            memory = "8Mi";
-          };
-          limits = {
-            cpu = "50m";
-            memory = "16Mi";
-          };
         };
       };
     };
