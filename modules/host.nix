@@ -53,14 +53,6 @@ _: let
           default = ../secrets/${config.networking.hostName}/newt.env;
           description = "Dotenv file holding NEWT_ID and NEWT_SECRET.";
         };
-        enforceHealthcheckTls = lib.mkOption {
-          type = lib.types.bool;
-          default = false;
-          description = ''
-            Make newt verify the certificate of every health-check target. Only
-            a site that serves the probed domains itself can do this.
-          '';
-        };
       };
 
       rex = {
