@@ -75,8 +75,7 @@ Everything else belongs in the cluster.
 
 Workloads are Nix. A service contributes a kubenix module to `flake.k8sModules`. `nix build .#manifests-dev` (or
 `.#manifests-prod`) renders that option into YAML, `just render` pushes it to the `rendered` branch, and Flux
-reconciles `./<env>` from there. CI renders on every push to `main` and `staging`, into `rendered` and
-`rendered-staging`.
+reconciles `./<env>` from there. CI renders on every push to `main` and `staging`, into `rendered`.
 
 Each env evaluates the same modules. `cluster/env/_<env>.nix` is imported last and overrides what the apps set, the
 same way the module system merges any two definitions. A plain value that collides fails the build; `lib.mkForce`

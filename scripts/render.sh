@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 target=${1:-dev}
-branch=${RENDER_BRANCH:-rendered}
+branch=rendered
 
 src=$(nix build --no-link --print-out-paths .#manifests-$target)
 rev=$(git rev-parse --short HEAD)
