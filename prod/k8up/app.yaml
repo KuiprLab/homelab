@@ -27922,6 +27922,7 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       serviceAccountName: k8up-cleanup
+  ttlSecondsAfterFinished: 600
 ---
 apiVersion: v1
 kind: Service
