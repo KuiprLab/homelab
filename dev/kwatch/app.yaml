@@ -462,6 +462,35 @@ spec:
               name: data
             - mountPath: /tokens
               name: gotify-token
+      initContainers:
+        - command:
+            - sh
+            - -c
+            - until [ -s /tokens/kwatch ]; do sleep 5; done
+          image: docker.io/library/busybox:1.37
+          name: wait-for-token
+          resources:
+            limits:
+              cpu: 50m
+              memory: 16Mi
+            requests:
+              cpu: 5m
+              memory: 8Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /tokens
+              name: gotify-token
+              readOnly: true
       restartPolicy: Always
       securityContext:
         fsGroup: 1000
