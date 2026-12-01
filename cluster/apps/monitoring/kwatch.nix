@@ -21,6 +21,8 @@ _: {
         else "production"
       }
         communityProvider: gotify
+      telemetry:
+        enabled: false
       alert:
         gotify:
           url: http://gotify.monitoring.svc.cluster.local
@@ -48,9 +50,12 @@ _: {
         values = {
           fullnameOverride = "kwatch";
           configSecretName = "kwatch";
-          # Secrets belong to 1Password. kwatch only hashes them, and the grant is
-          # cluster-wide, so the checks that need them stay off.
-          watch.secrets = false;
+          # Least privilege leaves 65 kinds unwatched, so a CRD failure is invisible.
+          rbac.mode = "full";
+          # full mode cannot exclude one resource from its wildcard, so the secret
+          # watch has to stay on or 65 kinds report permission_denied. Values are
+          # hashed in the informer cache, never stored or sent.
+          watch.secrets = true;
           persistence = {
             size = "2Gi";
             storageClass = "local-path";
