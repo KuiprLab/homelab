@@ -22,6 +22,10 @@ _: let
       icon = "beszel";
       description = "Host monitoring alerts";
     };
+    kwatch = {
+      icon = "kubernetes";
+      description = "Kubernetes incidents";
+    };
     healthchecks = {
       icon = "healthchecks";
       description = "Dead man's switch";
