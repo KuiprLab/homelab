@@ -80,16 +80,17 @@ in {
               spec = {
                 restartPolicy = "Never";
                 serviceAccountName = "gotify-provision";
-                securityContext = {
-                  runAsNonRoot = true;
-                  runAsUser = 65532;
-                  seccompProfile.type = "RuntimeDefault";
-                };
+                # runAsUser is per container: the init container needs root for the
+                # chown, the reconciler must not have it.
+                securityContext.seccompProfile.type = "RuntimeDefault";
                 initContainers.prepare = {
                   image = "docker.io/library/busybox:1.37";
-                  # The hostPath arrives owned by root; the job runs unprivileged.
+                  # The hostPath arrives owned by root, and fsGroup does not apply to it.
                   command = ["sh" "-c" "chown -R 65532:65532 /tokens"];
-                  securityContext = {runAsUser = 0;};
+                  securityContext = {
+                    runAsUser = 0;
+                    runAsNonRoot = false;
+                  };
                   volumeMounts = [
                     {
                       name = "tokens";
@@ -167,6 +168,8 @@ in {
                     }
                   ];
                   securityContext = {
+                    runAsNonRoot = true;
+                    runAsUser = 65532;
                     allowPrivilegeEscalation = false;
                     capabilities.drop = ["ALL"];
                   };
