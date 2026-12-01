@@ -5,8 +5,6 @@
   ...
 }: let
   collectModules = attrs: lib.attrValues (lib.filterAttrs (_n: v: v != {}) attrs);
-
-  sorbetTailscaleIp = "100.120.32.9";
 in {
   options.flake.eclairNixosModules = lib.mkOption {
     type = lib.types.attrsOf lib.types.raw;
@@ -23,9 +21,6 @@ in {
           nixpkgs.config = {
             allowUnfree = true;
             allowBroken = false;
-          };
-          _module.args = {
-            inherit sorbetTailscaleIp;
           };
 
           # The module path moved in nixpkgs; the entry that does not exist matches nothing.

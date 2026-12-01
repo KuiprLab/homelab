@@ -109,9 +109,8 @@ for domain in "$zone" "*.$zone"; do
   add_a_record "$zone" "$domain"
 done
 
-# One zone per served name, not one for the whole ext zone: an authoritative
-# ext.kuipr.de would answer NXDOMAIN for every name it does not hold, such as
-# pangolin's dashboard, which still has to resolve to eclair.
+# One zone per name outside the int zone. An authoritative ext zone here would
+# answer NXDOMAIN for everything it does not hold, so each name gets its own.
 for host in $ext_hosts; do
   api /zones/create \
     --data-urlencode "zone=$host" \
@@ -157,7 +156,7 @@ if [ "$enabled" != "true" ]; then
   exit 1
 fi
 
-echo "converged: dns settings, $zone zone, ext host zones, dhcp scope $scope_name"
+echo "converged: dns settings,  zone, dhcp scope "
 
 # Last: applying SSO restarts the web service; the API masks the secret, so hash it.
 sso_secret="${TECHNITIUM_SSO_CLIENT_SECRET:-}"

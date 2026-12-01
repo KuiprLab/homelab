@@ -19,3 +19,7 @@ dist/
 doh-profiles/
 
 PLAN.md
+
+# 1Password Connect credentials: key material, never in git.
+1password-credentials.json
+secrets-local/

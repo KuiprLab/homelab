@@ -3,24 +3,38 @@ This is the monorepo of a nix based homelab.
 # Layout
 
 ```
-hosts/<host>/      per-machine configuration (sorbet, eclair)
-modules/flake/     flake-parts plumbing: systems, checks, formatting
-services/          third-party services you configure
-pkgs/              third-party software you package
-apps/              source for services and tools, colocated with their _package.nix and _module.nix
-secrets/           sops-encrypted, kept central on purpose
-docs/              (planned) runbooks and decision records
+hosts/<host>/         per-machine configuration (sorbet, eclair, crossaint)
+cluster/              everything rendered to Kubernetes YAML
+  infrastructure/     cluster-wide: traefik, onepassword, forward auth, flux
+  apps/               one directory per namespace: auth, music, monitoring
+modules/
+  flake/              flake-parts plumbing: systems, checks, formatting
+  nixos/common/       NixOS modules for every host
+  nixos/eclair/       NixOS modules only eclair runs
+  nixos/pangolin/     the tunnel: newt on every host, the server on eclair
+  host.nix            shared host baseline and the homelab options
+pkgs/                 third-party software you package
+apps/                 source for services and tools, colocated with their _package.nix and _module.nix
+secrets/              sops-encrypted, kept central on purpose
+docs/                 (planned) runbooks and decision records
 ```
 
-All .nix files under hosts/, modules/ and services/ are auto-imported by import-tree as flake-parts modules (following
-the dendritic pattern). Any path containing /_ is skipped — that is how a directory keeps helper files next to its
-module without them being evaluated as flake-parts modules.
+The split answers one question: does the thing become a Kubernetes object or a NixOS unit? `cluster/` never feeds a
+NixOS option, `modules/nixos/` never feeds kubenix.
+
+All .nix files under apps/, hosts/, cluster/ and modules/ are auto-imported by import-tree as flake-parts modules
+(following the dendritic pattern). Any path containing /_ is skipped — that is how a directory keeps helper files next
+to its module without them being evaluated as flake-parts modules.
 
 Service modules contribute to the flake via:
 
     flake.hostModules.* — applied to every host
     flake.nixosModules.* — applied to sorbet
     flake.eclairNixosModules.* — applied to eclair
+    flake.crossaintNixosModules.* — applied to crossaint
+
+Sorbet does not collect `flake.nixosModules` any more. Its node config is listed by hand in `hosts/sorbet/default.nix`,
+and workloads belong in the Kubernetes cluster.
 
 # Adding a host
 
@@ -29,19 +43,49 @@ A host is a pangolin site by default. `modules/host.nix` supplies the shared bas
 1. `hosts/<host>/default.nix` — collect `self.hostModules` and the host namespace, like the existing hosts.
 2. `hosts/<host>/configuration.nix` — set `stateVersion`, firewall ports, network and users. Set `homelab.rex.user`.
 3. `hosts/<host>/hardware-configuration.nix` — from `nixos-generate-config`.
-4. `modules/flake/_constants.nix` — add `sites.<host>` with `niceId` and `secretEnv`.
+4. `modules/flake/_constants.nix` — add `sites.<host>` with `niceId`.
 5. `secrets/<host>/newt.env`, `tailscale.yaml`, `healthchecks` — newt credentials, rex tsnet key, dead-man's switch URL.
-6. `secrets/eclair/pangolin-apply.env` — add the `NEWT_SECRET_<HOST>` variable named in step 4.
 
-`apps/pangolin-apply` creates the site in pangolin from `flake.constants.sites`. Set
+`newt` joins the host to the tunnel network from `flake.constants.sites`. Set
 `homelab.pangolinSite.enable = false` for a host that must not join the tunnel network.
 
 # Architecture
 
 Eclair is a VPS running Pangolin (with Traefik/Gerbil) with its main purpose being a proxy for external domains
-(`*.ext.kuipr.de`). While sorbet is the main homelab server serving most of the services and tools. Stuff that should
-only be accessible from inside the LAN (or through VPN) lives on the (`*.int.kuipr.de`) subdomain.
+(`*.ext.kuipr.de`). It runs Pangolin, CrowdSec and the Beszel agent only: 1 vCPU, 1 GB RAM. Sorbet is the main
+homelab server. It runs NixOS and a single-node k3s cluster. Workloads run as Kubernetes objects, not as NixOS
+services. Stuff that should only be accessible from inside the LAN (or through VPN) lives on the (`*.int.kuipr.de`)
+subdomain.
 
+# Kubernetes
+
+`hosts/sorbet/_k3s.nix` enables k3s as a server. NixOS owns the node: users, network, secrets and the k3s bootstrap.
+Everything else belongs in the cluster.
+
+- Keep it simple. One manifest, one concern. Do not write an operator to avoid a YAML file.
+- The server is small. Set `resources.requests` and a modest `resources.limits` on every workload.
+- Reuse what k3s ships: Traefik ingress and the servicelb. Do not add a second ingress controller or CNI.
+- Prefer the upstream Helm chart when the project ships one. The authors know their wiring better than we do.
+- Add a chart through `kubernetes.helm.releases`, which runs `helm template` at build time. No HelmRelease, no helm-controller.
+- Write plain YAML when no chart exists, or when the chart hides more than it provides.
+- `checks.assertions` enforces the cluster invariants; it fails the build, not the cluster.
+- Do not mirror a NixOS concern into the cluster, or run the same service in both places.
+- Develop on the OrbStack machine, never on sorbet. `sorbet-dev` is the same node config with container hardware.
+- `just deploy-dev` activates `sorbet-dev`. `just kubeconfig` writes `~/.kube/sorbet-dev.yaml`.
+- `nix develop` provides kubectl, helm, flux, kustomize and k9s, with `KUBECONFIG` set to the dev cluster.
+
+Workloads are Nix. A service contributes a kubenix module to `flake.k8sModules`. `nix build .#manifests-dev` (or
+`.#manifests-prod`) renders that option into YAML, `just render` pushes it to the `rendered` branch, and Flux
+reconciles `./<env>` from there. CI renders on every push to `main` and `staging`, into `rendered`.
+
+Each env evaluates the same modules. `cluster/env/_<env>.nix` is imported last and overrides what the apps set, the
+same way the module system merges any two definitions. A plain value that collides fails the build; `lib.mkForce`
+wins. `kubernetes.api.defaults` applies one rule to every object of a kind, so a dev cap is three lines.
+
+`hosts/sorbet/_flux.nix` runs `flux-bootstrap.service` on the node. It installs Flux from the pinned nixpkgs version
+and creates the `GitRepository` and root `Kustomization` once. After that Flux owns those objects, and the unit only
+logs that Flux is already bootstrapped. Sorbet reads `./prod` and sorbet-dev reads `./dev`. The seed does not touch an
+existing object, so moving a live cluster to another env needs one manual `kubectl patch` of the root Kustomization.
 
 # Secrets
 
@@ -78,10 +122,15 @@ the sops private keys directly from 1Password!
 
 # Deployment
 
-Both hosts run comin as a pull-based GitOps agent. comin polls `main` every 300 s, builds the new commit on the host,
-and runs `switch-to-configuration switch`. There is no inbound deploy path, deploy key, or self-hosted runner.
+Every production host runs comin as a pull-based GitOps agent. comin polls `main` every 300 s, builds the new commit on
+the host, and runs `switch-to-configuration switch`. There is no inbound deploy path, deploy key, or self-hosted
+runner.
 
-A push to `main` is the deploy trigger. Before you push, run `nix fmt` and `nix flake check`.
+`sorbet-dev` is not a comin host. It lives on the OrbStack machine at 192.168.139.139 and is deployed by hand with
+`just deploy-dev`, which runs `nixos-rebuild` inside the machine through `orb -m nixos`. The repo is mounted at the
+same path in the machine, so no copy step is needed. `just kubeconfig` refreshes the cluster credentials afterwards.
+
+A push to `main` is the deploy trigger for production. Before you push, run `nix fmt` and `nix flake check`.
 
 To test one host before `main`: rebase the branch on `main` with `git rebase --gpg-sign main`, then push it to
 `testing-<host>` (a force-push is fine, the branch is a pointer). comin on `<host>` then runs

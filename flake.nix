@@ -9,20 +9,27 @@
 
     wrapper-modules.url = "github:BirdeeHub/nix-wrapper-modules";
 
-    home-manager = {
-      url = "github:nix-community/home-manager/master";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/*";
+
+    kubenix.url = "github:hall/kubenix";
 
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    impermanence = {
+      url = "github:nix-community/impermanence";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     rex = {
       url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    sofka = {
+      url = "github:nklmilojevic/sofka";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -45,7 +52,7 @@
     (inputs.import-tree [
       ./apps
       ./hosts
+      ./cluster
       ./modules
-      ./services
     ]);
 }
