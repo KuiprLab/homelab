@@ -3,6 +3,9 @@
 Move the state of `KuiprLab/homelab` into this repository without losing data. Only sorbet migrates. Eclair keeps
 Pangolin. Read `TODO.md` first: it holds the cutover order and the `/persist` copy, and this file does not repeat them.
 
+Sorbet runs podman today. It runs no k3s, no Flux and no claim. Every step below happens on that one machine, in one
+pass: back up, cut over, restore into the cluster that the cutover itself creates.
+
 The rule: old podman named volumes become Kubernetes claims. Old host directories keep their path, but they must move
 under `/persist` so the reboot that makes `/` ephemeral does not remove them.
 
@@ -48,7 +51,6 @@ The path is identical in both setups. Copy the directory into `/persist`, then v
 
 | owner | path |
 | --- | --- |
-| k3s | `/etc/rancher`, `/var/lib/cni`, `/var/lib/kubelet`, `/var/lib/rancher` |
 | Technitium | `/var/lib/technitium-dns-server`, `/var/lib/technitium-converge` |
 | comin | `/var/lib/comin` |
 | rex | `/var/lib/rex` |
@@ -57,6 +59,11 @@ The path is identical in both setups. Copy the directory into `/persist`, then v
 | system | `/var/lib/nixos`, `/var/lib/private`, `/var/log/journal` |
 
 These all reach `/persist` through `hosts/sorbet/_impermanence.nix`. The copy commands are in `TODO.md`.
+
+Nothing here needs a backup today: the same disk keeps the copy. Read it as a list to verify after the cutover.
+
+k3s has no state to migrate. It writes `/etc/rancher` and `/var/lib/{cni,kubelet,rancher}` at the first boot of the
+new configuration. From then on that directory holds the cluster, and k8up does not cover it.
 
 ### 1.4 Do not copy
 
@@ -74,7 +81,7 @@ These all reach `/persist` through `hosts/sorbet/_impermanence.nix`. The copy co
 ### 2.1 Stop every writer
 
 ```sh
-sudo systemctl stop 'podman-*' comin k3s
+sudo systemctl stop 'podman-*' comin
 ```
 
 A plain copy is safe after this. Do not copy a running SQLite database without the next step.
@@ -132,24 +139,39 @@ The music library, the models and the document store stay on the HDD.
 ## 3. Cut over
 
 Follow `TODO.md`: copy `/persist`, delete the originals the mount script refuses to replace, switch to the new
-configuration, reboot. The cluster then starts Flux and applies `./prod` from the `rendered` branch.
+configuration, reboot.
+
+The first boot is the first k3s start on sorbet. k3s comes up, the Flux bootstrap unit creates its own objects, and
+Flux applies `./prod` from the `rendered` branch. The pods start with empty storage. That is expected. Section 4 puts
+the data in.
 
 ## 4. Restore
 
-### 4.1 Hold Flux
+### 4.1 Stop the first wave
 
-Restoring into a live pod races the app. Stop the reconciler first.
+Flux applied everything on the first boot and the apps started on empty volumes. Halt the reconciler, then take the
+workloads down, so nothing writes a fresh database on top of the restore.
 
 ```sh
 flux suspend kustomization flux-system
-kubectl -n flux-system get kustomization flux-system -o jsonpath='{.spec.suspend}'
+
+for ns in auth monitoring homeassistant unifi; do
+  kubectl -n "$ns" scale deploy,statefulset --all --replicas=0
+done
 ```
 
-Suspend prevents a new apply. It does not remove what already runs, so scale the workloads down in 4.4.
+Leave the CronJobs alone. `flux resume` in 4.6 puts every replica count back.
 
-### 4.2 Create the claims
+### 4.2 Check the claims
 
-Flux created none while suspended. Apply the claim documents out of the render:
+Flux applied the render before you suspended it, so the claims exist.
+
+```sh
+kubectl get pvc -A
+```
+
+Expect the 15 claims from section 1. Only when you suspended Flux before its first apply do you need to create them
+from the render:
 
 ```sh
 src=$(nix build .#manifests-prod --no-link --print-out-paths)
@@ -203,10 +225,13 @@ kubectl -n monitoring run chown --rm -i --restart=Never --image=docker.io/librar
   --overrides='{"spec":{"securityContext":{"runAsUser":0},"containers":[{"name":"chown","image":"docker.io/library/busybox:1.37","command":["chown","-R","65532:65532","/data"],"volumeMounts":[{"name":"data","mountPath":"/data"}]}],"volumes":[{"name":"data","persistentVolumeClaim":{"claimName":"gotify-data"}}]}}'
 ```
 
-### 4.5 Create the UniFi claims
+### 4.5 UniFi claims
 
-The UniFi OS chart creates its claims from `volumeClaimTemplates`, which no render produces. Create them by hand while
-Flux is suspended. The StatefulSet adopts a claim that already exists under the expected name.
+UniFi needs no file restore. The chart's `volumeClaimTemplates` produced the claims at the first boot, and the `.unf`
+file from 2.4 rebuilds the controller.
+
+Only when you suspended Flux before its first apply does no render produce these claims. Then create them by hand: the
+StatefulSet adopts a claim that already exists under the expected name.
 
 | claim | size |
 | --- | --- |
@@ -219,7 +244,7 @@ Flux is suspended. The StatefulSet adopts a claim that already exists under the 
 
 The rabbitmq StatefulSet creates `data-unifi-rabbitmq-0` on its own. A fresh queue is correct there.
 
-`unifi-postgres-data` is a plain PVC from the render, so step 4.2 makes it. The controller fills it during the backup
+`unifi-postgres-data` is a plain PVC from the render, so Flux made it too. The controller fills it during the backup
 restore in 4.6.
 
 ```sh
