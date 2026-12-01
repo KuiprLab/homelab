@@ -129,9 +129,9 @@ for app in $(printf '%s' "$apps_json_desired" | jq -r 'keys[]'); do
     # empty image as no icon: a fresh app may report neither the default nor a path.
     if curl -fsSL --max-time 20 "$icon_url" -o "$icon_file"; then
       hash=$(sha256sum "$icon_file" | cut -d' ' -f1)
-      if [ "$hash" = "$(cat "$hash_file" 2>/dev/null || true)" ] \
-        && [ -n "$current_image" ] \
-        && [ "$current_image" != "static/defaultapp.png" ]; then
+      if [ "$hash" = "$(cat "$hash_file" 2>/dev/null || true)" ] &&
+        [ -n "$current_image" ] &&
+        [ "$current_image" != "static/defaultapp.png" ]; then
         :
       elif curl -fsS --max-time 20 -u "$owner:$owner_pass" \
         -X POST "$base/application/$id/image" -F "file=@$icon_file;filename=icon.png" >/dev/null 2>&1; then
