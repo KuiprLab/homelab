@@ -6,7 +6,9 @@ in {
       deployments.tidarr = {
         metadata.namespace = "music";
         spec = {
-          replicas = 1;
+          # Off until the gluetun keys are real: the dead tunnel kills DNS, and the
+          # pnpm bootstrap in /shared then fails.
+          replicas = 0;
           selector.matchLabels.app = "tidarr";
           template = {
             metadata.labels.app = "tidarr";
