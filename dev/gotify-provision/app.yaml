@@ -24,7 +24,7 @@ spec:
                 - name: GOTIFY_BASE_URL
                   value: http://gotify.monitoring.svc.cluster.local
                 - name: GOTIFY_APPS_JSON
-                  value: '{"aurral":{"description":"Music library sync","icon":"aurral"},"beszel":{"description":"Host monitoring alerts","icon":"beszel"},"comin-eclair":{"description":"Deployment notifications for eclair","icon":"nixos"},"comin-sorbet":{"description":"Deployment notifications for sorbet","icon":"nixos"},"healthchecks":{"description":"Dead man''s switch","icon":"healthchecks"},"radar":{"description":"Cluster issues","icon":"radar"}}'
+                  value: '{"aurral":{"description":"Music library sync","icon":"aurral"},"beszel":{"description":"Host monitoring alerts","icon":"beszel"},"comin-eclair":{"description":"Deployment notifications for eclair","icon":"nixos"},"comin-sorbet":{"description":"Deployment notifications for sorbet","icon":"nixos"},"healthchecks":{"description":"Dead man''s switch","icon":"healthchecks"},"radar":{"description":"Cluster issues","icon":"kubernetes"}}'
                 - name: GOTIFY_USER_NAME
                   value: daniel
                 - name: TOKEN_DIR
@@ -246,6 +246,21 @@ data:
         fi
       fi
     done
+
+    # One Secret for every token. Applying per app would replace the whole data map
+    # each time and leave only the last key.
+    if [ -n "$secret_name" ] && command -v kubectl >/dev/null 2>&1; then
+      tmp=$(mktemp -d)
+      for f in "$token_dir"/*.token; do
+        [ -e "$f" ] || continue
+        cp "$f" "$tmp/$(basename "$f" .token)"
+      done
+      kubectl -n "${POD_NAMESPACE:-monitoring}" create secret generic "$secret_name" \
+        --from-file="$tmp" --dry-run=client -o yaml |
+        kubectl -n "${POD_NAMESPACE:-monitoring}" apply -f - >/dev/null ||
+        echo "could not write the tokens into Secret $secret_name" >&2
+      rm -rf "$tmp"
+    fi
 
     echo "reconcile finished"
 kind: ConfigMap
