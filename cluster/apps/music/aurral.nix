@@ -1,5 +1,8 @@
 _: {
-  flake.k8sModules.aurral = _: {
+  flake.k8sModules.aurral = {config, ...}: let
+    host = "aurral.${config.homelab.zone.int}";
+    idp = "https://id.${config.homelab.zone.ext}";
+  in {
     kubernetes.resources = {
       onePasswordItems.aurral = {
         metadata.namespace = "music";
@@ -10,7 +13,7 @@ _: {
         metadata.namespace = "music";
         spec = {
           name = "Aurral";
-          callbackUrls = ["https://aurral.dev.kuipr.de/sso/callback"];
+          callbackUrls = ["https://${host}/sso/callback"];
         };
       };
 
@@ -46,7 +49,7 @@ _: {
                   }
                   {
                     name = "AURRAL_PUBLIC_URL";
-                    value = "https://aurral.dev.kuipr.de";
+                    value = "https://${host}";
                   }
                   {
                     name = "LIBRARY_FOLDER";
@@ -66,7 +69,7 @@ _: {
                   }
                   {
                     name = "OIDC_ISSUER";
-                    value = "https://id.dev.kuipr.de";
+                    value = idp;
                   }
                   {
                     name = "OIDC_CLIENT_ID";
@@ -84,11 +87,11 @@ _: {
                   }
                   {
                     name = "OIDC_REDIRECT_URI";
-                    value = "https://aurral.dev.kuipr.de/sso/callback";
+                    value = "https://${host}/sso/callback";
                   }
                   {
                     name = "OIDC_DOMAIN";
-                    value = "https://id.dev.kuipr.de";
+                    value = idp;
                   }
                 ];
                 ports.http.containerPort = 3001;
@@ -194,10 +197,10 @@ _: {
         metadata.namespace = "music";
         spec = {
           ingressClassName = "traefik";
-          tls = [{hosts = ["aurral.dev.kuipr.de"];}];
+          tls = [{hosts = [host];}];
           rules = [
             {
-              host = "aurral.dev.kuipr.de";
+              inherit host;
               http.paths = [
                 {
                   path = "/";

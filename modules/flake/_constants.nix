@@ -23,7 +23,7 @@ in {
     "id.ext.${baseDomain}"
     "gotify.ext.${baseDomain}"
     "igotify.ext.${baseDomain}"
-    "monitoring.ext.${baseDomain}"
+    "beszel.ext.${baseDomain}"
     "music.ext.${baseDomain}"
     "cdn.ext.${baseDomain}"
     "crowdsec.ext.${baseDomain}"

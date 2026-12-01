@@ -1,5 +1,8 @@
 _: {
-  flake.k8sModules.paperless = _: {
+  flake.k8sModules.paperless = {config, ...}: let
+    host = "paperless.${config.homelab.zone.int}";
+    idp = "https://id.${config.homelab.zone.ext}";
+  in {
     kubernetes.resources = {
       namespaces.paperless = {};
 
@@ -91,7 +94,7 @@ _: {
                     }
                     {
                       name = "PAPERLESS_URL";
-                      value = "https://paperless.dev.kuipr.de";
+                      value = "https://${host}";
                     }
                     {
                       name = "PAPERLESS_PAGINATION";
@@ -107,7 +110,7 @@ _: {
                     }
                     {
                       name = "PAPERLESS_LOGOUT_REDIRECT_URL";
-                      value = "https://id.dev.kuipr.de/logout";
+                      value = "${idp}/logout";
                     }
                     {
                       name = "PAPERLESS_APPS";
@@ -194,7 +197,7 @@ _: {
                   httpHeaders = [
                     {
                       name = "Host";
-                      value = "paperless.dev.kuipr.de";
+                      value = host;
                     }
                   ];
                 };
@@ -461,7 +464,7 @@ _: {
           name = "Paperless";
           description = "Document archive";
           callbackUrls = [
-            "https://paperless.dev.kuipr.de/accounts/oidc/pocketid/login/callback/"
+            "https://${host}/accounts/oidc/pocketid/login/callback/"
           ];
         };
       };
@@ -470,10 +473,10 @@ _: {
         metadata.namespace = "paperless";
         spec = {
           ingressClassName = "traefik";
-          tls = [{hosts = ["paperless.dev.kuipr.de"];}];
+          tls = [{hosts = [host];}];
           rules = [
             {
-              host = "paperless.dev.kuipr.de";
+              inherit host;
               http.paths = [
                 {
                   path = "/";

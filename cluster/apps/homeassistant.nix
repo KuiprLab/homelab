@@ -1,76 +1,80 @@
 _: let
-  host = "has.dev.kuipr.de";
+  configuration = {
+    host,
+    idp,
+  }:
+  /*
+  yaml
+  */
+  ''
+    default_config:
 
-  configuration =
-    /*
-    yaml
-    */
-    ''
-      default_config:
+    automation: !include automations.yaml
+    script: !include scripts.yaml
+    scene: !include scenes.yaml
 
-      automation: !include automations.yaml
-      script: !include scripts.yaml
-      scene: !include scenes.yaml
+    homeassistant:
+      external_url: "https://${host}"
+      internal_url: "https://${host}"
 
-      homeassistant:
-        external_url: "https://${host}"
-        internal_url: "https://${host}"
+    # Traefik terminates TLS, so HA must trust the pod network for the client IP.
+    http:
+      use_x_forwarded_for: true
+      trusted_proxies:
+        - 10.42.0.0/16
+        - 192.168.139.0/24
 
-      # Traefik terminates TLS, so HA must trust the pod network for the client IP.
-      http:
-        use_x_forwarded_for: true
-        trusted_proxies:
-          - 10.42.0.0/16
-          - 192.168.139.0/24
+    # auth_oidc is a custom component; it needs /config/custom_components/auth_oidc.
+    auth_oidc:
+      client_id: !secret auth_oidc_client_id
+      client_secret: !secret auth_oidc_client_secret
+      discovery_url: ${idp}/.well-known/openid-configuration
+      display_name: Pocket ID
+      roles:
+        admin: admin
 
-      # auth_oidc is a custom component; it needs /config/custom_components/auth_oidc.
-      auth_oidc:
-        client_id: !secret auth_oidc_client_id
-        client_secret: !secret auth_oidc_client_secret
-        discovery_url: https://id.dev.kuipr.de/.well-known/openid-configuration
-        display_name: Pocket ID
-        roles:
-          admin: admin
+    # Wake-on-LAN for the gaming PC. The switch turns it on with a magic packet
+    # and off over SSH; the key on the host carries a forced poweroff command.
+    switch:
+      - platform: wake_on_lan
+        name: tiramisu
+        mac: "74:56:3c:30:fc:b7"
+        host: tiramisu
+        broadcast_address: "192.168.0.255"
+        broadcast_port: 9
+        turn_off:
+          service: shell_command.tiramisu_poweroff
 
-      # Wake-on-LAN for the gaming PC. The switch turns it on with a magic packet
-      # and off over SSH; the key on the host carries a forced poweroff command.
-      switch:
-        - platform: wake_on_lan
-          name: tiramisu
-          mac: "74:56:3c:30:fc:b7"
-          host: tiramisu
-          broadcast_address: "192.168.0.255"
-          broadcast_port: 9
-          turn_off:
-            service: shell_command.tiramisu_poweroff
+    shell_command:
+      tiramisu_poweroff: >-
+        ssh -i /secrets/wol/id_ed25519 -o IdentitiesOnly=yes
+        -o StrictHostKeyChecking=accept-new -o ConnectTimeout=5
+        power@tiramisu poweroff
 
-      shell_command:
-        tiramisu_poweroff: >-
-          ssh -i /secrets/wol/id_ed25519 -o IdentitiesOnly=yes
-          -o StrictHostKeyChecking=accept-new -o ConnectTimeout=5
-          power@tiramisu poweroff
+    rest_command:
+      aurral_get:
+        url: "{{ url }}"
+        method: GET
+        headers:
+          X-Api-Key: !secret aurral_api_key
+          Accept: "application/json"
+        timeout: 30
 
-      rest_command:
-        aurral_get:
-          url: "{{ url }}"
-          method: GET
-          headers:
-            X-Api-Key: !secret aurral_api_key
-            Accept: "application/json"
-          timeout: 30
-
-        aurral_post:
-          url: "{{ url }}"
-          method: POST
-          headers:
-            X-Api-Key: !secret aurral_api_key
-            Accept: "application/json"
-          content_type: "application/json"
-          payload: "{{ payload }}"
-          timeout: 30
-    '';
+      aurral_post:
+        url: "{{ url }}"
+        method: POST
+        headers:
+          X-Api-Key: !secret aurral_api_key
+          Accept: "application/json"
+        content_type: "application/json"
+        payload: "{{ payload }}"
+        timeout: 30
+  '';
 in {
-  flake.k8sModules.homeassistant = _: {
+  flake.k8sModules.homeassistant = {config, ...}: let
+    host = "has.${config.homelab.zone.int}";
+    idp = "https://id.${config.homelab.zone.ext}";
+  in {
     kubernetes.resources = {
       namespaces.homeassistant = {};
 
@@ -106,7 +110,7 @@ in {
       configMaps.homeassistant-config = {
         metadata.namespace = "homeassistant";
         data = {
-          "configuration.yaml" = configuration;
+          "configuration.yaml" = configuration {inherit host idp;};
           "automations.yaml" = "[]";
           "scripts.yaml" = "{}";
           "scenes.yaml" = "[]";

@@ -1,5 +1,7 @@
 _: {
-  flake.k8sModules.beszel-hub = _: {
+  flake.k8sModules.beszel-hub = {config, ...}: let
+    host = "beszel.${config.homelab.zone.ext}";
+  in {
     kubernetes.resources = {
       persistentVolumeClaims.beszel-hub-data = {
         metadata.namespace = "monitoring";
@@ -23,7 +25,7 @@ _: {
         spec = {
           name = "Beszel";
           description = "Host monitoring";
-          callbackUrls = ["https://beszel.dev.kuipr.de/api/oauth2-redirect"];
+          callbackUrls = ["https://${host}/api/oauth2-redirect"];
         };
       };
 
@@ -31,10 +33,10 @@ _: {
         metadata.namespace = "monitoring";
         spec = {
           ingressClassName = "traefik";
-          tls = [{hosts = ["beszel.dev.kuipr.de"];}];
+          tls = [{hosts = [host];}];
           rules = [
             {
-              host = "beszel.dev.kuipr.de";
+              inherit host;
               http.paths = [
                 {
                   path = "/";

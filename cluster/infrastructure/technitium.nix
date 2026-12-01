@@ -3,7 +3,9 @@
 in {
   # Technitium runs on the node, not in the cluster, so the Service has no
   # selector and the Endpoints point at the node address by hand.
-  flake.k8sModules.technitium = _: {
+  flake.k8sModules.technitium = {config, ...}: let
+    host = "technitium.${config.homelab.zone.int}";
+  in {
     kubernetes.resources = {
       services.technitium = {
         metadata.namespace = "traefik";
@@ -33,7 +35,7 @@ in {
         spec = {
           name = "Technitium DNS";
           # Technitium always redirects to /sso/callback.
-          callbackUrls = ["https://technitium.int.${constants.baseDomain}/sso/callback"];
+          callbackUrls = ["https://${host}/sso/callback"];
         };
       };
 
@@ -41,10 +43,10 @@ in {
         metadata.namespace = "traefik";
         spec = {
           ingressClassName = "traefik";
-          tls = [{hosts = ["technitium.int.${constants.baseDomain}"];}];
+          tls = [{hosts = [host];}];
           rules = [
             {
-              host = "technitium.int.${constants.baseDomain}";
+              inherit host;
               http.paths = [
                 {
                   path = "/";

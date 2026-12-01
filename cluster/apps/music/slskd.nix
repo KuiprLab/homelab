@@ -1,7 +1,9 @@
 {lib, ...}: let
   gluetun = import ./_gluetun.nix;
 in {
-  flake.k8sModules.slskd = _: {
+  flake.k8sModules.slskd = {config, ...}: let
+    host = "slskd.${config.homelab.zone.int}";
+  in {
     kubernetes.resources = {
       onePasswordItems.slskd = {
         metadata.namespace = "music";
@@ -119,10 +121,10 @@ in {
         };
         spec = {
           ingressClassName = "traefik";
-          tls = [{hosts = ["slskd.dev.kuipr.de"];}];
+          tls = [{hosts = [host];}];
           rules = [
             {
-              host = "slskd.dev.kuipr.de";
+              inherit host;
               http.paths = [
                 {
                   path = "/";

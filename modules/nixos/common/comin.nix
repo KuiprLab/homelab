@@ -4,10 +4,8 @@
     pkgs,
     ...
   }: let
-    gotifyBase =
-      if config.networking.hostName == "sorbet"
-      then "https://gotify.dev.kuipr.de"
-      else "https://gotify.ext.kuipr.de";
+    # Both hosts read the public name; the tunnel does not carry the int zone.
+    gotifyBase = "https://gotify.ext.kuipr.de";
     gotifyTokenFile = "/var/lib/gotify-provision/comin-${config.networking.hostName}.token";
   in {
     imports = [inputs.comin.nixosModules.comin];

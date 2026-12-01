@@ -1,7 +1,9 @@
 {lib, ...}: let
   gluetun = import ./_gluetun.nix;
 in {
-  flake.k8sModules.tidarr = _: {
+  flake.k8sModules.tidarr = {config, ...}: let
+    host = "tidarr.${config.homelab.zone.int}";
+  in {
     kubernetes.resources = {
       deployments.tidarr = {
         metadata.namespace = "music";
@@ -129,10 +131,10 @@ in {
         metadata.namespace = "music";
         spec = {
           ingressClassName = "traefik";
-          tls = [{hosts = ["tidarr.dev.kuipr.de"];}];
+          tls = [{hosts = [host];}];
           rules = [
             {
-              host = "tidarr.dev.kuipr.de";
+              inherit host;
               http.paths = [
                 {
                   path = "/";

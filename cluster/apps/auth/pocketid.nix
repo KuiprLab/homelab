@@ -1,5 +1,7 @@
 _: {
-  flake.k8sModules.pocketid = _: {
+  flake.k8sModules.pocketid = {config, ...}: let
+    host = "id.${config.homelab.zone.ext}";
+  in {
     kubernetes.resources = {
       persistentVolumeClaims.pocket-id-data = {
         metadata.namespace = "auth";
@@ -41,7 +43,7 @@ _: {
                   {
                     # Must match the Ingress host, or the OIDC redirects point elsewhere.
                     name = "APP_URL";
-                    value = "https://id.dev.kuipr.de";
+                    value = "https://${host}";
                   }
                   {
                     # Admin API key for declarative setups; the operator uses the same Secret.
@@ -104,10 +106,10 @@ _: {
         spec = {
           ingressClassName = "traefik";
           # Serves the wildcard certificate from acme.json over SNI.
-          tls = [{hosts = ["id.dev.kuipr.de"];}];
+          tls = [{hosts = [host];}];
           rules = [
             {
-              host = "id.dev.kuipr.de";
+              inherit host;
               http.paths = [
                 {
                   path = "/";

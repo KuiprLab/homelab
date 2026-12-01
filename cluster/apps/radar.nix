@@ -1,5 +1,7 @@
 _: {
-  flake.k8sModules.radar = _: {
+  flake.k8sModules.radar = {config, ...}: let
+    host = "radar.${config.homelab.zone.int}";
+  in {
     kubernetes.resources = {
       namespaces.radar = {};
 
@@ -51,7 +53,7 @@ _: {
                   "--listen-address=0.0.0.0"
                   "--no-browser"
                   # Radar refuses unknown Host headers, so the Ingress name must be listed.
-                  "--allowed-hosts=radar.radar,radar.dev.kuipr.de"
+                  "--allowed-hosts=radar.radar,${host}"
                 ];
                 ports.http.containerPort = 9280;
                 securityContext = {
@@ -99,10 +101,10 @@ _: {
         spec = {
           ingressClassName = "traefik";
           # Serves the wildcard certificate from acme.json over SNI.
-          tls = [{hosts = ["radar.dev.kuipr.de"];}];
+          tls = [{hosts = [host];}];
           rules = [
             {
-              host = "radar.dev.kuipr.de";
+              inherit host;
               http.paths = [
                 {
                   path = "/";

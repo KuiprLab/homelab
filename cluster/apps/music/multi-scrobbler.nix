@@ -1,5 +1,7 @@
 _: {
-  flake.k8sModules.multi-scrobbler = _: {
+  flake.k8sModules.multi-scrobbler = {config, ...}: let
+    host = "scrobble.${config.homelab.zone.int}";
+  in {
     # TODO: Point multiscrobbler to http://koito.music.svc.cluster.local:4110 instead of external ip so it bypasses
     # forward auth
 
@@ -29,7 +31,7 @@ _: {
                   }
                   {
                     name = "BASE_URL";
-                    value = "https://scrobble.dev.kuipr.de";
+                    value = "https://${host}";
                   }
                   {
                     name = "AUTH_MODE";
@@ -110,10 +112,10 @@ _: {
         };
         spec = {
           ingressClassName = "traefik";
-          tls = [{hosts = ["scrobble.dev.kuipr.de"];}];
+          tls = [{hosts = [host];}];
           rules = [
             {
-              host = "scrobble.dev.kuipr.de";
+              inherit host;
               http.paths = [
                 {
                   path = "/";

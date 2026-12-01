@@ -1,8 +1,4 @@
-{
-  config,
-  lib,
-  ...
-}: let
+{config, ...}: let
   constants = config.flake.constants;
 in {
   flake.k8sModules.unifi-os = {kubenix, ...}: {

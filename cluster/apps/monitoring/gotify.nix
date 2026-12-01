@@ -1,5 +1,8 @@
 _: {
-  flake.k8sModules.gotify = _: {
+  flake.k8sModules.gotify = {config, ...}: let
+    host = "gotify.${config.homelab.zone.ext}";
+    idp = "https://id.${config.homelab.zone.ext}";
+  in {
     kubernetes.resources = {
       persistentVolumeClaims.gotify-data = {
         metadata.namespace = "monitoring";
@@ -73,7 +76,7 @@ _: {
                   }
                   {
                     name = "GOTIFY_OIDC_ISSUER";
-                    value = "https://id.dev.kuipr.de";
+                    value = idp;
                   }
                   {
                     name = "GOTIFY_OIDC_CLIENTID";
@@ -98,7 +101,7 @@ _: {
                   }
                   {
                     name = "GOTIFY_OIDC_REDIRECTURL";
-                    value = "https://gotify.dev.kuipr.de/auth/oidc/callback";
+                    value = "https://${host}/auth/oidc/callback";
                   }
                   {
                     name = "GOTIFY_OIDC_AUTOREGISTER";
@@ -186,10 +189,10 @@ _: {
         metadata.namespace = "monitoring";
         spec = {
           ingressClassName = "traefik";
-          tls = [{hosts = ["gotify.dev.kuipr.de"];}];
+          tls = [{hosts = [host];}];
           rules = [
             {
-              host = "gotify.dev.kuipr.de";
+              inherit host;
               http.paths = [
                 {
                   path = "/";
@@ -210,7 +213,7 @@ _: {
         spec = {
           name = "Gotify";
           description = "Push notifications";
-          callbackUrls = ["https://gotify.dev.kuipr.de/auth/oidc/callback"];
+          callbackUrls = ["https://${host}/auth/oidc/callback"];
         };
       };
     };

@@ -1,5 +1,7 @@
 _: {
-  flake.k8sModules.igotify = _: {
+  flake.k8sModules.igotify = {config, ...}: let
+    host = "igotify.${config.homelab.zone.ext}";
+  in {
     kubernetes.resources = {
       persistentVolumeClaims.igotify-data = {
         metadata.namespace = "monitoring";
@@ -114,10 +116,10 @@ _: {
         metadata.namespace = "monitoring";
         spec = {
           ingressClassName = "traefik";
-          tls = [{hosts = ["igotify.dev.kuipr.de"];}];
+          tls = [{hosts = [host];}];
           rules = [
             {
-              host = "igotify.dev.kuipr.de";
+              inherit host;
               http.paths = [
                 {
                   path = "/";

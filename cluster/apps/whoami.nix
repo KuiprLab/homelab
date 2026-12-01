@@ -1,5 +1,7 @@
 _: {
-  flake.k8sModules.whoami = _: {
+  flake.k8sModules.whoami = {config, ...}: let
+    host = "whoami.${config.homelab.zone.int}";
+  in {
     kubernetes.resources = {
       namespaces.whoami = {};
 
@@ -67,10 +69,10 @@ _: {
         spec = {
           ingressClassName = "traefik";
           # Serves the wildcard certificate from acme.json over SNI.
-          tls = [{hosts = ["whoami.dev.kuipr.de"];}];
+          tls = [{hosts = [host];}];
           rules = [
             {
-              host = "whoami.dev.kuipr.de";
+              inherit host;
               http.paths = [
                 {
                   path = "/";

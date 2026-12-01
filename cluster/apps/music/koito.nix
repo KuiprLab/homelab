@@ -1,5 +1,7 @@
 _: {
-  flake.k8sModules.koito = _: {
+  flake.k8sModules.koito = {config, ...}: let
+    host = "koito.${config.homelab.zone.int}";
+  in {
     kubernetes.resources = {
       deployments.koito = {
         metadata.namespace = "music";
@@ -78,10 +80,10 @@ _: {
         };
         spec = {
           ingressClassName = "traefik";
-          tls = [{hosts = ["koito.dev.kuipr.de"];}];
+          tls = [{hosts = [host];}];
           rules = [
             {
-              host = "koito.dev.kuipr.de";
+              inherit host;
               http.paths = [
                 {
                   path = "/";

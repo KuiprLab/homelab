@@ -1,5 +1,7 @@
 _: {
-  flake.k8sModules.subtidal = _: {
+  flake.k8sModules.subtidal = {config, ...}: let
+    host = "subtidal.${config.homelab.zone.int}";
+  in {
     kubernetes.resources = {
       onePasswordItems.subtidal = {
         metadata.namespace = "music";
@@ -132,10 +134,10 @@ _: {
         metadata.namespace = "music";
         spec = {
           ingressClassName = "traefik";
-          tls = [{hosts = ["subtidal.dev.kuipr.de"];}];
+          tls = [{hosts = [host];}];
           rules = [
             {
-              host = "subtidal.dev.kuipr.de";
+              inherit host;
               http.paths = [
                 {
                   path = "/";
