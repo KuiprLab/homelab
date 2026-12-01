@@ -6,7 +6,7 @@ in {
       deployments.tidarr = {
         metadata.namespace = "music";
         spec = {
-          replicas = 0;
+          replicas = 1;
           selector.matchLabels.app = "tidarr";
           template = {
             metadata.labels.app = "tidarr";
