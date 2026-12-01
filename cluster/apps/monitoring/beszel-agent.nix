@@ -89,7 +89,7 @@ in {
                 {
                   name = "data";
                   hostPath = {
-                    path = "/var/lib/beszel-agent";
+                    path = "/var/lib/private/beszel-agent";
                     type = "DirectoryOrCreate";
                   };
                 }
