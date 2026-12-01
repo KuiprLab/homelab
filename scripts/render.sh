@@ -25,6 +25,8 @@ git -C "$tmp" add -A
 if git -C "$tmp" diff --cached --quiet; then
   echo "$branch/$target is up to date"
 else
-  git -C "$tmp" commit -qm "render: $target from $rev"
+  git -C "$tmp" -c user.name="github-actions[bot]" \
+    -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+    -c commit.gpgsign=false commit -qm "render: $target from $rev"
   git -C "$tmp" push --force origin "HEAD:$branch"
 fi
