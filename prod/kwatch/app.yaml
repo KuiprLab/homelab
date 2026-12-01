@@ -406,8 +406,6 @@ spec:
               value: "false"
             - name: KWATCH_DASHBOARD_TRUSTED_PROXIES
               value: ""
-            - name: KWATCH_WATCH_SECRETS
-              value: "false"
           image: ghcr.io/abahmed/kwatch:v1.3.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
@@ -554,6 +552,8 @@ stringData:
       clusterName: sorbet
       environment: production
       communityProvider: gotify
+    telemetry:
+      enabled: false
     alert:
       gotify:
         url: http://gotify.monitoring.svc.cluster.local
@@ -590,19 +590,9 @@ metadata:
   name: kwatch-monitoring
 rules:
   - apiGroups:
-      - ""
+      - '*'
     resources:
-      - events
-      - nodes
-      - pods
-      - persistentvolumeclaims
-      - persistentvolumes
-      - configmaps
-      - serviceaccounts
-      - resourcequotas
-      - limitranges
-      - services
-      - replicationcontrollers
+      - '*'
     verbs:
       - list
       - watch
@@ -610,13 +600,6 @@ rules:
       - ""
     resources:
       - namespaces
-    verbs:
-      - get
-      - list
-      - watch
-  - apiGroups:
-      - ""
-    resources:
       - nodes
     verbs:
       - get
@@ -634,167 +617,6 @@ rules:
       - /version
     verbs:
       - get
-  - apiGroups:
-      - apps
-    resources:
-      - deployments
-      - replicasets
-      - statefulsets
-      - daemonsets
-      - controllerrevisions
-    verbs:
-      - list
-      - watch
-  - apiGroups:
-      - batch
-    resources:
-      - jobs
-      - cronjobs
-    verbs:
-      - list
-      - watch
-  - apiGroups:
-      - autoscaling
-    resources:
-      - horizontalpodautoscalers
-    verbs:
-      - list
-      - watch
-  - apiGroups:
-      - policy
-    resources:
-      - poddisruptionbudgets
-    verbs:
-      - list
-      - watch
-  - apiGroups:
-      - discovery.k8s.io
-    resources:
-      - endpointslices
-    verbs:
-      - list
-      - watch
-  - apiGroups:
-      - networking.k8s.io
-    resources:
-      - ingresses
-      - ingressclasses
-      - networkpolicies
-    verbs:
-      - list
-      - watch
-  - apiGroups:
-      - scheduling.k8s.io
-    resources:
-      - priorityclasses
-    verbs:
-      - list
-      - watch
-  - apiGroups:
-      - node.k8s.io
-    resources:
-      - runtimeclasses
-    verbs:
-      - list
-      - watch
-  - apiGroups:
-      - storage.k8s.io
-    resources:
-      - storageclasses
-      - volumeattachments
-    verbs:
-      - list
-      - watch
-  - apiGroups:
-      - admissionregistration.k8s.io
-    resources:
-      - mutatingwebhookconfigurations
-      - validatingwebhookconfigurations
-      - validatingadmissionpolicies
-      - validatingadmissionpolicybindings
-      - mutatingadmissionpolicies
-      - mutatingadmissionpolicybindings
-    verbs:
-      - list
-      - watch
-  - apiGroups:
-      - certificates.k8s.io
-    resources:
-      - certificatesigningrequests
-    verbs:
-      - list
-      - watch
-  - apiGroups:
-      - flowcontrol.apiserver.k8s.io
-    resources:
-      - flowschemas
-      - prioritylevelconfigurations
-    verbs:
-      - list
-      - watch
-  - apiGroups:
-      - resource.k8s.io
-    resources:
-      - resourceclaims
-    verbs:
-      - list
-      - watch
-  - apiGroups:
-      - apiregistration.k8s.io
-    resources:
-      - apiservices
-    verbs:
-      - list
-      - watch
-  - apiGroups:
-      - apiextensions.k8s.io
-    resources:
-      - customresourcedefinitions
-    verbs:
-      - list
-      - watch
-  - apiGroups:
-      - coordination.k8s.io
-    resources:
-      - leases
-    verbs:
-      - list
-      - watch
-  - apiGroups:
-      - rbac.authorization.k8s.io
-    resources:
-      - roles
-      - rolebindings
-      - clusterroles
-      - clusterrolebindings
-    verbs:
-      - list
-      - watch
-  - apiGroups:
-      - snapshot.storage.k8s.io
-    resources:
-      - volumesnapshots
-      - volumesnapshotcontents
-      - volumesnapshotclasses
-    verbs:
-      - list
-      - watch
-  - apiGroups:
-      - gateway.networking.k8s.io
-    resources:
-      - gatewayclasses
-      - gateways
-      - httproutes
-      - grpcroutes
-      - tcproutes
-      - tlsroutes
-      - referencegrants
-      - udproutes
-      - backendtlspolicies
-      - listenersets
-    verbs:
-      - list
-      - watch
   - apiGroups:
       - authorization.k8s.io
     resources:
