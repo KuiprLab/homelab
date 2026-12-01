@@ -68,6 +68,14 @@ spec:
               value: "1000"
             - name: PGID
               value: "100"
+            - name: GOTIFY_URL
+              value: http://gotify.monitoring.svc.cluster.local
+            - name: GOTIFY_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: tidarr
+                  name: gotify-app-tokens
+                  optional: true
             - name: COREPACK_HOME
               value: /tmp/corepack
           image: docker.io/cstaelen/tidarr:latest
