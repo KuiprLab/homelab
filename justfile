@@ -69,7 +69,7 @@ charts:
 diff env="dev":
     #!/usr/bin/env bash
     set -euo pipefail
-    src=$(nix build .#manifests --no-link --print-out-paths)
+    src=$(nix build .#manifests-{{env}} --no-link --print-out-paths)
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
 
