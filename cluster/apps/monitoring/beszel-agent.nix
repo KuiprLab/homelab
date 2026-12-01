@@ -53,8 +53,20 @@ _: {
                     name = "LISTEN";
                     value = "45876";
                   }
+                  {
+                    # Without a data dir the agent mints a new fingerprint on every
+                    # start and the hub registers a new system each time.
+                    name = "DATA_DIR";
+                    value = "/data";
+                  }
                 ];
                 ports.extra.containerPort = 45876;
+                volumeMounts = [
+                  {
+                    name = "data";
+                    mountPath = "/data";
+                  }
+                ];
                 securityContext = {
                   allowPrivilegeEscalation = false;
                   readOnlyRootFilesystem = true;
@@ -71,6 +83,15 @@ _: {
                   };
                 };
               };
+              volumes = [
+                {
+                  name = "data";
+                  hostPath = {
+                    path = "/var/lib/beszel-agent";
+                    type = "DirectoryOrCreate";
+                  };
+                }
+              ];
             };
           };
         };

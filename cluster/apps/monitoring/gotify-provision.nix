@@ -22,10 +22,6 @@ _: let
       icon = "healthchecks";
       description = "Dead man's switch";
     };
-    radar = {
-      icon = "kubernetes";
-      description = "Cluster issues";
-    };
   };
 
   script = builtins.readFile ../../../apps/gotify-provision/apply.sh;
