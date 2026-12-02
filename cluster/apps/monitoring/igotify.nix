@@ -46,6 +46,12 @@ _: {
                     value = "false";
                   }
                   {
+                    # Empty disables device registration, so the iOS app cannot register.
+                    # First URL is the one the app uses; token check goes to the Service.
+                    name = "GOTIFY_REGISTRATION_URLS";
+                    value = "https://gotify.${config.homelab.zone.ext}|http://gotify.monitoring.svc.cluster.local";
+                  }
+                  {
                     # Configured in the UI: gotify URL and client tokens.
                     name = "GOTIFY_URLS";
                     value = "";
