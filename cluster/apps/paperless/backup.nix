@@ -62,6 +62,16 @@ _: {
                     name = "PAPERLESS_AI_ENABLED";
                     value = "false";
                   }
+                  # The image's init chowns data and media to this pair while it runs
+                  # as root, so an unset default (1000) locks out the 315 hub.
+                  {
+                    name = "USERMAP_UID";
+                    value = "315";
+                  }
+                  {
+                    name = "USERMAP_GID";
+                    value = "315";
+                  }
                   {
                     name = "PAPERLESS_DATA_DIR";
                     value = "/usr/src/paperless/data";
