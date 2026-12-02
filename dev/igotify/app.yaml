@@ -27,6 +27,8 @@ spec:
               value: "true"
             - name: ENABLE_SCALAR_UI
               value: "false"
+            - name: GOTIFY_REGISTRATION_URLS
+              value: https://gotify.dev.kuipr.de|http://gotify.monitoring.svc.cluster.local
             - name: GOTIFY_URLS
               value: ""
             - name: GOTIFY_CLIENT_TOKENS
