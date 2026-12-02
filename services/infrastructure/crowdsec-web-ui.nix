@@ -45,7 +45,7 @@ in {
 
       virtualisation.oci-containers.containers.crowdsec-web-ui = {
         inherit labels;
-        image = "ghcr.io/theduffman85/crowdsec-web-ui:2026.11.14@sha256:d2b8820fcb8c5e5df644087f6f73d0ce50f326e07790f425f0b6cc132e560d19";
+        image = "ghcr.io/theduffman85/crowdsec-web-ui:2026.12.1@sha256:bcbbd25222c58ad11768c18c0f5b6da139ef60066916e5af243e983984d39436";
         volumes = ["/var/lib/crowdsec-web-ui:/app/data:rw"];
 
         environment = {
