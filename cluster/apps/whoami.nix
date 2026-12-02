@@ -21,7 +21,7 @@ _: {
                 seccompProfile.type = "RuntimeDefault";
               };
               containers.whoami = {
-                image = "docker.io/traefik/whoami:v1.10@sha256:1699d99cb4b9acc17f74ca670b3d8d0b7ba27c948b3445f0593b58ebece92f04";
+                image = "docker.io/traefik/whoami:v1.12@sha256:c4717a8d1f0134a7444e24f881160e033991f23027c6c5a9a3f8fd22e70d1d44";
                 args = ["-port=8080"];
                 ports.http.containerPort = 8080;
                 securityContext = {
