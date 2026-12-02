@@ -76,7 +76,7 @@ Everything else belongs in the cluster.
 
 Workloads are Nix. A service contributes a kubenix module to `flake.k8sModules`. `nix build .#manifests-dev` (or
 `.#manifests-prod`) renders that option into YAML, `just render` pushes it to the `rendered` branch, and Flux
-reconciles `./<env>` from there. CI renders on every push to `main` and `staging`, into `rendered`.
+reconciles `./<env>` from there. CI renders on every push to `main`, into `rendered`.
 
 Each env evaluates the same modules. `cluster/env/_<env>.nix` is imported last and overrides what the apps set, the
 same way the module system merges any two definitions. A plain value that collides fails the build; `lib.mkForce`
@@ -142,6 +142,21 @@ the same time, and the collision is fatal rather than cosmetic. A fetch that mee
 branch ref belongs, and every later fetch of that remote fails, including `main`.
 
 Check status with `ssh <host> comin status`. Logs are in `journalctl -u comin`. State lives in `/var/lib/comin`.
+
+# Dependencies
+
+Renovate targets `main` directly. There is no staging branch. Container image and Helm chart bumps automerge once
+`validate.yml` passes on the pull request.
+
+The flake inputs are one group with `automerge: false` and an `automergeSchedule` of `* 4 * * *`. That PR merges at
+most once a day, because every flake.lock merge rebuilds both hosts. A red flake PR stays open and retries on the
+next day.
+
+Chart bumps inside `kubernetes.helm.releases` are automatic. `cluster/**` is scanned by two regex managers in
+`renovate.json`, one for an HTTP chart repo and one for an OCI chart. A version bump also needs a new `sha256`,
+because kubenix hashes the unpacked chart directory. Renovate cannot derive that hash. The `chart hashes` workflow
+runs `scripts/chart-hashes.sh` on the pull request, pushes the corrected hash and dispatches `validate.yml` for the
+new commit. Run the same script by hand with `just chart-hashes`.
 
 # Debugging
 

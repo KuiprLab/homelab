@@ -7,7 +7,7 @@
     "enabled": true
   },
   "baseBranchPatterns": [
-    "staging"
+    "main"
   ],
   "schedule": [
     "at any time"
@@ -18,11 +18,22 @@
   "pinDigests": true,
   "packageRules": [
     {
-      "description": "Every flake input inside flake.lock: keep it one PR, or each automerge into staging invalidates its siblings and every rebase rebuilds both hosts in CI",
+      "description": "Every flake input inside flake.lock: one PR, merged at most once a day. Each input re-locks the whole file, and a host rebuild follows every main merge.",
       "matchManagers": [
         "nix"
       ],
-      "groupName": "nix flake inputs"
+      "groupName": "nix flake inputs",
+      "automerge": false,
+      "automergeSchedule": [
+        "* 4 * * *"
+      ]
+    },
+    {
+      "description": "Helm charts pin the NAR hash of the unpacked chart, not a digest; scripts/chart-hashes.sh rewrites sha256.",
+      "matchDepTypes": [
+        "helm-chart"
+      ],
+      "pinDigests": false
     }
   ],
   "customManagers": [
@@ -37,6 +48,32 @@
       ],
       "datasourceTemplate": "docker",
       "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Helm charts fetched from an HTTP chart repo in cluster/",
+      "managerFilePatterns": [
+        "/^cluster\\/.*\\.nix$/"
+      ],
+      "matchStrings": [
+        "repo = \"(?<registryUrl>https?://[^\"\\s]+)\";\\s*chart = \"(?<depName>[^\"\\s]+)\";\\s*version = \"(?<currentValue>[^\"\\s]+)\""
+      ],
+      "datasourceTemplate": "helm",
+      "versioningTemplate": "semver-coerced",
+      "depTypeTemplate": "helm-chart"
+    },
+    {
+      "customType": "regex",
+      "description": "Helm charts fetched from an OCI registry in cluster/",
+      "managerFilePatterns": [
+        "/^cluster\\/.*\\.nix$/"
+      ],
+      "matchStrings": [
+        "chartUrl = \"oci://(?<depName>[^\"\\s]+)\";\\s*chart = \"[^\"\\s]+\";\\s*version = \"(?<currentValue>[^\"\\s]+)\""
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "semver-coerced",
+      "depTypeTemplate": "helm-chart"
     }
   ]
 }
