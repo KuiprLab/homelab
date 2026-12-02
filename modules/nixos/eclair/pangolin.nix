@@ -1,0 +1,4 @@
+_: {
+  flake.eclairNixosModules.pangolin = {
+  };
+}
