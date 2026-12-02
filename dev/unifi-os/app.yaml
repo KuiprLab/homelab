@@ -136,8 +136,8 @@ spec:
               cpu: "2"
               memory: 6Gi
             requests:
-              cpu: 500m
-              memory: 2Gi
+              cpu: 150m
+              memory: 1400Mi
           securityContext:
             privileged: true
             runAsUser: 0

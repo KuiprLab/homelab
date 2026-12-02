@@ -113,10 +113,6 @@ spec:
       name: unifi-postgres
       namespace: unifi
     - apiVersion: apps/v1
-      kind: Deployment
-      name: whoami
-      namespace: whoami
-    - apiVersion: apps/v1
       kind: StatefulSet
       name: monolith
       namespace: unifi
