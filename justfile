@@ -155,7 +155,11 @@ test host="sorbet":
 
 [group('misc')]
 get-one-time-token user:
-    kubectl -n auth exec deploy/pocket-id -- /app/pocket-id one-time-access-token {{user}}
+    @kubectl -n auth exec deploy/pocket-id -- /app/pocket-id one-time-access-token {{user}}
+
+[group('misc')]
+get-gotify-token app:
+    @kubectl -n monitoring get secret gotify-app-tokens -o jsonpath='{.data.{{app}}}' |base64 -d
 
 # Format all Nix files
 [group('misc')]
