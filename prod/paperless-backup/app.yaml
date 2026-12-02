@@ -77,6 +77,10 @@ spec:
                   value: redis://paperless-redis:6379
                 - name: PAPERLESS_AI_ENABLED
                   value: "false"
+                - name: USERMAP_UID
+                  value: "315"
+                - name: USERMAP_GID
+                  value: "315"
                 - name: PAPERLESS_DATA_DIR
                   value: /usr/src/paperless/data
                 - name: PAPERLESS_MEDIA_ROOT
