@@ -7,7 +7,6 @@ in {
     pkgs,
     ...
   }: let
-
     # Source for all this shit: https://docs.pangolin.net/self-host/manual/podman-quadlets#prerequisites
     domain = "pangolin.${constants.extDomain}";
 
@@ -198,8 +197,8 @@ in {
         };
 
         "podman-pangolin" = {
-          requires = ["sops-install-secrets.service" "pangolin-pod.service"];
-          after = ["sops-install-secrets.service" "pangolin-pod.service"];
+          requires = ["pangolin-pod.service"];
+          after = ["pangolin-pod.service"];
           serviceConfig = {
             inherit (edgePriority) CPUWeight IOWeight;
             EnvironmentFile = config.sops.secrets.${secretName}.path;
@@ -212,8 +211,7 @@ in {
         };
 
         "podman-traefik" = {
-          requires = ["sops-install-secrets.service"];
-          after = ["sops-install-secrets.service"];
+          # sops-nix installs /run/secrets during activation, before any unit starts.
           serviceConfig = {
             inherit (edgePriority) CPUWeight IOWeight;
             EnvironmentFile = config.sops.secrets.${secretName}.path;
