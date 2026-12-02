@@ -101,7 +101,7 @@ spec:
                 type: DirectoryOrCreate
               name: tokens
       ttlSecondsAfterFinished: 600
-  schedule: '*/5 * * * *'
+  schedule: '*/15 * * * *'
   successfulJobsHistoryLimit: 1
 ---
 apiVersion: v1
