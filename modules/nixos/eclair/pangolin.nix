@@ -7,8 +7,9 @@ in {
     pkgs,
     ...
   }: let
+
+    # Source for all this shit: https://docs.pangolin.net/self-host/manual/podman-quadlets#prerequisites
     domain = "pangolin.${constants.extDomain}";
-    podName = "pangolin";
 
     stateDir = "/var/lib/pangolin";
     configFile = "${stateDir}/config.yml";
@@ -82,7 +83,10 @@ in {
         compress = true;
       };
       certificatesResolvers.letsencrypt.acme = {
-        httpChallenge.entryPoint = "web";
+        dnsChallenge = {
+          provider = "bunny";
+          resolvers = ["1.1.1.1:53" "8.8.8.8:53"];
+        };
         storage = "/letsencrypt/acme.json";
         caServer = "https://acme-v02.api.letsencrypt.org/directory";
       };
@@ -188,8 +192,8 @@ in {
           serviceConfig = {
             Type = "oneshot";
             RemainAfterExit = true;
-            ExecStart = "${pkgs.podman}/bin/podman pod create --name ${podName} --publish 80:80 --publish 443:443 --publish 51820:51820/udp --publish 21820:21820/udp";
-            ExecStop = "${pkgs.podman}/bin/podman pod rm --force --ignore ${podName}";
+            ExecStart = "${pkgs.podman}/bin/podman pod create --name pangolin --publish 80:80 --publish 443:443 --publish 51820:51820/udp --publish 21820:21820/udp";
+            ExecStop = "${pkgs.podman}/bin/podman pod rm --force --ignore pangolin";
           };
         };
 
@@ -207,8 +211,13 @@ in {
           inherit (edgePriority) CPUWeight IOWeight;
         };
 
-        "podman-traefik".serviceConfig = {
-          inherit (edgePriority) CPUWeight IOWeight;
+        "podman-traefik" = {
+          requires = ["sops-install-secrets.service"];
+          after = ["sops-install-secrets.service"];
+          serviceConfig = {
+            inherit (edgePriority) CPUWeight IOWeight;
+            EnvironmentFile = config.sops.secrets.${secretName}.path;
+          };
         };
       };
     };
@@ -222,7 +231,7 @@ in {
             "${configFile}:/app/config/config.yml:ro"
             "${stateDir}/db:/app/config/db"
           ];
-          extraOptions = ["--pod=${podName}"];
+          extraOptions = ["--pod=pangolin"];
           log-driver = "journald";
         };
         gerbil = {
@@ -234,7 +243,7 @@ in {
             "--remoteConfig=http://localhost:3001/api/v1/"
           ];
           extraOptions = [
-            "--pod=${podName}"
+            "--pod=pangolin"
             "--cap-add=NET_ADMIN"
             "--cap-add=SYS_MODULE"
           ];
@@ -250,7 +259,12 @@ in {
             "${stateDir}/traefik-logs:/var/log/traefik"
           ];
           cmd = ["--configFile=/etc/traefik/traefik_config.yml"];
-          extraOptions = ["--pod=${podName}"];
+          extraOptions = [
+            "--pod=pangolin"
+            # lego reads BUNNY_API_KEY from the container environment; it arrives here
+            # through the unit's EnvironmentFile, never through the Nix store.
+            "--env=BUNNY_API_KEY"
+          ];
           dependsOn = ["pangolin"];
           log-driver = "journald";
         };
