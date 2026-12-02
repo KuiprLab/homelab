@@ -75,7 +75,7 @@ in {
       cronJobs.gotify-provision = {
         metadata.namespace = "monitoring";
         spec = {
-          schedule = "*/5 * * * *";
+          schedule = "*/15 * * * *";
           concurrencyPolicy = "Forbid";
           # A CronJob never rewrites an existing Job, so stale ones would sit here
           # forever. Keep one success and two failures, then drop them.

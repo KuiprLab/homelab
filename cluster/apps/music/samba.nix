@@ -20,14 +20,14 @@ _: {
               containers.samba = {
                 image = "docker.io/dperson/samba:latest@sha256:66088b78a19810dd1457a8f39340e95e663c728083efa5fe7dc0d40b2478e869";
                 # dperson/samba takes its configuration as arguments, not as env.
+                # -p would chown and chmod every path under the share on each start.
                 command = ["/bin/sh" "-c"];
                 args = [
                   ''
                     set -eu
                     exec /usr/bin/samba.sh \
                       -u "daniel;$SAMBA_PASSWORD" \
-                      -s "data;/media/data;yes;no;no;daniel;daniel;daniel" \
-                      -p
+                      -s "data;/media/data;yes;no;no;daniel;daniel;daniel"
                   ''
                 ];
                 env = [

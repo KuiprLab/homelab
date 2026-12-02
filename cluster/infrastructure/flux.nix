@@ -11,7 +11,7 @@ _: {
           namespace = "flux-system";
         };
         spec = {
-          interval = "1m";
+          interval = "5m";
           url = "https://github.com/KuiprLab/homelab";
           ref.branch = "rendered";
         };
@@ -24,7 +24,7 @@ _: {
           namespace = "flux-system";
         };
         spec = {
-          interval = "10m";
+          interval = "30m";
           path = "./${config.homelab.env}";
           prune = true;
           wait = false;
