@@ -10,7 +10,7 @@ _: {
       chart = kubenix.lib.helm.fetch {
         chartUrl = "oci://ghcr.io/henrygd/beszel-charts/beszel-hub";
         chart = "beszel-hub";
-        version = "0.1.4";
+        version = "0.1.11";
         sha256 = "kdHDnXXpxxZT1g67XF+94/uBEVntFSHwixIO8/mrNKg=";
       };
       values = {
