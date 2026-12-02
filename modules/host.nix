@@ -33,30 +33,6 @@ _: let
         };
       };
 
-      pangolinSite = {
-        enable = lib.mkOption {
-          type = lib.types.bool;
-          default = true;
-          description = ''
-            Run a newt container that joins this host to the pangolin tunnel
-            network as a site. The newt credentials live in newtSopsFile.
-          '';
-        };
-        name = lib.mkOption {
-          type = lib.types.str;
-          default = config.networking.hostName;
-          description = ''
-            Site name. It selects the secret newt-<name> and nothing else: the newt
-            credentials come from that dotenv file, not from the flake.
-          '';
-        };
-        newtSopsFile = lib.mkOption {
-          type = lib.types.path;
-          default = ../secrets/${config.networking.hostName}/newt.env;
-          description = "Dotenv file holding NEWT_ID and NEWT_SECRET.";
-        };
-      };
-
       rex = {
         enable = lib.mkOption {
           type = lib.types.bool;

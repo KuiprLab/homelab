@@ -8,7 +8,6 @@ in {
       nix.maxJobs = 4;
       nix.cores = 2;
       rex.user = user;
-      pangolinSite.enable = false;
     };
 
     networking = {
