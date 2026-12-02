@@ -94,7 +94,7 @@ in {
                 # chown, the reconciler must not have it.
                 securityContext.seccompProfile.type = "RuntimeDefault";
                 initContainers.prepare = {
-                  image = "docker.io/library/busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec";
+                  image = "docker.io/library/busybox:1.38@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4";
                   # The hostPath arrives owned by root, and fsGroup does not apply to it.
                   command = ["sh" "-c" "chown -R 65532:65532 /tokens"];
                   securityContext = {
