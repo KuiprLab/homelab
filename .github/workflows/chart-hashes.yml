@@ -1,0 +1,50 @@
+# kubenix pins the NAR hash of the unpacked chart, so a chart version bump needs a
+# new sha256. Renovate cannot compute that hash, so repair it on the pull request
+# and let automerge finish.
+name: chart hashes
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - "cluster/**"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: chart-hashes-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  hashes:
+    # Fork branches cannot be pushed to with the repository token.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+
+      - uses: DeterminateSystems/nix-installer-action@2559b44fed7d4fc978e8dd0e379661afb8b73590 # main
+
+      - name: Recompute stale chart hashes
+        run: nix shell nixpkgs#kubernetes-helm -c ./scripts/chart-hashes.sh
+
+      - name: Commit and revalidate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet; then
+            echo "every pinned hash is current"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            -c commit.gpgsign=false commit -am "chore(charts): recompute sha256"
+          git push origin "HEAD:$BRANCH"
+          # A push with GITHUB_TOKEN starts no workflow, so the checks need a dispatch.
+          gh workflow run validate.yml --ref "$BRANCH"

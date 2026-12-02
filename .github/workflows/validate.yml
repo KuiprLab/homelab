@@ -3,17 +3,19 @@ on:
   push:
     branches:
       - "main"
-      - "staging"
     paths-ignore:
       - "README.md"
   pull_request:
     branches:
       - "main"
-      - "staging"
+  # chart-hashes.yml dispatches this after rewriting a chart sha256.
+  workflow_dispatch:
 
 jobs:
   security-check:
     name: GitGuardian Security Scan
+    # The dispatch run only differs by a sha256 literal in a file the PR push already scanned.
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

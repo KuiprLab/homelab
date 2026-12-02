@@ -67,6 +67,11 @@ charts:
     file=$(nix build .#charts --no-link --print-out-paths)
     jq -r '["RELEASE","CHART","NAMESPACE"], (.[] | [.release, .chart, .namespace]) | @tsv' "$file" | column -t -s $'\t'
 
+# Rewrite the pinned sha256 of every Helm chart in cluster/ (chart-hashes.yml runs this in CI)
+[group('kubernetes')]
+chart-hashes:
+    ./scripts/chart-hashes.sh
+
 # Diff the manifests this tree renders against what Flux last applied
 [group('kubernetes')]
 diff targets=envs:
