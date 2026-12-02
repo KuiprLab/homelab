@@ -23,7 +23,7 @@ _: {
               automountServiceAccountToken = false;
               securityContext.seccompProfile.type = "RuntimeDefault";
               containers.multi-scrobbler = {
-                image = "ghcr.io/foxxmd/multi-scrobbler:latest@sha256:73f8aa6cf475f841e0d21ffc191f66e74ac8e6d652c68b9dd187b65aedbb5395";
+                image = "ghcr.io/foxxmd/multi-scrobbler:latest@sha256:24a3047e6e34788e64bee652ee3a44dd17b13a2786c13e0a9cede96f54b3ac6d";
                 env = [
                   {
                     name = "TZ";

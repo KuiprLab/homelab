@@ -125,7 +125,7 @@
             backend = "podman";
             containers = {
               pangolin = {
-                image = "docker.io/fosrl/pangolin:ee-latest@sha256:60281d0342fa025cafd1ab9d94911ef56cd55699602389905b8dfb180f6e1905";
+                image = "docker.io/fosrl/pangolin:ee-latest@sha256:63229afbc12b6977082810d63d602fe524b908a24f80d54c3dfd98f7641d6778";
                 volumes = [
                   "${configDir}:/app/config"
                   "${configFile}:/app/config/config.yml:ro"

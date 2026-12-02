@@ -4,7 +4,7 @@ let
   enable = true;
   # Both pods share the pod network namespace, so gluetun sits next to the app and
   # its iptables rules drop anything that does not leave through the tunnel.
-  image = "ghcr.io/qdm12/gluetun@sha256:6d21823e204e99adbb0aa811105504514d16150cc5299f443f191c28792fcf4b";
+  image = "ghcr.io/qdm12/gluetun@sha256:588669f087afa1c57199bd82dcb9160a141cf1285a3eb8a0baa0d513feca98fa";
 
   provider = [
     {
