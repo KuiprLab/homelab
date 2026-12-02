@@ -206,7 +206,7 @@ _: {
                   resources = {
                     requests = {
                       cpu = "100m";
-                      memory = "512Mi";
+                      memory = "1Gi";
                     };
                     limits = {
                       cpu = "1";
@@ -382,12 +382,12 @@ _: {
                   };
                   resources = {
                     requests = {
-                      cpu = "100m";
-                      memory = "512Mi";
+                      cpu = "50m";
+                      memory = "256Mi";
                     };
                     limits = {
-                      cpu = "2";
-                      memory = "2Gi";
+                      cpu = "1";
+                      memory = "1Gi";
                     };
                   };
                 };

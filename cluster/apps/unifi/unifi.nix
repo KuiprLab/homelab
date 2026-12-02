@@ -118,8 +118,8 @@ in {
           };
           resources = {
             requests = {
-              cpu = "500m";
-              memory = "2Gi";
+              cpu = "150m";
+              memory = "1400Mi";
             };
             limits = {
               cpu = "2";

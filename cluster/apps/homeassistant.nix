@@ -296,7 +296,7 @@ in {
                 resources = {
                   requests = {
                     cpu = "100m";
-                    memory = "512Mi";
+                    memory = "1Gi";
                   };
                   limits = {
                     cpu = "2";
