@@ -23,18 +23,9 @@ in {
             allowBroken = false;
           };
 
-          # The module path moved in nixpkgs; the entry that does not exist matches nothing.
-          disabledModules = [
-            "services/security/crowdsec.nix"
-            "services/security/crowdsec"
-            "services/security/crowdsec-firewall-bouncer.nix"
-          ];
-
           # The pinned crowdsec module has no doc.md, so nixos-manual-html fails the redirect check.
           documentation.nixos.checkRedirects = false;
         }
-        "${inputs.nixpkgs-crowdsec}/nixos/modules/services/security/crowdsec.nix"
-        "${inputs.nixpkgs-crowdsec}/nixos/modules/services/security/crowdsec-firewall-bouncer.nix"
         {system.configurationRevision = self.rev or self.dirtyRev or null;}
       ]
       ++ collectModules self.hostModules

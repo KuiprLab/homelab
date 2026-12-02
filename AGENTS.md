@@ -11,7 +11,7 @@ modules/
   flake/              flake-parts plumbing: systems, checks, formatting
   nixos/common/       NixOS modules for every host
   nixos/eclair/       NixOS modules only eclair runs
-  nixos/pangolin/     the tunnel: newt on every host, the server on eclair
+  nixos/pangolin/     the tunnel: newt on every host, the node on eclair
   host.nix            shared host baseline and the homelab options
 pkgs/                 third-party software you package
 apps/                 source for services and tools, colocated with their _package.nix and _module.nix
@@ -43,16 +43,18 @@ A host is a pangolin site by default. `modules/host.nix` supplies the shared bas
 1. `hosts/<host>/default.nix` — collect `self.hostModules` and the host namespace, like the existing hosts.
 2. `hosts/<host>/configuration.nix` — set `stateVersion`, firewall ports, network and users. Set `homelab.rex.user`.
 3. `hosts/<host>/hardware-configuration.nix` — from `nixos-generate-config`.
-4. `modules/flake/_constants.nix` — add `sites.<host>` with `niceId`.
-5. `secrets/<host>/newt.env`, `tailscale.yaml`, `healthchecks` — newt credentials, rex tsnet key, dead-man's switch URL.
+4. `secrets/<host>/newt.env` — newt credentials from the Pangolin Cloud dashboard (NEWT_ID, NEWT_SECRET).
+5. `secrets/<host>/tailscale.yaml`, `healthchecks` — rex tsnet key and dead-man's switch URL.
 
-`newt` joins the host to the tunnel network from `flake.constants.sites`. Set
-`homelab.pangolinSite.enable = false` for a host that must not join the tunnel network.
+`newt` joins the host to the tunnel network. It reads its credentials from `newt.env` and connects to
+`flake.constants.nodeControlPlane`. Set `homelab.pangolinSite.enable = false` for a host that must not join the tunnel
+network.
 
 # Architecture
 
-Eclair is a VPS running Pangolin (with Traefik/Gerbil) with its main purpose being a proxy for external domains
-(`*.ext.kuipr.de`). It runs Pangolin, CrowdSec and the Beszel agent only: 1 vCPU, 1 GB RAM. Sorbet is the main
+Eclair is a VPS running a Pangolin Cloud remote node (Pangolin Node, Gerbil, Traefik) with its main purpose being a
+proxy for external domains (`*.ext.kuipr.de`). It runs that node and the Beszel agent only: 1 vCPU, 1 GB RAM. Routes,
+certificates and WireGuard config come from the cloud control plane, not from this repository. Sorbet is the main
 homelab server. It runs NixOS and a single-node k3s cluster. Workloads run as Kubernetes objects, not as NixOS
 services. Stuff that should only be accessible from inside the LAN (or through VPN) lives on the (`*.int.kuipr.de`)
 subdomain.

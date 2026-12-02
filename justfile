@@ -116,7 +116,13 @@ diff targets=envs:
 # Trigger a comin deployment on one host (sorbet, eclair or crossaint)
 [group('comin')]
 deploy host:
-    @ssh {{host}} comin fetch
+    #!/usr/bin/env bash
+    set -eu
+    user=$(./scripts/login-user.sh "{{host}}")
+    if [[ $user == root ]]; then
+      exec ssh "$user@{{host}}" comin fetch
+    fi
+    exec ssh "$user@{{host}}" sudo comin fetch
 
 # Activate the local working tree on one host, bypassing comin (mode: test|switch)
 [group('system')]
@@ -126,20 +132,32 @@ deploy-local host mode="test":
     if [[ "{{mode}}" != "test" ]]; then
       ./scripts/guard.sh "{{host}}" "switch"
     fi
+    user=$(./scripts/login-user.sh "{{host}}")
     exec nix run nixpkgs#nixos-rebuild -- {{mode}} \
       --flake .#{{host}} \
       --build-host root@sorbet \
-      --target-host root@{{host}}
+      --target-host "$user@{{host}}" \
+      --elevate=sudo
 
 [group('comin')]
 deploy-status host="":
     #!/usr/bin/env bash
+    set -eu
+    show() {
+        local user
+        user=$(./scripts/login-user.sh "$1")
+        if [[ $user == root ]]; then
+            ssh "$user@$1" comin status
+        else
+            ssh "$user@$1" sudo comin status
+        fi
+    }
     if [[ -z "{{host}}" ]]; then
-        ssh sorbet comin status
+        show sorbet
         echo ------------------
-        ssh eclair comin status
+        show eclair
     else
-        ssh {{host}} comin status
+        show "{{host}}"
     fi
 
 

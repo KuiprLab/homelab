@@ -46,17 +46,10 @@ in {
   orgSubnet = "100.90.128.0/20";
   orgUtilitySubnet = "100.96.128.0/20";
   apiUrl = "http://127.0.0.1:3000/api/v1";
-  dashboardDomain = "pangolin.ext.${baseDomain}";
   oidcIssuer = "https://id.ext.${baseDomain}";
-  tolerance = 5 * 60;
 
-  # niceId is also the newt --id.
-  sites = {
-    eclair = {
-      niceId = "eclair";
-    };
-    crossaint = {
-      niceId = "crossaint";
-    };
-  };
+  # Pangolin Cloud runs the control plane; eclair only terminates the tunnels
+  # and the public edge for the routes it pushes down.
+  nodeControlPlane = "https://app.pangolin.net";
+  eclairAddress = "46.38.236.192";
 }
