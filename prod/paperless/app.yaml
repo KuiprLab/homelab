@@ -121,7 +121,7 @@ spec:
               memory: 1536Mi
             requests:
               cpu: 100m
-              memory: 512Mi
+              memory: 1Gi
           volumeMounts:
             - mountPath: /usr/src/paperless/data
               name: data
@@ -230,11 +230,11 @@ spec:
             initialDelaySeconds: 10
           resources:
             limits:
-              cpu: "2"
-              memory: 2Gi
+              cpu: "1"
+              memory: 1Gi
             requests:
-              cpu: 100m
-              memory: 512Mi
+              cpu: 50m
+              memory: 256Mi
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
