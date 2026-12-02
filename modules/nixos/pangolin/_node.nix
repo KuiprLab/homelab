@@ -11,7 +11,16 @@
     };
 
     stateDir = "/var/lib/pangolin-node";
-    configFile = config.sops.templates."pangolin-node-config.yml".path;
+    configFile = "/run/pangolin-node/config.yml";
+
+    # sops-nix ignores `key` for dotenv files, so a template placeholder would hold the
+    # whole file. Render config.yml from the environment instead.
+    renderConfig = pkgs.writeShellScript "pangolin-node-config" ''
+      umask 077
+      mkdir -p ${builtins.dirOf configFile}
+      printf 'gerbil:\n  start_port: 51820\n  base_endpoint: "%s"\nmanaged:\n  id: "%s"\n  secret: "%s"\n' \
+        ${constants.eclairAddress} "$MANAGED_ID" "$MANAGED_SECRET" > ${configFile}
+    '';
 
     # The control plane writes routers and certificates into the mounted directories.
     traefikStatic = (pkgs.formats.yaml {}).generate "traefik_config.yml" {
@@ -33,31 +42,11 @@
       serversTransport.insecureSkipVerify = true;
     };
   in {
-    sops = {
-      secrets = {
-        "pangolin-node-id" = {
-          sopsFile = ../../../secrets/eclair/pangolin.env;
-          format = "dotenv";
-          key = "MANAGED_ID";
-          owner = "root";
-        };
-        "pangolin-node-secret" = {
-          sopsFile = ../../../secrets/eclair/pangolin.env;
-          format = "dotenv";
-          key = "MANAGED_SECRET";
-          owner = "root";
-        };
-      };
-
-      templates."pangolin-node-config.yml".content = ''
-        gerbil:
-          start_port: 51820
-          base_endpoint: "${constants.eclairAddress}"
-
-        managed:
-          id: "${config.sops.placeholder."pangolin-node-id"}"
-          secret: "${config.sops.placeholder."pangolin-node-secret"}"
-      '';
+    sops.secrets."pangolin-node" = {
+      sopsFile = ../../../secrets/eclair/pangolin.env;
+      format = "dotenv";
+      key = "";
+      owner = "root";
     };
 
     boot.kernelModules = ["wireguard"];
@@ -68,7 +57,9 @@
       services = {
         "podman-pangolin-node".serviceConfig = {
           inherit (edgePriority) CPUWeight IOWeight;
+          EnvironmentFile = config.sops.secrets."pangolin-node".path;
         };
+        "podman-pangolin-node".serviceConfig.ExecStartPre = renderConfig;
         "podman-gerbil".serviceConfig = {
           inherit (edgePriority) CPUWeight IOWeight;
         };
