@@ -21,12 +21,14 @@ spec:
     schedule: 0 2 * * *
   check:
     schedule: 0 5 * * 0
+  failedJobsHistoryLimit: 1
   prune:
     retention:
       keepDaily: 7
       keepMonthly: 6
       keepWeekly: 4
     schedule: 0 4 * * 0
+  successfulJobsHistoryLimit: 1
 ---
 apiVersion: k8up.io/v1
 kind: Schedule
@@ -51,12 +53,14 @@ spec:
     schedule: 0 2 * * *
   check:
     schedule: 0 5 * * 0
+  failedJobsHistoryLimit: 1
   prune:
     retention:
       keepDaily: 7
       keepMonthly: 6
       keepWeekly: 4
     schedule: 0 4 * * 0
+  successfulJobsHistoryLimit: 1
 ---
 apiVersion: k8up.io/v1
 kind: Schedule
@@ -81,12 +85,14 @@ spec:
     schedule: 0 2 * * *
   check:
     schedule: 0 5 * * 0
+  failedJobsHistoryLimit: 1
   prune:
     retention:
       keepDaily: 7
       keepMonthly: 6
       keepWeekly: 4
     schedule: 0 4 * * 0
+  successfulJobsHistoryLimit: 1
 ---
 apiVersion: k8up.io/v1
 kind: Schedule
@@ -111,12 +117,14 @@ spec:
     schedule: 0 2 * * *
   check:
     schedule: 0 5 * * 0
+  failedJobsHistoryLimit: 1
   prune:
     retention:
       keepDaily: 7
       keepMonthly: 6
       keepWeekly: 4
     schedule: 0 4 * * 0
+  successfulJobsHistoryLimit: 1
 ---
 apiVersion: k8up.io/v1
 kind: Schedule
@@ -141,10 +149,12 @@ spec:
     schedule: 0 2 * * *
   check:
     schedule: 0 5 * * 0
+  failedJobsHistoryLimit: 1
   prune:
     retention:
       keepDaily: 7
       keepMonthly: 6
       keepWeekly: 4
     schedule: 0 4 * * 0
+  successfulJobsHistoryLimit: 1
 ---
