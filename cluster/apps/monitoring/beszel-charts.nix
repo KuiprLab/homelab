@@ -2,7 +2,8 @@ _: {
   # Upstream chart, published by the Beszel author. It owns the Deployment and the
   # Service; the PVC, Ingress and Pocket ID client stay in beszel-hub.nix, and the
   # agent stays Nix because the chart cannot set dnsPolicy, which a hostNetwork pod
-  # needs to reach the hub by service name.
+  # needs to reach the hub by service name. The chart template renders no env block,
+  # so no value here can set one.
   flake.k8sModules.beszel-charts = {kubenix, ...}: {
     kubernetes.helm.releases.beszel-hub = {
       namespace = "monitoring"; # Smoke-test pods are Helm hooks; they must not land in the manifests.
@@ -16,12 +17,6 @@ _: {
       values = {
         fullnameOverride = "beszel-hub";
         image.tag = "0.21.2";
-        env = {
-          DATA_DIR = "/beszel_data";
-          DISABLE_SSH = "true";
-          USER_CREATION = "true";
-          DISABLE_PASSWORD_AUTH = "true";
-        };
         persistentVolumeClaim = {
           enabled = true;
           existingClaim = "beszel-hub-data";
