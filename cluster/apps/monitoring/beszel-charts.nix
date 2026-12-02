@@ -11,7 +11,7 @@ _: {
         chartUrl = "oci://ghcr.io/henrygd/beszel-charts/beszel-hub";
         chart = "beszel-hub";
         version = "0.1.11";
-        sha256 = "kdHDnXXpxxZT1g67XF+94/uBEVntFSHwixIO8/mrNKg=";
+        sha256 = "v4wfmfHrejixl2s1+Hin/hQL5E6Oqhpuh6saAQkqpg8=";
       };
       values = {
         fullnameOverride = "beszel-hub";
