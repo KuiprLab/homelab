@@ -18,8 +18,12 @@ _: {
         spec = {
           schedule = "30 1 * * *";
           concurrencyPolicy = "Forbid";
+          successfulJobsHistoryLimit = 1;
+          failedJobsHistoryLimit = 1;
           jobTemplate.spec = {
             backoffLimit = 1;
+            # kubenix 1.36 knows the field on the Job, not on the CronJob.
+            ttlSecondsAfterFinished = 600;
             template.spec = {
               restartPolicy = "Never";
               automountServiceAccountToken = false;

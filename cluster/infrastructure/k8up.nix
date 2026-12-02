@@ -46,6 +46,9 @@
         };
       };
       check.schedule = "0 5 * * 0";
+      # Without a limit the operator keeps every job it ever started.
+      successfulJobsHistoryLimit = 1;
+      failedJobsHistoryLimit = 1;
     };
   };
 in {
