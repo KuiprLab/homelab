@@ -18,7 +18,8 @@ in {
           set -eu
           btrfs subvolume snapshot -r ${fs} ${snapDir}/$(date +%Y%m%d-%H%M%S)
 
-          mapfile -t snapshots < <(find ${snapDir} -mindepth 1 -maxdepth 1 -type d -name '2*' | sort)
+          # Every snapshot counts; a name filter let the precutover ones live on.
+          mapfile -t snapshots < <(find ${snapDir} -mindepth 1 -maxdepth 1 -type d | sort)
           excess=$(( ''${#snapshots[@]} - ${toString keepCount} ))
           for (( i = 0; i < excess; i++ )); do
             btrfs subvolume delete "''${snapshots[i]}"
