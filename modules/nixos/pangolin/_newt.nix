@@ -22,8 +22,7 @@
       virtualisation.oci-containers.containers.newt = {
         image = "docker.io/fosrl/newt:1.20.1@sha256:03561e3f3d10b94ee7839318ae46e5acf8b4431550ea1d0e15666ab60caa2e43";
         cmd = [
-          "--endpoint=https://${constants.dashboardDomain}"
-          "--id=${constants.sites.${site}.niceId}"
+          "--endpoint=${constants.nodeControlPlane}"
         ];
         extraOptions = [
           "--network=host"

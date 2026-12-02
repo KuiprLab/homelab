@@ -39,14 +39,16 @@ _: let
           default = true;
           description = ''
             Run a newt container that joins this host to the pangolin tunnel
-            network as a site. Requires an entry in flake.constants.sites and
-            the newt credentials in newtSopsFile.
+            network as a site. The newt credentials live in newtSopsFile.
           '';
         };
         name = lib.mkOption {
           type = lib.types.str;
           default = config.networking.hostName;
-          description = "Pangolin site id: the newt --id and a key of flake.constants.sites.";
+          description = ''
+            Site name. It selects the secret newt-<name> and nothing else: the newt
+            credentials come from that dotenv file, not from the flake.
+          '';
         };
         newtSopsFile = lib.mkOption {
           type = lib.types.path;
