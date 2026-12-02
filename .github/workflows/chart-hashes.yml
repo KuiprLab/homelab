@@ -30,7 +30,14 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@2559b44fed7d4fc978e8dd0e379661afb8b73590 # main
 
       - name: Recompute stale chart hashes
-        run: nix shell nixpkgs#kubernetes-helm -c ./scripts/chart-hashes.sh
+        env:
+          BASE: ${{ github.event.pull_request.base.ref }}
+        run: |
+          set -euo pipefail
+          # Take the tool from the base branch: a head branch older than the script has no copy.
+          git fetch --depth=1 origin "$BASE"
+          git show FETCH_HEAD:scripts/chart-hashes.sh > "$RUNNER_TEMP/chart-hashes.sh"
+          nix shell nixpkgs#kubernetes-helm -c bash "$RUNNER_TEMP/chart-hashes.sh"
 
       - name: Commit and revalidate
         env:
