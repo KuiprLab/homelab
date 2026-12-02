@@ -29,11 +29,24 @@
       ]
     },
     {
-      "description": "Helm charts pin the NAR hash of the unpacked chart, not a digest; scripts/chart-hashes.sh rewrites sha256.",
+      "description": "The helm chart hash is pinned by scripts/chart-hashes.sh, not a digest.",
       "matchDepTypes": [
         "helm-chart"
       ],
       "pinDigests": false
+    },
+    {
+      "description": "A PostgreSQL major bump refuses the existing data dir; it needs a dump and restore.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "docker.io/library/postgres"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
     }
   ],
   "customManagers": [

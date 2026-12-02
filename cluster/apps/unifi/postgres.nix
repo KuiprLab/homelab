@@ -116,7 +116,7 @@ _: {
                 seccompProfile.type = "RuntimeDefault";
               };
               containers.postgres = {
-                image = "docker.io/library/postgres:19@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e";
+                image = "docker.io/library/postgres:14@sha256:c0e9c0e9bac7e4c1834b698217a03ee5c708de30d313c84a506972de0e24b059";
                 env = [
                   {
                     name = "POSTGRES_USER";
