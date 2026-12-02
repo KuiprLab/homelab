@@ -18,11 +18,6 @@ in {
         };
       };
 
-      onePasswordItems.beszel-hub = {
-        metadata.namespace = "monitoring";
-        spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/ewrsllnfcrw4bhjknf5yegsfpi";
-      };
-
       # Deployment and Service belong to the beszel-hub chart; see beszel-charts.nix.
 
       pocketIDOIDCClients.beszel = {
