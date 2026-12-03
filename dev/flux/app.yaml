@@ -66,6 +66,10 @@ spec:
       namespace: onepassword
     - apiVersion: apps/v1
       kind: Deployment
+      name: pangolin-cli-pangolin-cli-sorbet
+      namespace: pangolin
+    - apiVersion: apps/v1
+      kind: Deployment
       name: paperless
       namespace: paperless
     - apiVersion: apps/v1
