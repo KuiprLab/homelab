@@ -7,8 +7,7 @@
 }: let
   constants = config.flake.constants;
 
-  # k3s brings containerd and sorbet is not a pangolin site: neither module has a job here.
-  nodeHostModules = removeAttrs self.hostModules ["newt" "podman"];
+  nodeHostModules = removeAttrs self.hostModules ["podman"];
 
   mkSorbet = system: modules:
     inputs.nixpkgs.lib.nixosSystem {

@@ -48,8 +48,5 @@ in {
   apiUrl = "http://127.0.0.1:3000/api/v1";
   oidcIssuer = "https://id.ext.${baseDomain}";
 
-  # Pangolin Cloud runs the control plane; eclair only terminates the tunnels
-  # and the public edge for the routes it pushes down.
-  nodeControlPlane = "https://app.pangolin.net";
   eclairAddress = "46.38.236.192";
 }
