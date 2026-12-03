@@ -81,12 +81,12 @@
           service = "netbird-server";
           priority = 100;
         };
-        # Every other ext name lives behind the cluster edge. The routers above win
-        # on priority, so this only catches what is left.
+        # Every other ext name lives behind the cluster edge. netbird is excluded
+        # by rule: priority 0 means "derive it from the rule", so a bare regex
+        # would outrank the dashboard router.
         ext-edge = {
-          rule = "HostRegexp(`^[a-z0-9-]+\\.${ext}$`)";
+          rule = "HostRegexp(`^[a-z0-9-]+\\.${ext}$`) && !Host(`${netbird}`)";
           service = "cluster-edge";
-          priority = 0;
         };
       };
 
