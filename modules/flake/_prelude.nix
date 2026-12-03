@@ -42,5 +42,35 @@
       kind = "PocketIDOIDCClient";
       attrName = "pocketIDOIDCClients";
     }
+    {
+      group = "netbird.io";
+      version = "v1alpha1";
+      kind = "NetworkRouter";
+      attrName = "networkRouters";
+    }
+    {
+      group = "netbird.io";
+      version = "v1alpha1";
+      kind = "NetworkResource";
+      attrName = "networkResources";
+    }
+    {
+      group = "netbird.io";
+      version = "v1alpha1";
+      kind = "NBGroup";
+      attrName = "nbGroups";
+    }
+    {
+      group = "netbird.io";
+      version = "v1alpha1";
+      kind = "NBPolicy";
+      attrName = "nbPolicies";
+    }
+    {
+      group = "netbird.io";
+      version = "v1alpha1";
+      kind = "SetupKey";
+      attrName = "setupKeys";
+    }
   ];
 }

@@ -1,4 +1,4 @@
-{...}: let
+_: let
   constants = import ../../../flake/_constants.nix;
 
   domain = "netbird.${constants.extDomain}";
