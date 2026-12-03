@@ -62,6 +62,12 @@
         service = "netbird-dashboard";
         priority = 1;
       };
+      # The auth service and the management API run in netbird-server, not the dashboard.
+      netbird-api = {
+        rule = "Host(`${netbird}`) && (PathPrefix(`/api`) || PathPrefix(`/oauth2`))";
+        service = "netbird-server";
+        priority = 110;
+      };
       netbird-grpc = {
         rule = "Host(`${netbird}`) && (PathPrefix(`/signalexchange.SignalExchange/`) || PathPrefix(`/management.ManagementService/`) || PathPrefix(`/management.ProxyService/`))";
         service = "netbird-server-h2c";
