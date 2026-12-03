@@ -32,6 +32,11 @@ call() { # method path [body]
   fi
   code=${code:-000}
   if [ "$code" -ge 400 ]; then
+    if [ "${4:-}" = "optional" ]; then
+      echo "$method $path -> $code: $(cat "$out") (continuing)" >&2
+      rm -f "$out"
+      return 0
+    fi
     echo "$method $path -> $code: $(cat "$out")" >&2
     rm -f "$out"
     exit 1
@@ -76,22 +81,17 @@ else
   call PUT "/api/dns/zones/$zone_id" "$zone_body" >/dev/null
 fi
 
-# The management server fetches the issuer's discovery document itself, so the
-# issuer must be reachable from eclair. Skip until it is, or the route below
-# would never run.
-if curl -sS -f -o /dev/null --max-time 10 "$issuer/.well-known/openid-configuration"; then
-  idp_body=$(jq -nc --arg i "$issuer" --arg n "$idp_name" --arg c "$client_id" --arg s "$client_secret" \
-    '{type: "pocketid", name: $n, issuer: $i, client_id: $c, client_secret: $s}')
-  idp_id=$(call GET /api/identity-providers | jq -r --arg i "$issuer" '.[] | select(.issuer == $i) | .id')
-  if [ -z "$idp_id" ]; then
-    echo "creating identity provider $idp_name"
-    call POST /api/identity-providers "$idp_body" >/dev/null
-  else
-    echo "updating identity provider $idp_name"
-    call PUT "/api/identity-providers/$idp_id" "$idp_body" >/dev/null
-  fi
+# The cluster can reach the issuer, but the management server on eclair cannot yet,
+# so it rejects the registration. Tolerate that and keep the rest of the run.
+idp_body=$(jq -nc --arg i "$issuer" --arg n "$idp_name" --arg c "$client_id" --arg s "$client_secret" \
+  '{type: "pocketid", name: $n, issuer: $i, client_id: $c, client_secret: $s}')
+idp_id=$(call GET /api/identity-providers | jq -r --arg i "$issuer" '.[] | select(.issuer == $i) | .id')
+if [ -z "$idp_id" ]; then
+  echo "creating identity provider $idp_name"
+  call POST /api/identity-providers "$idp_body" optional >/dev/null
 else
-  echo "issuer $issuer is not reachable from here, leaving the identity provider alone" >&2
+  echo "updating identity provider $idp_name"
+  call PUT "/api/identity-providers/$idp_id" "$idp_body" optional >/dev/null
 fi
 
 # The routing peer only forwards addresses that exist as resources in its network.
