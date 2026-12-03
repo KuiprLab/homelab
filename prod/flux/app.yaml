@@ -58,6 +58,10 @@ spec:
       namespace: music
     - apiVersion: apps/v1
       kind: Deployment
+      name: netbird-operator
+      namespace: netbird
+    - apiVersion: apps/v1
+      kind: Deployment
       name: onepassword-connect
       namespace: onepassword
     - apiVersion: apps/v1
