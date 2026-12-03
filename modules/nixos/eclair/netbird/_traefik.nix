@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }: let
@@ -7,6 +8,7 @@
 
   stateDir = "/var/lib/traefik";
   netbird = "netbird.${constants.extDomain}";
+  ext = lib.replaceStrings ["."] ["\\."] constants.extDomain;
 
   traefikStatic = (pkgs.formats.yaml {}).generate "traefik.yml" {
     global = {
@@ -56,34 +58,49 @@
   };
 
   traefikDynamic = (pkgs.formats.yaml {}).generate "dynamic.yml" {
-    http.routers = {
-      netbird-dashboard = {
-        rule = "Host(`${netbird}`)";
-        service = "netbird-dashboard";
-        priority = 1;
+    http = {
+      routers = {
+        netbird-dashboard = {
+          rule = "Host(`${netbird}`)";
+          service = "netbird-dashboard";
+          priority = 1;
+        };
+        # The auth service and the management API run in netbird-server, not the dashboard.
+        netbird-api = {
+          rule = "Host(`${netbird}`) && (PathPrefix(`/api`) || PathPrefix(`/oauth2`))";
+          service = "netbird-server";
+          priority = 110;
+        };
+        netbird-grpc = {
+          rule = "Host(`${netbird}`) && (PathPrefix(`/signalexchange.SignalExchange/`) || PathPrefix(`/management.ManagementService/`) || PathPrefix(`/management.ProxyService/`))";
+          service = "netbird-server-h2c";
+          priority = 100;
+        };
+        netbird-backend = {
+          rule = "Host(`${netbird}`) && (PathPrefix(`/relay`) || PathPrefix(`/ws-proxy/`))";
+          service = "netbird-server";
+          priority = 100;
+        };
+        # Every other ext name lives behind the cluster edge. The routers above win
+        # on priority, so this only catches what is left.
+        ext-edge = {
+          rule = "HostRegexp(`^[a-z0-9-]+\\.${ext}$`)";
+          service = "cluster-edge";
+          priority = 0;
+        };
       };
-      # The auth service and the management API run in netbird-server, not the dashboard.
-      netbird-api = {
-        rule = "Host(`${netbird}`) && (PathPrefix(`/api`) || PathPrefix(`/oauth2`))";
-        service = "netbird-server";
-        priority = 110;
-      };
-      netbird-grpc = {
-        rule = "Host(`${netbird}`) && (PathPrefix(`/signalexchange.SignalExchange/`) || PathPrefix(`/management.ManagementService/`) || PathPrefix(`/management.ProxyService/`))";
-        service = "netbird-server-h2c";
-        priority = 100;
-      };
-      netbird-backend = {
-        rule = "Host(`${netbird}`) && (PathPrefix(`/relay`) || PathPrefix(`/ws-proxy/`))";
-        service = "netbird-server";
-        priority = 100;
-      };
-    };
 
-    http.services = {
-      netbird-dashboard.loadBalancer.servers = [{url = "http://netbird-dashboard:80";}];
-      netbird-server.loadBalancer.servers = [{url = "http://netbird-server:80";}];
-      netbird-server-h2c.loadBalancer.servers = [{url = "h2c://netbird-server:80";}];
+      serversTransports.cluster-edge.insecureSkipVerify = true;
+
+      services = {
+        netbird-dashboard.loadBalancer.servers = [{url = "http://netbird-dashboard:80";}];
+        netbird-server.loadBalancer.servers = [{url = "http://netbird-server:80";}];
+        netbird-server-h2c.loadBalancer.servers = [{url = "h2c://netbird-server:80";}];
+        cluster-edge.loadBalancer = {
+          servers = [{url = "https://192.168.0.85:443";}];
+          serversTransport = "cluster-edge@file";
+        };
+      };
     };
   };
 in {
