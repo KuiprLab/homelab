@@ -4,6 +4,8 @@ _: {
 
     networking.hostName = "crossaint";
 
+    homelab.rex.user = "nixos";
+
     services.qemuGuest.enable = true;
 
     # The base image creates this account; declare it so sudo keeps working.

@@ -41,18 +41,7 @@ _: let
         };
         user = lib.mkOption {
           type = lib.types.str;
-          default = "root";
-          description = "Account rex starts shell sessions as.";
-        };
-        hostname = lib.mkOption {
-          type = lib.types.str;
-          default = "${config.networking.hostName}-rex";
-          description = "tsnet hostname inside the tailnet.";
-        };
-        sopsFile = lib.mkOption {
-          type = lib.types.path;
-          default = ../secrets/${config.networking.hostName}/tailscale.yaml;
-          description = "YAML file holding TS_AUTHKEY.";
+          description = "Account rex starts shell sessions as. Must be the ssh account.";
         };
       };
 

@@ -44,7 +44,7 @@ A host is a pangolin site by default. `modules/host.nix` supplies the shared bas
 2. `hosts/<host>/configuration.nix` — set `stateVersion`, firewall ports, network and users. Set `homelab.rex.user`.
 3. `hosts/<host>/hardware-configuration.nix` — from `nixos-generate-config`.
 4. `secrets/<host>/newt.env` — newt credentials from the Pangolin Cloud dashboard (NEWT_ID, NEWT_SECRET).
-5. `secrets/<host>/tailscale.yaml`, `healthchecks` — rex tsnet key and dead-man's switch URL.
+5. `secrets/<host>/healthchecks` — dead-man's switch URL.
 
 `newt` joins the host to the tunnel network. It reads its credentials from `newt.env` and connects to
 `flake.constants.nodeControlPlane`. Set `homelab.pangolinSite.enable = false` for a host that must not join the tunnel
@@ -164,6 +164,7 @@ new commit. Run the same script by hand with `just chart-hashes`.
 
 In case its useful for debugging you can use rex to connect to  the server after asking. 
 Simply use your **rex** skill to connect to either remote host, drive panes, split etc.
+Rex listens on `/run/rex/server.sock` only. Connect with `rex -S ssh://<host>/run/rex/server.sock`.
 **WARNING**: All servers run the **fish** shell so be mindful!
  
 # Committing

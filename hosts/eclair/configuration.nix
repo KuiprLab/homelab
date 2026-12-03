@@ -7,6 +7,7 @@ in {
     homelab = {
       nix.maxJobs = 1;
       nix.cores = 1;
+      rex.user = user;
     };
 
     networking = {
