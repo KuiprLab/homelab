@@ -18,16 +18,26 @@ router_name=${NETBIRD_ROUTER_NAME:-sorbet}
 
 pat=$(cat "$pat_file")
 
+# The API explains a rejection in the body, so surface it instead of curl's code.
 call() { # method path [body]
   method=$1
   path=$2
   body=${3:-}
+  out=$(mktemp)
   if [ -n "$body" ]; then
-    curl -fsS -X "$method" -H "Authorization: Bearer $pat" \
-      -H 'Content-Type: application/json' -d "$body" "$api$path"
+    code=$(curl -sS -o "$out" -w '%{http_code}' -X "$method" -H "Authorization: Bearer $pat" \
+      -H 'Content-Type: application/json' -d "$body" "$api$path")
   else
-    curl -fsS -X "$method" -H "Authorization: Bearer $pat" "$api$path"
+    code=$(curl -sS -o "$out" -w '%{http_code}' -X "$method" -H "Authorization: Bearer $pat" "$api$path")
   fi
+  code=${code:-000}
+  if [ "$code" -ge 400 ]; then
+    echo "$method $path -> $code: $(cat "$out")" >&2
+    rm -f "$out"
+    exit 1
+  fi
+  cat "$out"
+  rm -f "$out"
 }
 
 # The pocket-id operator writes the client secret after it reconciles the CR.
@@ -48,7 +58,15 @@ read_secret() {
 client_id=$(read_secret client_id)
 client_secret=$(read_secret client_secret)
 
-zone_body=$(jq -nc --arg d "$zone" '{name: $d, domain: $d, enabled: true}')
+all_group=$(call GET /api/groups | jq -r '.[] | select(.name == "All") | .id')
+if [ -z "$all_group" ]; then
+  echo "no NetBird group named All" >&2
+  exit 1
+fi
+
+# ZoneRequest requires a distribution group, so it comes after the lookup.
+zone_body=$(jq -nc --arg d "$zone" --arg g "$all_group" \
+  '{name: $d, domain: $d, enabled: true, enable_search_domain: false, distribution_groups: [$g]}')
 zone_id=$(call GET /api/dns/zones | jq -r --arg d "$zone" '.[] | select(.domain == $d) | .id')
 if [ -z "$zone_id" ]; then
   echo "creating zone $zone"
@@ -83,12 +101,6 @@ while [ -z "$network_id" ]; do
   fi
   sleep 10
 done
-
-all_group=$(call GET /api/groups | jq -r '.[] | select(.name == "All") | .id')
-if [ -z "$all_group" ]; then
-  echo "no NetBird group named All" >&2
-  exit 1
-fi
 
 lan_body=$(jq -nc --arg a "$lan" --arg g "$all_group" \
   '{name: "lan", description: "Homelab LAN", address: $a, enabled: true, groups: [$g]}')
