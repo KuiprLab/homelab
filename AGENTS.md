@@ -42,15 +42,6 @@ and workloads belong in the Kubernetes cluster.
 3. `hosts/<host>/hardware-configuration.nix` — from `nixos-generate-config`.
 5. `secrets/<host>/healthchecks` — dead-man's switch URL.
 
-# Architecture
-
-Eclair is a VPS running a Pangolin Cloud remote node (Pangolin Node, Gerbil, Traefik) with its main purpose being a
-proxy for external domains (`*.ext.kuipr.de`). It runs that node and the Beszel agent only: 1 vCPU, 1 GB RAM. Routes,
-certificates and WireGuard config come from the cloud control plane, not from this repository. Sorbet is the main
-homelab server. It runs NixOS and a single-node k3s cluster. Workloads run as Kubernetes objects, not as NixOS
-services. Stuff that should only be accessible from inside the LAN (or through VPN) lives on the (`*.int.kuipr.de`)
-subdomain.
-
 # Kubernetes
 
 `hosts/sorbet/_k3s.nix` enables k3s as a server. NixOS owns the node: users, network, secrets and the k3s bootstrap.
