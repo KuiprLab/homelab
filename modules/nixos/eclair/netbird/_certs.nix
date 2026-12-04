@@ -28,13 +28,10 @@ in {
       install -d -m 0750 -o 1000 -g 1000 ${proxyCerts}
       export BUNNY_API_KEY="$(cat ${config.sops.secrets."netbird-cert-dns".path})"
 
-      lego_args=(--path ${legoDir} --email ${email} --accept-tos --dns bunny
-        --domains "*.${domain}" --domains "${domain}")
-      if ls ${legoDir}/certificates/*.crt >/dev/null 2>&1; then
-        lego "''${lego_args[@]}" renew
-      else
-        lego "''${lego_args[@]}" run
-      fi
+      # lego v5 takes the storage and DNS flags on the run subcommand, and run
+      # renews when the pair is close to expiry.
+      lego run --path ${legoDir} --email ${email} --accept-tos --dns bunny \
+        --domains "*.${domain}" --domains "${domain}"
 
       crt=$(ls -t ${legoDir}/certificates/*.crt | head -n 1)
       key="''${crt%.crt}.key"
