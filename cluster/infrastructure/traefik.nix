@@ -41,7 +41,7 @@ _: {
         repo = "https://traefik.github.io/charts";
         chart = "traefik";
         version = "43.0.1";
-        sha256 = "+uAF9qzr3yy+Daij/HPQKx7ANOK56eeSco9MxgHG9w8=";
+        sha256 = "Bdg3zm+lZaA5xk7IVEQ2Uxy0gmkKfryo8sF4/+rTo0I=";
       };
       values = {
         deployment.replicas = 1;
