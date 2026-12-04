@@ -12,21 +12,24 @@
   email = "62436912+frostplexx@users.noreply.github.com";
 in {
   # The proxy cannot do DNS-01 itself, so one wildcard is issued here and served
-  # statically. The same pair covers netbird.ext for the server's own TLS.
+  # statically. The same pair covers netbird.ext for the server's own TLS. The key
+  # arrives as a dotenv line, so the value is stripped from it.
   sops.secrets."netbird-cert-dns" = {
     sopsFile = ../../../../secrets/eclair/traefik.env;
     format = "dotenv";
-    key = "BUNNY_API_KEY";
   };
 
   systemd.services.netbird-certs = {
     description = "Issue the ext wildcard certificate through bunny DNS-01";
     path = [pkgs.lego pkgs.coreutils pkgs.findutils];
+    unitConfig.StartLimitIntervalSec = 3600;
+    # Each failed attempt burns a Let's Encrypt authorization for the domain.
+    serviceConfig.StartLimitBurst = 3;
     serviceConfig.Type = "oneshot";
     script = ''
       install -d -m 0700 ${legoDir} ${serverCerts}
       install -d -m 0750 -o 1000 -g 1000 ${proxyCerts}
-      export BUNNY_API_KEY="$(cat ${config.sops.secrets."netbird-cert-dns".path})"
+      export BUNNY_API_KEY="$(sed -n 's/^BUNNY_API_KEY=//p' ${config.sops.secrets."netbird-cert-dns".path})"
 
       # lego v5 takes the storage and DNS flags on the run subcommand, and run
       # renews when the pair is close to expiry.
