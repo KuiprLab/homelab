@@ -14,6 +14,7 @@
   httpHosts = [
     netbird
     "id.${constants.extDomain}"
+    "gotify.${constants.extDomain}"
     "igotify.${constants.extDomain}"
     "beszel.${constants.extDomain}"
   ];
