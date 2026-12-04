@@ -22,6 +22,10 @@ in {
         RemainAfterExit = true;
       };
       script = ''
+        # The upstream image runs as uid 1000, and ACME writes here.
+        mkdir -p ${stateDir}/certs
+        chown -R 1000:1000 ${stateDir}/certs
+
         if [ ! -s ${tokenFile} ]; then
           umask 077
           token=""
