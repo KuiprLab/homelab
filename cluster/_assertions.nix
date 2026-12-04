@@ -61,6 +61,20 @@ in {
           ) (ofKind "OnePasswordItem");
           message = "every OnePasswordItem must use the item uuid, not its title";
         }
+        {
+          # Helm signs a chart's TLS pair at template time and commits the key.
+          assertion = builtins.all (s: !((s.data or {}) ? "tls.key")) (ofKind "Secret");
+          message = "no rendered Secret may carry a private key; keep the pair in 1Password";
+        }
+        {
+          # With failurePolicy Ignore, an empty caBundle turns the webhook off and nothing reports it.
+          assertion = builtins.all (w: (w.clientConfig.caBundle or "") != "") (
+            builtins.concatMap (m: m.webhooks or []) (
+              ofKind "MutatingWebhookConfiguration" ++ ofKind "ValidatingWebhookConfiguration"
+            )
+          );
+          message = "every admission webhook must carry a caBundle";
+        }
       ]
       # A chart that renders a Helm test Pod would deploy it as a real workload.
       ++ lib.optional (ofKind "Pod" != []) {
