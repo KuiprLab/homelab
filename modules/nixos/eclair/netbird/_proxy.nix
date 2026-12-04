@@ -67,8 +67,8 @@ in {
     extraOptions = [
       "--env-file=${envFile}"
       # The embedded client dials Signal and the relay at the public name, and
-      # eclair has no hairpin NAT. Send it to the host that publishes 443.
-      "--add-host=netbird.${constants.extDomain}:10.88.0.1"
+      # eclair has no hairpin NAT. Traefik holds a fixed address on the bridge.
+      "--add-host=netbird.${constants.extDomain}:10.88.0.2"
       "--memory=256m"
     ];
     log-driver = "journald";

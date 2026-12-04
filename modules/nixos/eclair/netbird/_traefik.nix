@@ -162,6 +162,8 @@ in {
     cmd = ["--configFile=/etc/traefik/traefik.yml"];
     extraOptions = [
       "--env-file=${config.sops.secrets."traefik".path}"
+      # The proxy resolves netbird.ext through it; a fixed address survives a restart.
+      "--ip=10.88.0.2"
       "--memory=160m"
     ];
     log-driver = "journald";
