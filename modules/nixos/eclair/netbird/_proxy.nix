@@ -54,7 +54,7 @@ in {
   # The proxy terminates TLS for every service, so eclair keeps no other front.
   virtualisation.oci-containers.containers.netbird-proxy = {
     image = "ghcr.io/netbirdio/reverse-proxy:0.66.2@sha256:25d089708052fc85ed25f62972d80998f85f15d4c5d694303ad8bf97b9c0ff67";
-    volumes = ["${stateDir}:/certs"];
+    volumes = ["${stateDir}/certs:/certs"];
     environment = {
       # Every ext name is a service subdomain, so no custom domain and no CNAME.
       NB_PROXY_DOMAIN = constants.extDomain;
