@@ -1,0 +1,76 @@
+{config, ...}: let
+  constants = import ../../../flake/_constants.nix;
+
+  stateDir = "/var/lib/netbird-proxy";
+  tokenFile = "${stateDir}/token";
+  envFile = "/run/netbird-proxy/env";
+in {
+  systemd = {
+    # The ACME state is the certificate store; a lost directory means new certificates.
+    tmpfiles.settings."10-netbird-proxy"."${stateDir}".d = {mode = "0700";};
+
+    # The token is a row in the management store, so a rebuilt host must mint a new
+    # one. It stays on the host and never enters git.
+    services.netbird-proxy-token = {
+      description = "Mint the reverse proxy token";
+      requires = ["podman-netbird-server.service"];
+      after = ["podman-netbird-server.service"];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      script = ''
+        install -d -m 0750 /run/netbird-proxy
+        if [ ! -s ${tokenFile} ]; then
+          umask 077
+          token=""
+          for _ in $(seq 1 12); do
+            token=$(${config.virtualisation.podman.package}/bin/podman exec netbird-server \
+              /go/bin/netbird-server --config /var/lib/netbird/config.yaml \
+              admin token create --name eclair-proxy 2>/dev/null \
+              | sed -n 's/^Token: \(nbx_[A-Za-z0-9]*\)$/\1/p' || true)
+            [ -n "$token" ] && break
+            sleep 5
+          done
+          [ -n "$token" ] || { echo "netbird-server returned no proxy token" >&2; exit 1; }
+          printf '%s\n' "$token" > ${tokenFile}
+        fi
+        printf 'NB_PROXY_TOKEN=%s\n' "$(cat ${tokenFile})" > ${envFile}
+        chmod 0600 ${envFile}
+      '';
+    };
+
+    services."podman-netbird-proxy" = {
+      requires = ["netbird-proxy-token.service"];
+      after = ["netbird-proxy-token.service"];
+    };
+  };
+
+  # The proxy terminates TLS for every service, so eclair keeps no other front.
+  virtualisation.oci-containers.containers.netbird-proxy = {
+    image = "ghcr.io/netbirdio/reverse-proxy:0.66.2@sha256:25d089708052fc85ed25f62972d80998f85f15d4c5d694303ad8bf97b9c0ff67";
+    volumes = ["${stateDir}:/certs"];
+    environment = {
+      # Every ext name is a service subdomain, so no custom domain and no CNAME.
+      NB_PROXY_DOMAIN = constants.extDomain;
+      # Same podman network as netbird-server, so the token never crosses a proxy.
+      NB_PROXY_MANAGEMENT_ADDRESS = "http://netbird-server:80";
+      NB_PROXY_ALLOW_INSECURE = "true";
+      NB_PROXY_ADDRESS = ":8443";
+      NB_PROXY_ACME_CERTIFICATES = "true";
+      NB_PROXY_ACME_CHALLENGE_TYPE = "tls-alpn-01";
+      NB_PROXY_CERTIFICATE_DIRECTORY = "/certs";
+      NB_PROXY_FORWARDED_PROTO = "https";
+      NB_PROXY_PROXY_PROTOCOL = "true";
+      NB_PROXY_TRUSTED_PROXIES = "10.88.0.0/16";
+    };
+    extraOptions = [
+      "--env-file=${envFile}"
+      # The embedded client dials Signal and the relay at the public name, and
+      # eclair has no hairpin NAT. Send it to the host that publishes 443.
+      "--add-host=netbird.${constants.extDomain}:10.88.0.1"
+      "--memory=256m"
+    ];
+    log-driver = "journald";
+  };
+}
