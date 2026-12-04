@@ -3,7 +3,9 @@
 
   stateDir = "/var/lib/netbird-proxy";
   tokenFile = "${stateDir}/token";
-  envFile = "/run/netbird-proxy/env";
+  # On disk, not in /run: a generation switch restarts the container and must
+  # still find the token.
+  envFile = "${stateDir}/env";
 in {
   systemd = {
     # The ACME state is the certificate store; a lost directory means new certificates.
@@ -20,7 +22,6 @@ in {
         RemainAfterExit = true;
       };
       script = ''
-        install -d -m 0750 /run/netbird-proxy
         if [ ! -s ${tokenFile} ]; then
           umask 077
           token=""
