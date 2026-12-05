@@ -64,7 +64,7 @@ spec:
 ---
 apiVersion: v1
 data:
-  apply.sh: |-
+  apply.sh: |
     #!/bin/sh
     # Reconciles the two NetBird objects the operator has no CRD for: the custom DNS
     # zone and the Pocket ID identity provider. Every run ends with the same remote
