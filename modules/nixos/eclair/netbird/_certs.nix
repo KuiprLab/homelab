@@ -29,7 +29,7 @@ in {
       };
     };
 
-    servivers = {
+    services = {
       netbird-certs = {
         description = "Issue the ext wildcard certificate through bunny DNS-01";
         path = [pkgs.lego pkgs.coreutils pkgs.findutils];
