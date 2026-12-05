@@ -17,7 +17,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.0
-    helm.sh/chart: traefik-43.0.0
+    helm.sh/chart: traefik-43.0.1
   name: traefik
   namespace: traefik
 spec:
@@ -224,7 +224,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.0
-    helm.sh/chart: traefik-43.0.0
+    helm.sh/chart: traefik-43.0.1
   name: traefik
   namespace: traefik
 spec:
@@ -255,7 +255,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.0
-    helm.sh/chart: traefik-43.0.0
+    helm.sh/chart: traefik-43.0.1
   name: traefik
   namespace: traefik
 ---
@@ -271,7 +271,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.0
-    helm.sh/chart: traefik-43.0.0
+    helm.sh/chart: traefik-43.0.1
   name: traefik
   namespace: traefik
 spec:
@@ -299,7 +299,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.0
-    helm.sh/chart: traefik-43.0.0
+    helm.sh/chart: traefik-43.0.1
   name: traefik-traefik
   namespace: traefik
 rules:
@@ -320,12 +320,6 @@ rules:
     verbs:
       - list
       - watch
-  - apiGroups:
-      - ""
-    resources:
-      - pods
-    verbs:
-      - get
   - apiGroups:
       - ""
     resources:
@@ -370,13 +364,58 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.0
-    helm.sh/chart: traefik-43.0.0
+    helm.sh/chart: traefik-43.0.1
   name: traefik-traefik
   namespace: traefik
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
   name: traefik-traefik
+subjects:
+  - kind: ServiceAccount
+    name: traefik
+    namespace: traefik
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: traefik
+  labels:
+    app.kubernetes.io/instance: traefik-traefik
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: traefik
+    app.kubernetes.io/version: v3.8.0
+    helm.sh/chart: traefik-43.0.1
+  name: traefik
+  namespace: traefik
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - get
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: traefik
+  labels:
+    app.kubernetes.io/instance: traefik-traefik
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: traefik
+    app.kubernetes.io/version: v3.8.0
+    helm.sh/chart: traefik-43.0.1
+  name: traefik
+  namespace: traefik
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: traefik
 subjects:
   - kind: ServiceAccount
     name: traefik
