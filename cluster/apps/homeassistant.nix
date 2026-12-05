@@ -300,7 +300,7 @@ in {
                   };
                   limits = {
                     cpu = "2";
-                    memory = "1536Mi";
+                    memory = "2Gi";
                   };
                 };
               };
