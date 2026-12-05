@@ -78,6 +78,8 @@ _: {
         metadata.namespace = "netbird";
         # The zone must exist in the NetBird dashboard before this reconciles.
         spec.dnsZoneRef.name = "k8s.${config.homelab.zone.int}";
+        # The chart default is 3 pods, and each pod joins as its own NetBird peer.
+        spec.workloadOverride.replicas = 1;
       };
 
       # serviceRef carries no namespace, so the resource sits next to the service.

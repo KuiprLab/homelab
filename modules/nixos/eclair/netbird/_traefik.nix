@@ -10,6 +10,15 @@
   netbird = "netbird.${constants.extDomain}";
   ext = lib.replaceStrings ["."] ["\\."] constants.extDomain;
 
+  # Hosts Traefik still terminates. Each leaves this list once its service exists.
+  httpHosts = [
+    netbird
+    "id.${constants.extDomain}"
+    "gotify.${constants.extDomain}"
+    "igotify.${constants.extDomain}"
+    "beszel.${constants.extDomain}"
+  ];
+
   traefikStatic = (pkgs.formats.yaml {}).generate "traefik.yml" {
     global = {
       checkNewVersion = false;
@@ -102,6 +111,27 @@
         };
       };
     };
+
+    tcp = {
+      # The proxy manages its own certificates, so Traefik must not terminate.
+      serversTransports.pp-v2.proxyProtocol.version = 2;
+      routers.proxy-passthrough = {
+        entryPoints = ["websecure"];
+        # Every ext name goes to the proxy, except the hosts Traefik still serves.
+        # Drop a name from httpHosts when its service exists.
+        rule = lib.concatStringsSep " && " (
+          ["HostSNI(`*`)"]
+          ++ map (host: "!HostSNI(`${host}`)") httpHosts
+        );
+        service = "proxy-tls";
+        tls.passthrough = true;
+        priority = 1;
+      };
+      services.proxy-tls.loadBalancer = {
+        servers = [{address = "netbird-proxy:8443";}];
+        serversTransport = "pp-v2@file";
+      };
+    };
   };
 in {
   sops.secrets."traefik" = {
@@ -133,6 +163,8 @@ in {
     cmd = ["--configFile=/etc/traefik/traefik.yml"];
     extraOptions = [
       "--env-file=${config.sops.secrets."traefik".path}"
+      # The proxy resolves netbird.ext through it; a fixed address survives a restart.
+      "--ip=10.88.0.2"
       "--memory=160m"
     ];
     log-driver = "journald";
