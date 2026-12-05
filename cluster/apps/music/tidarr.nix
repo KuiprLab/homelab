@@ -8,9 +8,7 @@ in {
       deployments.tidarr = {
         metadata.namespace = "music";
         spec = {
-          # Off until the gluetun keys are real: the dead tunnel kills DNS, and the
-          # pnpm bootstrap in /shared then fails. The override outranks an env cap.
-          replicas = lib.mkOverride 40 0;
+          replicas = 1;
           selector.matchLabels.app = "tidarr";
           template = {
             metadata.labels.app = "tidarr";
