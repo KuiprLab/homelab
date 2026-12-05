@@ -10,33 +10,17 @@ flowchart TB
       proxy["netbird-proxy<br/>:8443 · 51820/udp"]
       crowdsec["netbird-crowdsec<br/>LAPI :8080 · appsec :7422"]
     end
-
-    env["netbird-proxy-env<br/>systemd oneshot"]
-    keys[["sops secrets<br/>lapi key · proxy key"]]
-    acme[("acme.json")]
-    data[("/var/lib/netbird<br/>config · sqlite")]
-    certs[("/var/lib/netbird-proxy<br/>certs")]
-    csdata[("/var/lib/netbird-crowdsec<br/>etc · data")]
   end
 
-  internet -->|"https · tls-alpn-01"| traefik
-  internet -->|"stun 3478"| server
-  internet -->|"wireguard 51820"| proxy
+  internet -->|"tcp 80 · 443"| traefik
+  internet -->|"udp 3478"| server
+  internet -->|"udp 51820"| proxy
 
   traefik -->|"host netbird.ext"| dashboard
   traefik -->|"api · oauth2 · grpc · relay"| server
   traefik -->|"tcp passthrough · proxy protocol v2"| proxy
   traefik -->|"bouncer stream · appsec"| crowdsec
-  traefik --- acme
 
-  proxy -->|"management · token"| server
+  proxy -->|"management · grpc"| server
   proxy -->|"ip reputation"| crowdsec
-  proxy --- certs
-  server --- data
-  crowdsec --- csdata
-
-  keys -->|"key file"| traefik
-  keys --> crowdsec
-  env -.->|"reads"| keys
-  env -->|"writes env file"| proxy
 ```
