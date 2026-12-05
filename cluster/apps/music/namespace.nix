@@ -3,15 +3,14 @@ _: {
     kubernetes.resources = {
       namespaces.music = {};
 
+      # The Mullvad key pair lives in secrets/sorbet/gluetun.env, not in the render.
+      # Create it by hand; Flux skips it instead of emptying it every cycle.
       secrets.gluetun = {
-        metadata.namespace = "music";
-        # Placeholder: gluetun cannot bring the tunnel up with these, so slskd and
-        # tidarr stay unready. Replace with a OnePasswordItem once the Mullvad keys
-        # are in the vault.
-        stringData = {
-          WIREGUARD_PRIVATE_KEY = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
-          WIREGUARD_ADDRESSES = "10.64.0.1/32";
+        metadata = {
+          namespace = "music";
+          annotations."kustomize.toolkit.fluxcd.io/reconcile" = "disabled";
         };
+        type = "Opaque";
       };
     };
   };
