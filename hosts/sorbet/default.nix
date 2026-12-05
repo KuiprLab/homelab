@@ -38,6 +38,7 @@ in {
       ./_btrfs-snapshots.nix
       (import ./_impermanence.nix {inherit inputs;})
       (import ./_technitium.nix {inherit constants;})
+      ./_power.nix
       (import ./_network.nix {inherit constants;})
     ];
 
