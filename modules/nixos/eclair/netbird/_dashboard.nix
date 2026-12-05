@@ -14,6 +14,7 @@ in {
       AUTH_AUTHORITY = "https://${domain}/oauth2";
       USE_AUTH0 = "false";
       AUTH_SUPPORTED_SCOPES = "openid profile email groups";
+      NB_MCP_ENABLED=true;
       AUTH_REDIRECT_URI = "/nb-auth";
       AUTH_SILENT_REDIRECT_URI = "/nb-silent-auth";
       NGINX_SSL_PORT = "443";
