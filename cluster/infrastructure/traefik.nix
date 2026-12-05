@@ -40,8 +40,8 @@ _: {
       chart = kubenix.lib.helm.fetch {
         repo = "https://traefik.github.io/charts";
         chart = "traefik";
-        version = "43.0.1";
-        sha256 = "Bdg3zm+lZaA5xk7IVEQ2Uxy0gmkKfryo8sF4/+rTo0I=";
+        version = "43.1.0";
+        sha256 = "vY/3J3vN22P57mn+q128bNokoqLWNUUnawAaECXuS5E=";
       };
       values = {
         deployment.replicas = 1;
