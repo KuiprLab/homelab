@@ -64,7 +64,7 @@ spec:
 ---
 apiVersion: v1
 data:
-  apply.sh: |
+  apply.sh: |-
     #!/bin/sh
     # Reconciles the two NetBird objects the operator has no CRD for: the custom DNS
     # zone and the Pocket ID identity provider. Every run ends with the same remote
@@ -187,6 +187,50 @@ data:
       echo "updating network resource $lan"
       call PUT "/api/networks/$network_id/resources/$lan_id" "$lan_body" >/dev/null
     fi
+
+    # Reverse proxy services reach the cluster ClusterIPs directly, so the cluster edge
+    # stays out of the ext path. The proxy verifies target certificates, and an IP
+    # target has no IP SAN, so those hops are plain http inside WireGuard.
+    cluster_range=${NETBIRD_CLUSTER_RANGE:-10.43.0.0/16}
+    range_body=$(jq -nc --arg a "$cluster_range" --arg g "$all_group" \
+      '{name: "cluster-services", description: "ClusterIP range for reverse proxy targets", address: $a, enabled: true, groups: [$g]}')
+    range_id=$(call GET "/api/networks/$network_id/resources" |
+      jq -r --arg a "$cluster_range" '.[] | select(.address == $a) | .id')
+    if [ -z "$range_id" ]; then
+      echo "creating network resource $cluster_range"
+      range_id=$(call POST "/api/networks/$network_id/resources" "$range_body" | jq -r '.id')
+    else
+      echo "updating network resource $cluster_range"
+      call PUT "/api/networks/$network_id/resources/$range_id" "$range_body" >/dev/null
+    fi
+
+    # name, domain, namespace, service, port
+    while read -r proxy_name domain namespace service port; do
+      [ -n "$proxy_name" ] || continue
+      address=$(kubectl -n "$namespace" get service "$service" -o jsonpath='{.spec.clusterIP}')
+      if [ -z "$address" ]; then
+        echo "service $namespace/$service has no address yet, skipping $domain" >&2
+        continue
+      fi
+      body=$(jq -nc --arg n "$proxy_name" --arg d "$domain" --arg t "$range_id" \
+        --arg h "$address" --argjson p "$port" \
+        '{name: $n, domain: $d, enabled: true, mode: "http", pass_host_header: true,
+          targets: [{target_id: $t, target_type: "subnet", host: $h, protocol: "http", port: $p, enabled: true}]}')
+      proxy_id=$(call GET /api/reverse-proxies/services |
+        jq -r --arg d "$domain" '.[] | select(.domain == $d) | .id')
+      if [ -z "$proxy_id" ]; then
+        echo "creating reverse proxy service $domain"
+        call POST /api/reverse-proxies/services "$body" >/dev/null
+      else
+        echo "updating reverse proxy service $domain"
+        call PUT "/api/reverse-proxies/services/$proxy_id" "$body" >/dev/null
+      fi
+    done <<EOF
+    beszel beszel.${API_DOMAIN#netbird.} monitoring beszel-hub 80
+    gotify gotify.${API_DOMAIN#netbird.} monitoring gotify 80
+    igotify igotify.${API_DOMAIN#netbird.} monitoring igotify 80
+    pocket-id id.${API_DOMAIN#netbird.} auth pocket-id 80
+    EOF
 
     echo "reconcile finished"
 kind: ConfigMap
