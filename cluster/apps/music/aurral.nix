@@ -125,14 +125,16 @@ _: {
                   }
                 ];
                 readinessProbe.tcpSocket.port = 3001;
+                # Aurral starts one process per task, each with its own heap of up to
+                # 512 MB, so the 340 MB idle baseline is not the peak.
                 resources = {
                   requests = {
                     cpu = "20m";
-                    memory = "128Mi";
+                    memory = "384Mi";
                   };
                   limits = {
-                    cpu = "500m";
-                    memory = "512Mi";
+                    cpu = "2";
+                    memory = "1Gi";
                   };
                 };
               };
