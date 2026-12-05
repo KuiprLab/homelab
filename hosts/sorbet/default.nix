@@ -39,6 +39,7 @@ in {
       (import ./_impermanence.nix {inherit inputs;})
       (import ./_technitium.nix {inherit constants;})
       ./_power.nix
+      ./_fans.nix
       (import ./_network.nix {inherit constants;})
     ];
 
