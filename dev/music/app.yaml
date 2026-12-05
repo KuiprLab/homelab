@@ -12,8 +12,7 @@ metadata:
   annotations:
     kubenix/k8s-version: "1.36"
     kubenix/project-name: music
+    kustomize.toolkit.fluxcd.io/reconcile: disabled
   name: gluetun
   namespace: music
-stringData:
-  WIREGUARD_ADDRESSES: 10.64.0.1/32
-  WIREGUARD_PRIVATE_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+type: Opaque
