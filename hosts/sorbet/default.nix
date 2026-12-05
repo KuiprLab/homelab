@@ -40,6 +40,7 @@ in {
       (import ./_technitium.nix {inherit constants;})
       ./_power.nix
       ./_fans.nix
+      ./_leds.nix
       (import ./_network.nix {inherit constants;})
     ];
 
