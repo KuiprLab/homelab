@@ -43,8 +43,8 @@ _: {
                     memory = "64Mi";
                   };
                   limits = {
-                    cpu = "300m";
-                    memory = "256Mi";
+                    cpu = "1";
+                    memory = "512Mi";
                   };
                 };
               };
