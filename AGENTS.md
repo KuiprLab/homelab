@@ -40,7 +40,7 @@ and workloads belong in the Kubernetes cluster.
 1. `hosts/<host>/default.nix` — collect `self.hostModules` and the host namespace, like the existing hosts.
 2. `hosts/<host>/configuration.nix` — set `stateVersion`, firewall ports, network and users. Set `homelab.rex.user`.
 3. `hosts/<host>/hardware-configuration.nix` — from `nixos-generate-config`.
-5. `secrets/<host>/healthchecks` — dead-man's switch URL.
+5. `secrets/<host>/healthchecks` and `secrets/<host>/tailscale.yaml` — dead-man's switch URL and rex tailnet auth key.
 
 # Kubernetes
 
@@ -147,7 +147,8 @@ new commit. Run the same script by hand with `just chart-hashes`.
 
 In case its useful for debugging you can use rex to connect to  the server after asking. 
 Simply use your **rex** skill to connect to either remote host, drive panes, split etc.
-Rex listens on `/run/rex/server.sock` only. Connect with `rex -S ssh://<host>/run/rex/server.sock`.
+Rex joins the tailnet as its own node, `<host>-rex`. Connect with `rex -S https://<host>-rex.<tailnet>.ts.net`.
+The tailnet needs MagicDNS and HTTPS certificates.
 **WARNING**: All servers run the **fish** shell so be mindful!
  
 # Committing
