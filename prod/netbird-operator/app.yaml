@@ -6755,6 +6755,8 @@ metadata:
 spec:
   dnsZoneRef:
     name: k8s.int.kuipr.de
+  workloadOverride:
+    replicas: 1
 ---
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
