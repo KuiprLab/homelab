@@ -33,11 +33,13 @@
       };
       websecure = {
         address = ":443";
-        # The proxy answers its own ACME challenge behind the passthrough router.
-        allowACMEByPass = true;
         http = {
           aliasHeadersStrategy = "delete";
-          tls.certResolver = "letsencrypt";
+          # One wildcard covers the dashboard and every proxy service name.
+          tls = {
+            certResolver = "letsencrypt";
+            domains = [{main = "*.${constants.extDomain}";}];
+          };
         };
         # gRPC signal streams and the proxy websocket outlive the 60s default.
         transport.respondingTimeouts = {
@@ -58,7 +60,11 @@
     certificatesResolvers.letsencrypt.acme = {
       inherit email;
       storage = "/letsencrypt/acme.json";
-      tlsChallenge = {};
+      # DNS-01 needs no inbound port and is the only way to a wildcard.
+      dnsChallenge = {
+        provider = "bunny";
+        resolvers = ["1.1.1.1:53" "9.9.9.9:53"];
+      };
     };
   };
 
@@ -113,6 +119,12 @@
     };
   };
 in {
+  sops.secrets."netbird/bunny.env" = {
+    sopsFile = ../../../../secrets/eclair/traefik.env;
+    format = "dotenv";
+    key = "";
+  };
+
   systemd.tmpfiles.settings."10-netbird-traefik" = {
     "${stateDir}".d = {mode = "0700";};
     "${stateDir}/letsencrypt".d = {mode = "0700";};
@@ -133,6 +145,7 @@ in {
       "${stateDir}/letsencrypt:/letsencrypt"
     ];
     ports = ["80:80" "443:443"];
+    environmentFiles = [config.sops.secrets."netbird/bunny.env".path];
     cmd = ["--configFile=/etc/traefik/traefik.yaml"];
     extraOptions = [
       # The server trusts this address, and the proxy checks the PROXY header source.

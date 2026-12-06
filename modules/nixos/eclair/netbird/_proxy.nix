@@ -1,61 +1,120 @@
-{config, ...}: let
+{
+  config,
+  pkgs,
+  ...
+}: let
   constants = import ../../../flake/_constants.nix;
 
   stateDir = "/var/lib/netbird-proxy";
+  certDir = "${stateDir}/certs";
   tokenFile = "${stateDir}/token";
   # On disk, not in /run: a generation switch restarts the container and must
   # still find the token.
   envFile = "${stateDir}/env";
 
+  acmeJson = "/var/lib/netbird-traefik/letsencrypt/acme.json";
+  wildcard = "*.${constants.extDomain}";
+
   edgeIp = "10.88.0.2";
+
+  # The proxy does not speak DNS-01, so it serves the wildcard Traefik obtains.
+  certField = field: ''
+    ${pkgs.jq}/bin/jq -r --arg d '${wildcard}' \
+      '[.letsencrypt.Certificates[]? | select(.domain.main == $d)] | first | .${field} // empty' \
+      ${acmeJson} 2>/dev/null || true
+  '';
 in {
   systemd = {
     tmpfiles.settings."10-netbird-proxy" = {
       "${stateDir}".d = {mode = "0700";};
-      # The ACME state is the certificate store; a lost directory means new certificates.
-      "${stateDir}/certs".d = {
+      # The proxy reads the certificate store as uid 1000.
+      "${certDir}".d = {
         mode = "0700";
         user = "1000";
         group = "1000";
       };
     };
 
-    # The token is a row in the management store, so a rebuilt host must mint a new
-    # one. It stays on the host and never enters git.
-    services.netbird-proxy-env = {
-      description = "Render the reverse proxy environment";
-      requires = ["podman-netbird-server.service"];
-      after = ["podman-netbird-server.service"];
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-      };
-      script = ''
-        # The upstream image runs as uid 1000, and ACME writes the certificate store.
-        chown -R 1000:1000 ${stateDir}/certs
-
-        if [ ! -s ${tokenFile} ]; then
+    services = {
+      # Traefik renews 30 days ahead; the timer copies the renewed pair over.
+      netbird-proxy-certs = {
+        description = "Copy the Traefik wildcard certificate to the reverse proxy";
+        requires = ["podman-netbird-traefik.service"];
+        after = ["podman-netbird-traefik.service"];
+        serviceConfig = {
+          Type = "oneshot";
+          Restart = "on-failure";
+          RestartSec = 60;
+        };
+        script = ''
+          set -eu
           umask 077
-          token=""
-          for _ in $(seq 1 12); do
-            token=$(${config.virtualisation.podman.package}/bin/podman exec netbird-server \
-              /go/bin/netbird-server --config /var/lib/netbird/config.yaml \
-              admin token create --name eclair-proxy 2>/dev/null \
-              | sed -n 's/^Token: \(nbx_[A-Za-z0-9]*\)$/\1/p' || true)
-            [ -n "$token" ] && break
-            sleep 5
-          done
-          [ -n "$token" ] || { echo "netbird-server returned no proxy token" >&2; exit 1; }
-          printf '%s\n' "$token" > ${tokenFile}
-        fi
-        printf 'NB_PROXY_TOKEN=%s\n' "$(cat ${tokenFile})" > ${envFile}
-        chmod 0600 ${envFile}
-      '';
+          cert=$(${certField "certificate"})
+          key=$(${certField "key"})
+          [ -n "$cert" ] && [ -n "$key" ] || {
+            echo "no ${wildcard} certificate in ${acmeJson}" >&2
+            exit 1
+          }
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          printf '%s' "$cert" | base64 -d > "$tmp/tls.crt"
+          printf '%s' "$key" | base64 -d > "$tmp/tls.key"
+          # Rename over the old pair, so a reader never sees half a certificate.
+          install -o 1000 -g 1000 -m 0644 "$tmp/tls.crt" ${certDir}/.tls.crt
+          install -o 1000 -g 1000 -m 0600 "$tmp/tls.key" ${certDir}/.tls.key
+          mv -f ${certDir}/.tls.crt ${certDir}/tls.crt
+          mv -f ${certDir}/.tls.key ${certDir}/tls.key
+        '';
+      };
+
+      # The token is a row in the management store, so a rebuilt host must mint a new
+      # one. It stays on the host and never enters git.
+      netbird-proxy-env = {
+        description = "Render the reverse proxy environment";
+        requires = ["podman-netbird-server.service"];
+        after = ["podman-netbird-server.service"];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+        };
+        script = ''
+          # The upstream image runs as uid 1000 and reads the certificate store.
+          chown -R 1000:1000 ${certDir}
+
+          if [ ! -s ${tokenFile} ]; then
+            umask 077
+            token=""
+            for _ in $(seq 1 12); do
+              token=$(${config.virtualisation.podman.package}/bin/podman exec netbird-server \
+                /go/bin/netbird-server --config /var/lib/netbird/config.yaml \
+                admin token create --name eclair-proxy 2>/dev/null \
+                | sed -n 's/^Token: \(nbx_[A-Za-z0-9]*\)$/\1/p' || true)
+              [ -n "$token" ] && break
+              sleep 5
+            done
+            [ -n "$token" ] || { echo "netbird-server returned no proxy token" >&2; exit 1; }
+            printf '%s\n' "$token" > ${tokenFile}
+          fi
+          printf 'NB_PROXY_TOKEN=%s\n' "$(cat ${tokenFile})" > ${envFile}
+          chmod 0600 ${envFile}
+        '';
+      };
+
+      "podman-netbird-proxy" = {
+        requires = ["netbird-proxy-env.service"];
+        # Wants, not Requires: a first boot has no certificate yet, and the
+        # container retries until the cert service writes one.
+        wants = ["netbird-proxy-certs.service"];
+        after = ["netbird-proxy-env.service" "netbird-proxy-certs.service"];
+      };
     };
 
-    services."podman-netbird-proxy" = {
-      requires = ["netbird-proxy-env.service"];
-      after = ["netbird-proxy-env.service"];
+    timers.netbird-proxy-certs = {
+      wantedBy = ["timers.target"];
+      timerConfig = {
+        OnBootSec = "5min";
+        OnUnitActiveSec = "1h";
+      };
     };
   };
 
@@ -63,7 +122,7 @@ in {
 
   virtualisation.oci-containers.containers.netbird-proxy = {
     image = "docker.io/netbirdio/reverse-proxy:0.84.1@sha256:7479216e4e2be04c8b8f03689d72bf913e1e24e5f2416cf89e52dc406fcbafc4";
-    volumes = ["${stateDir}/certs:/certs"];
+    volumes = ["${certDir}:/certs"];
     ports = ["51820:51820/udp"];
     environment = {
       # Every ext name is a service subdomain, so no custom domain and no CNAME.
@@ -72,10 +131,8 @@ in {
       NB_PROXY_MANAGEMENT_ADDRESS = "http://netbird-server:80";
       NB_PROXY_ALLOW_INSECURE = "true";
       NB_PROXY_ADDRESS = ":8443";
-      # Traefik passes the TLS connection through, so the proxy issues the
-      # certificates for the service names itself.
-      NB_PROXY_ACME_CERTIFICATES = "true";
-      NB_PROXY_ACME_CHALLENGE_TYPE = "tls-alpn-01";
+      # Traefik passes the TLS connection through, and the wildcard covers every
+      # service name.
       NB_PROXY_CERTIFICATE_DIRECTORY = "/certs";
       NB_PROXY_FORWARDED_PROTO = "https";
       NB_PROXY_PROXY_PROTOCOL = "true";

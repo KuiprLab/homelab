@@ -18,6 +18,7 @@ flowchart TB
   traefik -->|"host netbird.ext"| dashboard
   traefik -->|"api · oauth2 · grpc · relay"| server
   traefik -->|"tcp passthrough · proxy protocol v2"| proxy
+  traefik -.->|"*.ext certificate from acme.json"| proxy
 
   proxy -->|"management · grpc"| server
 ```
