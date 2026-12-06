@@ -8,7 +8,6 @@ flowchart TB
       dashboard["netbird-dashboard<br/>:80"]
       server["netbird-server<br/>:80 · 3478/udp"]
       proxy["netbird-proxy<br/>:8443 · 51820/udp"]
-      crowdsec["netbird-crowdsec<br/>LAPI :8080 · appsec :7422"]
     end
   end
 
@@ -19,8 +18,6 @@ flowchart TB
   traefik -->|"host netbird.ext"| dashboard
   traefik -->|"api · oauth2 · grpc · relay"| server
   traefik -->|"tcp passthrough · proxy protocol v2"| proxy
-  traefik -->|"bouncer stream · appsec"| crowdsec
 
   proxy -->|"management · grpc"| server
-  proxy -->|"ip reputation"| crowdsec
 ```

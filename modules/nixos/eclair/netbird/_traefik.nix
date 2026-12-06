@@ -55,11 +55,6 @@
       idleConnTimeout = "0s";
     };
 
-    experimental.plugins.bouncer = {
-      moduleName = "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin";
-      version = "v1.7.1";
-    };
-
     certificatesResolvers.letsencrypt.acme = {
       inherit email;
       storage = "/letsencrypt/acme.json";
@@ -74,16 +69,7 @@
           rule = "Host(`${domain}`)";
           entryPoints = ["websecure"];
           service = "netbird-dashboard";
-          middlewares = ["netbird-dashboard-crowdsec"];
           priority = 1;
-        };
-        # The auth service and the management API run in netbird-server, not the dashboard.
-        netbird-api = {
-          rule = "Host(`${domain}`) && (PathPrefix(`/api`) || PathPrefix(`/oauth2`))";
-          entryPoints = ["websecure"];
-          service = "netbird-server";
-          middlewares = ["netbird-dashboard-crowdsec"];
-          priority = 110;
         };
         netbird-grpc = {
           rule = "Host(`${domain}`) && (PathPrefix(`/signalexchange.SignalExchange/`) || PathPrefix(`/management.ManagementService/`) || PathPrefix(`/management.ProxyService/`))";
@@ -92,24 +78,11 @@
           priority = 100;
         };
         netbird-backend = {
-          rule = "Host(`${domain}`) && (PathPrefix(`/relay`) || PathPrefix(`/ws-proxy/`))";
+          rule = "Host(`${domain}`) && (PathPrefix(`/relay`) || PathPrefix(`/ws-proxy/`) || PathPrefix(`/api`) || PathPrefix(`/oauth2`))";
           entryPoints = ["websecure"];
           service = "netbird-server";
           priority = 100;
         };
-      };
-
-      middlewares.netbird-dashboard-crowdsec.plugin.bouncer = {
-        enabled = true;
-        crowdsecMode = "stream";
-        crowdsecLapiScheme = "http";
-        crowdsecLapiHost = "netbird-crowdsec:8080";
-        # The bouncer key comes from sops, so the middleware names a file.
-        crowdsecLapiKeyFile = "/run/secrets/crowdsec-lapi-key";
-        crowdsecAppsecEnabled = true;
-        crowdsecAppsecHost = "netbird-crowdsec:7422";
-        crowdsecAppsecFailureBlock = true;
-        crowdsecAppsecUnreachableBlock = true;
       };
 
       services = {
@@ -158,12 +131,9 @@ in {
       "${staticConfig}:/etc/traefik/traefik.yaml:ro"
       "${dynamicConfig}:/etc/traefik/dynamic.yaml:ro"
       "${stateDir}/letsencrypt:/letsencrypt"
-      "${config.sops.secrets."crowdsec/lapi-key".path}:/run/secrets/crowdsec-lapi-key:ro"
     ];
     ports = ["80:80" "443:443"];
     cmd = ["--configFile=/etc/traefik/traefik.yaml"];
-    # The plugin blocks traffic until its first sync with the LAPI.
-    dependsOn = ["netbird-crowdsec"];
     extraOptions = [
       # The server trusts this address, and the proxy checks the PROXY header source.
       "--ip=10.88.0.2"

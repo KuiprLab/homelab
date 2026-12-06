@@ -49,10 +49,6 @@ in {
           printf '%s\n' "$token" > ${tokenFile}
         fi
         printf 'NB_PROXY_TOKEN=%s\n' "$(cat ${tokenFile})" > ${envFile}
-        # The proxy checks client IPs against the same LAPI as Traefik.
-        printf 'NB_PROXY_CROWDSEC_API_URL=http://netbird-crowdsec:8080\n' >> ${envFile}
-        printf 'NB_PROXY_CROWDSEC_API_KEY=%s\n' \
-          "$(tr -d '\n' < ${config.sops.secrets."crowdsec/proxy-key".path})" >> ${envFile}
         chmod 0600 ${envFile}
       '';
     };
@@ -87,7 +83,7 @@ in {
       NB_PROXY_TRUSTED_PROXIES = edgeIp;
     };
     environmentFiles = [envFile];
-    dependsOn = ["netbird-server" "netbird-crowdsec"];
+    dependsOn = ["netbird-server"];
     extraOptions = [
       # The embedded client dials Signal and the relay at the public name, and
       # eclair has no hairpin NAT. Traefik holds a fixed address on the bridge.
