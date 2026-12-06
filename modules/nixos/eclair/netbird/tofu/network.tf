@@ -2,10 +2,6 @@ data "netbird_network" "sorbet" {
   name = "sorbet"
 }
 
-data "netbird_group" "all" {
-  name = "All"
-}
-
 # The phone and the laptop hold the tunnel. Add a peer here to grant it.
 data "netbird_peer" "iphone" {
   name = "iPhone"
@@ -15,10 +11,14 @@ resource "netbird_group" "vpn" {
   name  = "vpn-users"
   peers = [data.netbird_peer.iphone.id]
 }
-
 # Resources only. The policy below decides who may reach them.
 resource "netbird_group" "internal" {
   name = "internal"
+}
+
+# Public services. No peer needs them: the proxy reaches them on its own.
+resource "netbird_group" "external" {
+  name = "external"
 }
 
 # One resource per public service. The map comes from _tofu.nix.
@@ -28,7 +28,7 @@ resource "netbird_network_resource" "service" {
   network_id = data.netbird_network.sorbet.id
   name       = each.value.resource
   address    = each.value.host
-  groups     = [data.netbird_group.all.id]
+  groups     = [netbird_group.external.id]
   enabled    = true
 }
 

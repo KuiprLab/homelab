@@ -41,7 +41,8 @@ zone. The public services come from the `proxyServices` map in `_tofu.nix`, and 
 and a reverse proxy service.
 
 The internal names sit in the `internal` group, and the `vpn-users` group holds the peers that may reach them. The
-account still carries its default `All` to `All` accept rule: disable it once the phone reaches the int names.
+public services sit in `external`, which no policy names, so a peer cannot reach them through the tunnel. The account
+still carries its default `All` to `All` accept rule: disable it once the phone reaches the int names.
 
 The cluster operator owns the network and the `int-edge` resource. Its resource names come from the CR UID, so that
 one entry keeps a UUID name.
