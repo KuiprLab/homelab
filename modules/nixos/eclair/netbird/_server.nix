@@ -71,6 +71,9 @@ in {
     volumes = ["${stateDir}:${stateDir}"];
     ports = ["3478:3478/udp"];
     cmd = ["--config" configFile];
+    environment = {
+      NB_MCP_ENABLED = "true";
+    };
     extraOptions = ["--memory=448m"];
     log-driver = "journald";
   };

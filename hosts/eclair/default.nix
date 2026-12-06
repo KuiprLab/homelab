@@ -22,9 +22,6 @@ in {
             allowUnfree = true;
             allowBroken = false;
           };
-
-          # The pinned crowdsec module has no doc.md, so nixos-manual-html fails the redirect check.
-          documentation.nixos.checkRedirects = false;
         }
         {system.configurationRevision = self.rev or self.dirtyRev or null;}
       ]
