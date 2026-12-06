@@ -36,6 +36,12 @@ with `opsops edit secrets/eclair/netbird.env`.
 
 `just tofu` runs `plan` as root over ssh. Pass `apply` to change the account.
 
-The cluster operator owns the zone, the network and one resource per service. OpenTofu reads those resources back and
-matches them on their description, which is `<service>/<namespace>`. A service joins the proxy only after its
-`NetworkResource` in `cluster/infrastructure/netbird-services.nix` reports ready, and the hourly run picks it up.
+Two lists feed the render. The int names come from `lanNames` in `modules/flake/_constants.nix`, filtered by the int
+zone. The public services come from the `proxyServices` map in `_tofu.nix`, and one entry adds both a network resource
+and a reverse proxy service.
+
+The internal names sit in the `internal` group, and the `vpn-users` group holds the peers that may reach them. The
+account still carries its default `All` to `All` accept rule: disable it once the phone reaches the int names.
+
+The cluster operator owns the network and the `int-edge` resource. Its resource names come from the CR UID, so that
+one entry keeps a UUID name.

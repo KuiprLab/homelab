@@ -10,11 +10,40 @@
 
   stateDir = "/var/lib/opentofu/netbird";
 
-  # Generated, so the zones keep one source in _constants.nix.
-  tfvars = pkgs.writeText "netbird.auto.tfvars" ''
-    domain     = "${domain}"
-    ext_domain = "${constants.extDomain}"
-  '';
+  # The names the cluster serves internally; the same list feeds the LAN DNS.
+  intHosts = builtins.filter (n: lib.hasSuffix ".${constants.intDomain}" n) constants.lanNames;
+
+  # One entry adds a resource and a reverse proxy service.
+  proxyServices = {
+    beszel = {
+      resource = "beszel-hub";
+      host = "beszel-hub.monitoring.svc.cluster.local";
+      port = 8090;
+    };
+    gotify = {
+      resource = "gotify";
+      host = "gotify.monitoring.svc.cluster.local";
+      port = 80;
+    };
+    igotify = {
+      resource = "igotify";
+      host = "igotify.monitoring.svc.cluster.local";
+      port = 8080;
+    };
+    id = {
+      resource = "pocket-id";
+      host = "pocket-id.auth.svc.cluster.local";
+      port = 1411;
+    };
+  };
+
+  # Generated, so every list keeps one source in _constants.nix.
+  tfvars = pkgs.writeText "netbird.auto.tfvars.json" (builtins.toJSON {
+    inherit domain;
+    ext_domain = constants.extDomain;
+    int_hosts = intHosts;
+    proxy_services = proxyServices;
+  });
 
   # sops copies the dotenv file whole, so the prefix comes off here.
   tofu = pkgs.writeShellScriptBin "netbird-tofu" ''
@@ -57,9 +86,9 @@ in {
         umask 077
         # tofu init writes beside the config, and the store is read only.
         mkdir -p ${stateDir}
-        rm -f ${stateDir}/*.tf
+        rm -f ${stateDir}/*.tf ${stateDir}/*.tfvars ${stateDir}/*.tfvars.json
         cp ${./tofu}/*.tf ${stateDir}/
-        cp ${tfvars} ${stateDir}/netbird.auto.tfvars
+        cp ${tfvars} ${stateDir}/netbird.auto.tfvars.json
         ${tofu}/bin/netbird-tofu init -input=false
         ${tofu}/bin/netbird-tofu apply -auto-approve -input=false
       '';
