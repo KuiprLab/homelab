@@ -7,21 +7,21 @@
   constants = import ../../../flake/_constants.nix;
 
   domain = "netbird.${constants.extDomain}";
-  zone = "k8s.${constants.intDomain}";
 
   stateDir = "/var/lib/opentofu/netbird";
 
-  # Generated, so the zone and the name keep one source in _constants.nix.
+  # Generated, so the zones keep one source in _constants.nix.
   tfvars = pkgs.writeText "netbird.auto.tfvars" ''
     domain     = "${domain}"
     ext_domain = "${constants.extDomain}"
-    zone       = "${zone}"
   '';
 
-  # `just tofu plan` runs this over ssh, so the token stays on the host.
+  # sops copies the dotenv file whole, so the prefix comes off here.
   tofu = pkgs.writeShellScriptBin "netbird-tofu" ''
     set -eu
-    export NB_PAT="$(cat ${config.sops.secrets."netbird/pat".path})"
+    NB_PAT="$(sed -n 's/^NB_PAT=//p' ${config.sops.secrets."netbird/pat".path})"
+    [ -n "$NB_PAT" ] || { echo "no NB_PAT in the secret" >&2; exit 1; }
+    export NB_PAT
     exec ${lib.getExe pkgs.opentofu} -chdir=${stateDir} "$@"
   '';
 in {
@@ -29,7 +29,7 @@ in {
   sops.secrets."netbird/pat" = {
     sopsFile = ../../../../secrets/eclair/netbird.env;
     format = "dotenv";
-    key = "NB_PAT";
+    key = "";
   };
 
   environment.systemPackages = [pkgs.opentofu tofu];
@@ -56,6 +56,8 @@ in {
         set -eu
         umask 077
         # tofu init writes beside the config, and the store is read only.
+        mkdir -p ${stateDir}
+        rm -f ${stateDir}/*.tf
         cp ${./tofu}/*.tf ${stateDir}/
         cp ${tfvars} ${stateDir}/netbird.auto.tfvars
         ${tofu}/bin/netbird-tofu init -input=false

@@ -25,7 +25,7 @@ flowchart TB
 
 ## Account configuration
 
-OpenTofu owns the NetBird account. `_tofu.nix` copies `tofu/` into `/var/lib/opentofu/netbird`, runs `init` and
+OpenTofu owns the reverse proxy services. `_tofu.nix` copies `tofu/` into `/var/lib/opentofu/netbird`, runs `init` and
 `apply` on activation and hourly, and keeps the state in that directory.
 
 The provider calls `https://netbird.ext.kuipr.de`. eclair has no hairpin NAT, so `/etc/hosts` points that name at
@@ -36,8 +36,6 @@ with `opsops edit secrets/eclair/netbird.env`.
 
 `just tofu` runs `plan` as root over ssh. Pass `apply` to change the account.
 
-An existing zone needs one `tofu import netbird_dns_zone.cluster <zone-id>`.
-
-The first apply creates only the zone. The network `sorbet` and the `int-edge` resource come from the operator, so
-the data sources fail until it reconciles, and the hourly run picks them up afterwards. Each service targets traefik
-on port 80 and passes the Host header, so no service ClusterIP enters the configuration.
+The cluster operator owns the zone, the network and one resource per service. OpenTofu reads those resources back and
+matches them on their description, which is `<service>/<namespace>`. A service joins the proxy only after its
+`NetworkResource` in `cluster/infrastructure/netbird-services.nix` reports ready, and the hourly run picks it up.

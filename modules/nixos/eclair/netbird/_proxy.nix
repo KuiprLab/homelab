@@ -39,6 +39,10 @@ in {
       # Traefik renews 30 days ahead; the timer copies the renewed pair over.
       netbird-proxy-certs = {
         description = "Copy the Traefik wildcard certificate to the reverse proxy";
+        wantedBy = ["multi-user.target"];
+        # The certificate arrives a minute after a cold boot, so the unit must retry
+        # until it exists instead of giving up on the start limit.
+        startLimitIntervalSec = 0;
         requires = ["podman-netbird-traefik.service"];
         after = ["podman-netbird-traefik.service"];
         serviceConfig = {
@@ -102,10 +106,9 @@ in {
 
       "podman-netbird-proxy" = {
         requires = ["netbird-proxy-env.service"];
-        # Wants, not Requires: a first boot has no certificate yet, and the
-        # container retries until the cert service writes one.
-        wants = ["netbird-proxy-certs.service"];
+        # A failed cert run must not take the proxy unit down with it.
         after = ["netbird-proxy-env.service" "netbird-proxy-certs.service"];
+        startLimitIntervalSec = 0;
       };
     };
 

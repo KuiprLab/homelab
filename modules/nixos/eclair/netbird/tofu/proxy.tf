@@ -1,27 +1,27 @@
 locals {
-  # Domain label to NetBird service name. Every target is traefik, which routes on
-  # the Host header that the proxy passes through.
+  # Domain label to the serviceRef that the operator resolved, plus the service port.
   cluster_services = {
-    beszel  = "beszel"
-    gotify  = "gotify"
-    igotify = "igotify"
-    id      = "pocket-id"
+    beszel  = { description = "beszel-hub/monitoring", port = 8090 }
+    gotify  = { description = "gotify/monitoring", port = 80 }
+    igotify = { description = "igotify/monitoring", port = 8080 }
+    id      = { description = "pocket-id/auth", port = 1411 }
   }
 }
 
 resource "netbird_reverse_proxy_service" "cluster" {
   for_each = local.cluster_services
 
-  name             = each.value
+  name             = each.key
   domain           = "${each.key}.${var.ext_domain}"
   mode             = "http"
   enabled          = true
   pass_host_header = true
 
   targets = [{
-    target_id   = data.netbird_network_resource.edge.id
-    target_type = "subnet"
-    port        = 80
+    target_id   = local.resources[each.value.description].id
+    target_type = "host"
+    host        = trimsuffix(local.resources[each.value.description].address, "/32")
+    port        = each.value.port
     protocol    = "http"
   }]
 
