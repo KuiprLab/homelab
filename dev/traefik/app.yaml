@@ -17,7 +17,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.0
-    helm.sh/chart: traefik-43.0.1
+    helm.sh/chart: traefik-43.1.0
   name: traefik
   namespace: traefik
 spec:
@@ -224,7 +224,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.0
-    helm.sh/chart: traefik-43.0.1
+    helm.sh/chart: traefik-43.1.0
   name: traefik
   namespace: traefik
 spec:
@@ -255,7 +255,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.0
-    helm.sh/chart: traefik-43.0.1
+    helm.sh/chart: traefik-43.1.0
   name: traefik
   namespace: traefik
 ---
@@ -271,7 +271,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.0
-    helm.sh/chart: traefik-43.0.1
+    helm.sh/chart: traefik-43.1.0
   name: traefik
   namespace: traefik
 spec:
@@ -299,7 +299,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.0
-    helm.sh/chart: traefik-43.0.1
+    helm.sh/chart: traefik-43.1.0
   name: traefik-traefik
   namespace: traefik
 rules:
@@ -364,7 +364,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.0
-    helm.sh/chart: traefik-43.0.1
+    helm.sh/chart: traefik-43.1.0
   name: traefik-traefik
   namespace: traefik
 roleRef:
@@ -387,7 +387,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.0
-    helm.sh/chart: traefik-43.0.1
+    helm.sh/chart: traefik-43.1.0
   name: traefik
   namespace: traefik
 rules:
@@ -409,7 +409,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: traefik
     app.kubernetes.io/version: v3.8.0
-    helm.sh/chart: traefik-43.0.1
+    helm.sh/chart: traefik-43.1.0
   name: traefik
   namespace: traefik
 roleRef:
