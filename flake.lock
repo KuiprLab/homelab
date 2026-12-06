@@ -431,22 +431,6 @@
         "type": "github"
       }
     },
-    "nixpkgs-crowdsec": {
-      "locked": {
-        "lastModified": 1781346399,
-        "narHash": "sha256-iEQ6kf7Pzxq9jyEgEDP9MB2fayckqJTcNtMDLVpkREg=",
-        "owner": "TornaxO7",
-        "repo": "nixpkgs",
-        "rev": "72de654bfafff415d5d9faabd29276310b70d349",
-        "type": "github"
-      },
-      "original": {
-        "owner": "TornaxO7",
-        "ref": "crowdsec",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
     "nixpkgs-lib": {
       "locked": {
         "lastModified": 1795928076,
@@ -595,7 +579,6 @@
         "import-tree": "import-tree",
         "kubenix": "kubenix",
         "nixpkgs": "nixpkgs_5",
-        "nixpkgs-crowdsec": "nixpkgs-crowdsec",
         "rex": "rex",
         "sofka": "sofka",
         "sops-nix": "sops-nix",

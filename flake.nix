@@ -42,9 +42,6 @@
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # PR #446307: the crowdsec module merged into nixpkgs is broken.
-    nixpkgs-crowdsec.url = "github:TornaxO7/nixpkgs/crowdsec";
   };
 
   outputs = inputs:
