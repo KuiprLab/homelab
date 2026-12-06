@@ -1,10 +1,10 @@
 locals {
-  # Domain label to the serviceRef that the operator resolved, plus the service port.
+  # Domain label to the resource that reaches the service, plus the service port.
   cluster_services = {
-    beszel  = { description = "beszel-hub/monitoring", port = 8090 }
-    gotify  = { description = "gotify/monitoring", port = 80 }
-    igotify = { description = "igotify/monitoring", port = 8080 }
-    id      = { description = "pocket-id/auth", port = 1411 }
+    beszel  = { resource = netbird_network_resource.beszel, port = 8090 }
+    gotify  = { resource = netbird_network_resource.gotify, port = 80 }
+    igotify = { resource = netbird_network_resource.igotify, port = 8080 }
+    id      = { resource = netbird_network_resource.pocket-id, port = 1411 }
   }
 }
 
@@ -18,9 +18,9 @@ resource "netbird_reverse_proxy_service" "cluster" {
   pass_host_header = true
 
   targets = [{
-    target_id   = local.resources[each.value.description].id
-    target_type = "host"
-    host        = trimsuffix(local.resources[each.value.description].address, "/32")
+    target_id   = each.value.resource.id
+    target_type = "domain"
+    host        = each.value.resource.address
     port        = each.value.port
     protocol    = "http"
   }]
