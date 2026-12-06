@@ -203,3 +203,8 @@ upload-secrets host:
 [group('misc')]
 update-inputs:
     @NIX_CONFIG="access-tokens = github.com=$(gh auth token)" nix flake update
+
+# Run OpenTofu against the NetBird account. The config and state live on eclair.
+[group('netbird')]
+tofu action="plan" host="eclair":
+    ssh {{host}} sudo netbird-tofu {{action}}
