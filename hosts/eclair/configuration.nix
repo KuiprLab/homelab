@@ -49,10 +49,6 @@ in {
         CPUWeight = 20;
         IOWeight = 20;
       };
-      crowdsec-update-hub.serviceConfig = {
-        CPUWeight = 20;
-        IOWeight = 20;
-      };
     };
 
     # lz4 compresses several times faster than zstd; on one vCPU the fault
