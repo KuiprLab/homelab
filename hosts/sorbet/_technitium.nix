@@ -57,6 +57,12 @@
       ipAddress = "192.168.0.5";
       hostName = "tiramisu";
     }
+    # localtuya stores this address; a new lease breaks the lamp.
+    {
+      hardwareAddress = "3c:71:bf:26:2d:27";
+      ipAddress = "192.168.0.10";
+      hostName = "smart-bulb";
+    }
   ];
 in {
   imports = [
