@@ -47,7 +47,7 @@ _: {
                 };
               };
               containers.subtidal = {
-                image = "ghcr.io/frostplexx/subtidal:latest@sha256:c1cc682ef0e1db824c16d256fe739a3ba8bd599e77c29f8bebd8902b4199c291";
+                image = "ghcr.io/frostplexx/subtidal:latest@sha256:bdf708c51454b425b22cf39737babce2613febe2980a311c531401e4189e7e9a";
                 env = [
                   {
                     name = "TZ";
