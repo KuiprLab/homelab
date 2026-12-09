@@ -25,7 +25,7 @@ spec:
                 - name: GOTIFY_BASE_URL
                   value: http://gotify.monitoring.svc.cluster.local
                 - name: GOTIFY_APPS_JSON
-                  value: '{"aurral":{"description":"Music library sync","icon":"aurral"},"beszel":{"description":"Host monitoring alerts","icon":"beszel"},"comin-eclair":{"description":"Deployment notifications for eclair","icon":"nixos"},"comin-sorbet":{"description":"Deployment notifications for sorbet","icon":"nixos"},"healthchecks":{"description":"Dead man''s switch","icon":"healthchecks"},"kwatch":{"description":"Kubernetes incidents","icon":"kubernetes"},"tidarr":{"description":"Tidal downloads","icon":"tidarr"}}'
+                  value: '{"aurral":{"description":"Music library sync","icon":"aurral"},"beszel":{"description":"Host monitoring alerts","icon":"beszel"},"comin-eclair":{"description":"Deployment notifications for eclair","icon":"nixos"},"comin-sorbet":{"description":"Deployment notifications for sorbet","icon":"nixos"},"gatus":{"description":"Uptime checks","icon":"gatus"},"healthchecks":{"description":"Dead man''s switch","icon":"healthchecks"},"kwatch":{"description":"Kubernetes incidents","icon":"kubernetes"},"tidarr":{"description":"Tidal downloads","icon":"tidarr"}}'
                 - name: GOTIFY_USER_NAME
                   value: daniel
                 - name: TOKEN_DIR
