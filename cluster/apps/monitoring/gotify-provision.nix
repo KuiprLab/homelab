@@ -30,6 +30,10 @@ _: let
       icon = "healthchecks";
       description = "Dead man's switch";
     };
+    gatus = {
+      icon = "gatus";
+      description = "Uptime checks";
+    };
   };
 
   script = builtins.readFile ../../../apps/gotify-provision/apply.sh;
