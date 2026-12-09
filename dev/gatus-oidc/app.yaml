@@ -1,0 +1,18 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: gatus-oidc
+  name: gatus
+  namespace: auth
+spec:
+  allowedUserGroups:
+    - name: admin
+    - name: users
+  callbackUrls:
+    - https://uptime.dev.kuipr.de/authorization-code/callback
+  clientID: gatus
+  description: Uptime monitoring
+  launchUrl: https://uptime.dev.kuipr.de
+  name: Gatus
