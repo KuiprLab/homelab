@@ -40,14 +40,16 @@ _: {
         kwatch
       ];
 
-      shellHook = ''
-        # Prefer the merged kubeconfig so both clusters are available.
+      shellHook = /* bash */ ''
+        # Prod is the active context; the dev contexts stay reachable with kubectx.
         if [ -z "''${KUBECONFIG:-}" ]; then
-          if [ -f "$HOME/.kube/config" ]; then
-            export KUBECONFIG="$HOME/.kube/config"
-          else
-            export KUBECONFIG="$HOME/.kube/sorbet-dev.yaml"
-          fi
+          kubeconfigs=""
+          for candidate in "$HOME/.kube/sorbet.yaml" "$HOME/.kube/config" "$HOME/.kube/sorbet-dev.yaml"; do
+            if [ -f "$candidate" ]; then
+              kubeconfigs="''${kubeconfigs:+$kubeconfigs:}$candidate"
+            fi
+          done
+          export KUBECONFIG="''${kubeconfigs:-$HOME/.kube/config}"
         fi
         # The cluster runs kwatch in monitoring. The manager defaults to kwatch.
         export KWATCH_NAMESPACE="''${KWATCH_NAMESPACE:-monitoring}"
