@@ -1,12 +1,42 @@
 _: {
   flake.eclairNixosModules.gatus = {
     config,
+    lib,
     pkgs,
     ...
   }: let
     constants = import ../../flake/_constants.nix;
 
     host = "uptime.${constants.extDomain}";
+
+    # Everything eclair publishes: one name per proxy service, plus the two it serves
+    # itself.
+    extNames =
+      map (service: "${service}.${constants.extDomain}") (builtins.attrNames (import ./netbird/_services.nix))
+      ++ [
+        "netbird.${constants.extDomain}"
+        host
+      ];
+
+    # The int names answer on the LAN address, which this host cannot route.
+    intNames = builtins.filter (name: lib.hasSuffix ".${constants.intDomain}" name) constants.lanNames;
+
+    endpoint = {
+      name,
+      proxy ? false,
+    }:
+      {
+        inherit name;
+        url = "https://${name}";
+        interval = "5m";
+        # A login redirect is healthy; only a real error fails the check.
+        conditions = ["[STATUS] < 400"];
+        # Gatus ignores default-alert unless the endpoint names the type.
+        alerts = [{type = "gotify";}];
+      }
+      // lib.optionalAttrs proxy {
+        client.proxy-url = "socks5://netbird-monitor:1080";
+      };
 
     configFile = (pkgs.formats.yaml {}).generate "gatus-config.yaml" {
       storage = {
@@ -34,16 +64,14 @@ _: {
           send-on-resolved = true;
         };
       };
-      endpoints = [
-        {
-          name = "gotify";
-          url = "https://gotify.${constants.extDomain}";
-          interval = "5m";
-          conditions = ["[STATUS] == 200"];
-          # Gatus ignores default-alert unless the endpoint names the type.
-          alerts = [{type = "gotify";}];
-        }
-      ];
+      endpoints =
+        map (name: endpoint {inherit name;}) extNames
+        ++ map (name:
+          endpoint {
+            inherit name;
+            proxy = true;
+          })
+        intNames;
     };
   in {
     sops.secrets."gatus/env" = {
