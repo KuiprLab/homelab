@@ -45,16 +45,50 @@ deploy-dev:
     ./scripts/guard.sh "{{devHost}}" "deploy to"
     exec orb -m {{devMachine}} sudo nixos-rebuild switch --flake "{{justfile_directory()}}#sorbet-dev"
 
-# Write the dev cluster kubeconfig to ~/.kube/sorbet-dev.yaml
+# Write the dev cluster kubeconfig to ~/.kube/sorbet-dev.yaml and refresh its 1Password item
 [group('kubernetes')]
 kubeconfig:
     #!/usr/bin/env bash
     set -euo pipefail
-    mkdir -p "$HOME/.kube"
     dest="$HOME/.kube/sorbet-dev.yaml"
-    orb -m {{devMachine}} -u root cat /etc/rancher/k3s/k3s.yaml |
-      sed -e "s|https://127.0.0.1:6443|https://{{devHost}}:6443|" \
-          -e "s|default|sorbet-dev|g" > "$dest"
+    tmp=$(mktemp)
+    trap 'rm -f "$tmp"' EXIT
+    mkdir -p "$HOME/.kube"
+    orb -m {{devMachine}} -u root cat /etc/rancher/k3s/k3s.yaml > "$tmp"
+
+    view() { kubectl --kubeconfig "$tmp" config view --raw -o jsonpath="$1"; }
+    ca=$(view '{.clusters[0].cluster.certificate-authority-data}')
+    cert=$(view '{.users[0].user.client-certificate-data}' | base64 --decode)
+    key=$(view '{.users[0].user.client-key-data}' | base64 --decode)
+
+    # k3s mints a new admin certificate on every reinstall, so the vault copy follows the cluster.
+    op item edit kube-sorbet-dev "certificate[text]=$cert" "key[text]=$key" >/dev/null
+
+    cat > "$dest" <<EOF
+    apiVersion: v1
+    kind: Config
+    clusters:
+    - cluster:
+        certificate-authority-data: $ca
+        server: https://{{devHost}}:6443
+      name: sorbet-dev
+    contexts:
+    - context:
+        cluster: sorbet-dev
+        user: sorbet-dev
+      name: sorbet-dev
+    current-context: sorbet-dev
+    users:
+    - name: sorbet-dev
+      user:
+        exec:
+          apiVersion: client.authentication.k8s.io/v1
+          interactiveMode: IfAvailable
+          command: {{justfile_directory()}}/scripts/credential.sh
+          env:
+          - name: KUBE_CRED_ITEM
+            value: op://Homelab/kube-sorbet-dev
+    EOF
     chmod 600 "$dest"
     echo "$dest"
 

@@ -13,29 +13,8 @@
   # The names the cluster serves internally; the same list feeds the LAN DNS.
   intHosts = builtins.filter (n: lib.hasSuffix ".${constants.intDomain}" n) constants.lanNames;
 
-  # One entry adds a resource and a reverse proxy service.
-  proxyServices = {
-    beszel = {
-      resource = "beszel-hub";
-      host = "beszel-hub.monitoring.svc.cluster.local";
-      port = 8090;
-    };
-    gotify = {
-      resource = "gotify";
-      host = "gotify.monitoring.svc.cluster.local";
-      port = 80;
-    };
-    igotify = {
-      resource = "igotify";
-      host = "igotify.monitoring.svc.cluster.local";
-      port = 8080;
-    };
-    id = {
-      resource = "pocket-id";
-      host = "pocket-id.auth.svc.cluster.local";
-      port = 1411;
-    };
-  };
+  # One entry adds a resource and a reverse proxy service; gatus reads the same list.
+  proxyServices = import ./_services.nix;
 
   # Generated, so every list keeps one source in _constants.nix.
   tfvars = pkgs.writeText "netbird.auto.tfvars.json" (builtins.toJSON {
