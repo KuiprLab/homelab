@@ -19,7 +19,7 @@ _: {
   in {
     # The gatus image is FROM scratch, so it reads config/config.yaml from /.
     virtualisation.oci-containers.containers.gatus = {
-      image = "twinproduction/gatus:latest";
+      image = "docker.io/twinproduction/gatus:latest";
       volumes = [
         "/var/lib/gatus:/data"
         "${configFile}:/config/config.yaml:ro"
