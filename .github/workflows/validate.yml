@@ -42,7 +42,7 @@ jobs:
           extra-conf: |
             extra-experimental-features = nix-command flakes external-builders
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
-      - uses: DeterminateSystems/flake-checker-action@2004fe88e9f2484161d40d046c7bbdba6c64b3e9 # main
+      - uses: DeterminateSystems/flake-checker-action@104c5d52c4c52f3035df88794c5648305c4cbd92 # main
       - name: Flake checks (statix, deadnix, treefmt, sni-routing)
         env:
           NIX_CONFIG: "access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}"
