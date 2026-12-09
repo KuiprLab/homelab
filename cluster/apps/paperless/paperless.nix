@@ -253,7 +253,7 @@ _: {
                 automountServiceAccountToken = false;
                 securityContext.seccompProfile.type = "RuntimeDefault";
                 containers.tika = {
-                  image = "docker.io/apache/tika:latest@sha256:0f0fbd7f053a2a9941b816ce6d6974493f5527f40c4d3491f9c2cecec30e612c";
+                  image = "docker.io/apache/tika:latest@sha256:12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864";
                   ports.http.containerPort = 9998;
                   readinessProbe.tcpSocket.port = 9998;
                   securityContext = {
