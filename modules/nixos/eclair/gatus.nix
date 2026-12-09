@@ -17,6 +17,11 @@ _: {
       ];
     };
   in {
+    # Podman fails the bind mount when the source is missing, so tmpfiles owns it.
+    systemd.tmpfiles.settings."10-gatus" = {
+      "/var/lib/gatus".d = {mode = "0700";};
+    };
+
     # The gatus image is FROM scratch, so it reads config/config.yaml from /.
     virtualisation.oci-containers.containers.gatus = {
       image = "docker.io/twinproduction/gatus:latest";
