@@ -40,6 +40,9 @@ Two lists feed the render. The int names come from `lanNames` in `modules/flake/
 zone. The public services come from the `proxyServices` map in `_tofu.nix`, and one entry adds both a network resource
 and a reverse proxy service.
 
+A container on eclair's podman bridge cannot be a proxy target. The proxy dials every target through its embedded
+NetBird client, so only peers and routed resources answer. Traefik serves gatus on `uptime.ext.kuipr.de` instead.
+
 The internal names sit in the `internal` group, and the `vpn-users` group holds the peers that may reach them. The
 public services sit in `external`, which no policy names, so a peer cannot reach them through the tunnel. The account
 still carries its default `All` to `All` accept rule: disable it once the phone reaches the int names.
