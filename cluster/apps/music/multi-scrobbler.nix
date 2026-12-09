@@ -130,6 +130,30 @@ _: {
           ];
         };
       };
+      # The auth middleware answers 401 on every path it covers, and gatus needs an
+      # unauthenticated probe. A longer rule wins over the "/" router above.
+      ingresses.multi-scrobbler-health = {
+        metadata.namespace = "music";
+        spec = {
+          ingressClassName = "traefik";
+          tls = [{hosts = [host];}];
+          rules = [
+            {
+              inherit host;
+              http.paths = [
+                {
+                  path = "/healthz";
+                  pathType = "Exact";
+                  backend.service = {
+                    name = "multi-scrobbler";
+                    port.number = 9078;
+                  };
+                }
+              ];
+            }
+          ];
+        };
+      };
     };
   };
 }

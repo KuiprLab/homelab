@@ -21,13 +21,20 @@ _: {
     # The int names answer on the LAN address, which this host cannot route.
     intNames = builtins.filter (name: lib.hasSuffix ".${constants.intDomain}" name) constants.lanNames;
 
+    # Forward auth answers 401 on every path it covers, so these checks use the health
+    # route that the app publishes without a middleware.
+    healthPath = {
+      "koito.${constants.intDomain}" = "/api/v1/health";
+      "scrobble.${constants.intDomain}" = "/healthz";
+    };
+
     endpoint = {
       name,
       proxy ? false,
     }:
       {
         inherit name;
-        url = "https://${name}";
+        url = "https://${name}${healthPath.${name} or ""}";
         interval = "5m";
         # A login redirect is healthy; only a real error fails the check.
         conditions = ["[STATUS] < 400"];

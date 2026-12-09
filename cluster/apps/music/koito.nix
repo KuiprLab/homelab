@@ -98,6 +98,30 @@ _: {
           ];
         };
       };
+      # The auth middleware answers 401 on every path it covers, and gatus needs an
+      # unauthenticated probe. A longer rule wins over the "/" router above.
+      ingresses.koito-health = {
+        metadata.namespace = "music";
+        spec = {
+          ingressClassName = "traefik";
+          tls = [{hosts = [host];}];
+          rules = [
+            {
+              inherit host;
+              http.paths = [
+                {
+                  path = "/api/v1/health";
+                  pathType = "Exact";
+                  backend.service = {
+                    name = "koito";
+                    port.number = 4110;
+                  };
+                }
+              ];
+            }
+          ];
+        };
+      };
     };
   };
 }

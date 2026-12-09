@@ -25,7 +25,13 @@ in {
         subsets = [
           {
             addresses = [{ip = constants.lanIp;}];
-            ports = [{port = 5380;}];
+            # Traefik matches endpoint ports by name, so it must match the Service port.
+            ports = [
+              {
+                name = "http";
+                port = 5380;
+              }
+            ];
           }
         ];
       };
