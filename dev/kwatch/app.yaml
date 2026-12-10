@@ -341,8 +341,8 @@ metadata:
     app.kubernetes.io/instance: kwatch
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: kwatch
-    app.kubernetes.io/version: v1.3.0
-    helm.sh/chart: kwatch-1.3.0
+    app.kubernetes.io/version: v1.4.0
+    helm.sh/chart: kwatch-1.4.0
   name: kwatch
   namespace: monitoring
 spec:
@@ -408,7 +408,7 @@ spec:
               value: ""
             - name: KWATCH_WATCH_SECRETS
               value: "false"
-          image: ghcr.io/abahmed/kwatch:v1.3.0
+          image: ghcr.io/abahmed/kwatch:v1.4.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -528,8 +528,8 @@ metadata:
     app.kubernetes.io/instance: kwatch
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: kwatch
-    app.kubernetes.io/version: v1.3.0
-    helm.sh/chart: kwatch-1.3.0
+    app.kubernetes.io/version: v1.4.0
+    helm.sh/chart: kwatch-1.4.0
   name: kwatch-data
   namespace: monitoring
 spec:
@@ -564,6 +564,40 @@ stringData:
         token: ${file:/tokens/kwatch}
 ---
 apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    helm.sh/resource-policy: keep
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: kwatch
+  labels:
+    app.kubernetes.io/instance: kwatch
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kwatch
+    app.kubernetes.io/version: v1.4.0
+    helm.sh/chart: kwatch-1.4.0
+  name: kwatch-digest-key
+  namespace: monitoring
+type: Opaque
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    helm.sh/resource-policy: keep
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: kwatch
+  labels:
+    app.kubernetes.io/instance: kwatch
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kwatch
+    app.kubernetes.io/version: v1.4.0
+    helm.sh/chart: kwatch-1.4.0
+  name: kwatch-state-key
+  namespace: monitoring
+type: Opaque
+---
+apiVersion: v1
 automountServiceAccountToken: true
 kind: ServiceAccount
 metadata:
@@ -574,8 +608,8 @@ metadata:
     app.kubernetes.io/instance: kwatch
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: kwatch
-    app.kubernetes.io/version: v1.3.0
-    helm.sh/chart: kwatch-1.3.0
+    app.kubernetes.io/version: v1.4.0
+    helm.sh/chart: kwatch-1.4.0
   name: kwatch
   namespace: monitoring
 ---
@@ -589,8 +623,8 @@ metadata:
     app.kubernetes.io/instance: kwatch
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: kwatch
-    app.kubernetes.io/version: v1.3.0
-    helm.sh/chart: kwatch-1.3.0
+    app.kubernetes.io/version: v1.4.0
+    helm.sh/chart: kwatch-1.4.0
   name: kwatch
   namespace: monitoring
 spec:
@@ -646,8 +680,8 @@ metadata:
     app.kubernetes.io/instance: kwatch
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: kwatch
-    app.kubernetes.io/version: v1.3.0
-    helm.sh/chart: kwatch-1.3.0
+    app.kubernetes.io/version: v1.4.0
+    helm.sh/chart: kwatch-1.4.0
   name: kwatch-monitoring
 rules:
   - apiGroups:
@@ -689,8 +723,8 @@ metadata:
     app.kubernetes.io/instance: kwatch
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: kwatch
-    app.kubernetes.io/version: v1.3.0
-    helm.sh/chart: kwatch-1.3.0
+    app.kubernetes.io/version: v1.4.0
+    helm.sh/chart: kwatch-1.4.0
   name: kwatch-monitoring
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -711,8 +745,33 @@ metadata:
     app.kubernetes.io/instance: kwatch
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: kwatch
-    app.kubernetes.io/version: v1.3.0
-    helm.sh/chart: kwatch-1.3.0
+    app.kubernetes.io/version: v1.4.0
+    helm.sh/chart: kwatch-1.4.0
+  name: kwatch-digest-key
+  namespace: monitoring
+rules:
+  - apiGroups:
+      - ""
+    resourceNames:
+      - kwatch-digest-key
+    resources:
+      - secrets
+    verbs:
+      - get
+      - update
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: kwatch
+  labels:
+    app.kubernetes.io/instance: kwatch
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kwatch
+    app.kubernetes.io/version: v1.4.0
+    helm.sh/chart: kwatch-1.4.0
   name: kwatch-leader-election
   namespace: monitoring
 rules:
@@ -742,8 +801,8 @@ metadata:
     app.kubernetes.io/instance: kwatch
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: kwatch
-    app.kubernetes.io/version: v1.3.0
-    helm.sh/chart: kwatch-1.3.0
+    app.kubernetes.io/version: v1.4.0
+    helm.sh/chart: kwatch-1.4.0
   name: kwatch-monitoring-control-plane-leases
   namespace: kube-system
 rules:
@@ -767,8 +826,8 @@ metadata:
     app.kubernetes.io/instance: kwatch
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: kwatch
-    app.kubernetes.io/version: v1.3.0
-    helm.sh/chart: kwatch-1.3.0
+    app.kubernetes.io/version: v1.4.0
+    helm.sh/chart: kwatch-1.4.0
   name: kwatch-restart-evidence
   namespace: monitoring
 rules:
@@ -780,6 +839,31 @@ rules:
       - get
 ---
 apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: kwatch
+  labels:
+    app.kubernetes.io/instance: kwatch
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kwatch
+    app.kubernetes.io/version: v1.4.0
+    helm.sh/chart: kwatch-1.4.0
+  name: kwatch-state-key
+  namespace: monitoring
+rules:
+  - apiGroups:
+      - ""
+    resourceNames:
+      - kwatch-state-key
+    resources:
+      - secrets
+    verbs:
+      - get
+      - update
+---
+apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
   annotations:
@@ -789,8 +873,31 @@ metadata:
     app.kubernetes.io/instance: kwatch
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: kwatch
-    app.kubernetes.io/version: v1.3.0
-    helm.sh/chart: kwatch-1.3.0
+    app.kubernetes.io/version: v1.4.0
+    helm.sh/chart: kwatch-1.4.0
+  name: kwatch-digest-key
+  namespace: monitoring
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kwatch-digest-key
+subjects:
+  - kind: ServiceAccount
+    name: kwatch
+    namespace: monitoring
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: kwatch
+  labels:
+    app.kubernetes.io/instance: kwatch
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kwatch
+    app.kubernetes.io/version: v1.4.0
+    helm.sh/chart: kwatch-1.4.0
   name: kwatch-leader-election
   namespace: monitoring
 roleRef:
@@ -812,8 +919,8 @@ metadata:
     app.kubernetes.io/instance: kwatch
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: kwatch
-    app.kubernetes.io/version: v1.3.0
-    helm.sh/chart: kwatch-1.3.0
+    app.kubernetes.io/version: v1.4.0
+    helm.sh/chart: kwatch-1.4.0
   name: kwatch-monitoring-control-plane-leases
   namespace: kube-system
 roleRef:
@@ -835,14 +942,37 @@ metadata:
     app.kubernetes.io/instance: kwatch
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: kwatch
-    app.kubernetes.io/version: v1.3.0
-    helm.sh/chart: kwatch-1.3.0
+    app.kubernetes.io/version: v1.4.0
+    helm.sh/chart: kwatch-1.4.0
   name: kwatch-restart-evidence
   namespace: monitoring
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
   name: kwatch-restart-evidence
+subjects:
+  - kind: ServiceAccount
+    name: kwatch
+    namespace: monitoring
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: kwatch
+  labels:
+    app.kubernetes.io/instance: kwatch
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kwatch
+    app.kubernetes.io/version: v1.4.0
+    helm.sh/chart: kwatch-1.4.0
+  name: kwatch-state-key
+  namespace: monitoring
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kwatch-state-key
 subjects:
   - kind: ServiceAccount
     name: kwatch
