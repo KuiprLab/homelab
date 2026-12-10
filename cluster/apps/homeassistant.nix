@@ -17,13 +17,6 @@ _: let
       external_url: "https://${host}"
       internal_url: "https://${host}"
 
-    # Traefik terminates TLS, so HA must trust the pod network for the client IP.
-    http:
-      use_x_forwarded_for: true
-      trusted_proxies:
-        - 10.42.0.0/16
-        - 192.168.139.0/24
-
     # auth_oidc is a custom component; it needs /config/custom_components/auth_oidc.
     auth_oidc:
       client_id: !secret auth_oidc_client_id
@@ -39,7 +32,8 @@ _: let
       - platform: wake_on_lan
         name: tiramisu
         mac: "74:56:3c:30:fc:b7"
-        host: tiramisu
+        # State comes from a ping. The DHCP reservation fixes the address; no DNS name exists.
+        host: 192.168.0.5
         broadcast_address: "192.168.0.255"
         broadcast_port: 9
         turn_off:
@@ -49,7 +43,7 @@ _: let
       tiramisu_poweroff: >-
         ssh -i /secrets/wol/id_ed25519 -o IdentitiesOnly=yes
         -o StrictHostKeyChecking=accept-new -o ConnectTimeout=5
-        power@tiramisu poweroff
+        power@192.168.0.5 poweroff
 
     rest_command:
       aurral_get:
@@ -243,7 +237,7 @@ in {
                 };
               };
               containers.homeassistant = {
-                image = "ghcr.io/home-assistant/home-assistant:stable@sha256:c9919da0a62f34530d1c640e15c4ec145e86360e22c30d6c55fb59304824f6b6";
+                image = "ghcr.io/home-assistant/home-assistant:stable@sha256:fabc5f84d03dec802ed41cf744f6b66440d5b02a93ab5760d30e6b18d0abd630";
                 env = [
                   {
                     name = "TZ";

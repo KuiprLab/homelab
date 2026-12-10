@@ -89,12 +89,20 @@
           service = "netbird-server";
           priority = 100;
         };
+        # gatus runs on the podman bridge next to Traefik, so no tunnel hop is needed.
+        uptime = {
+          rule = "Host(`uptime.${constants.extDomain}`)";
+          entryPoints = ["websecure"];
+          service = "uptime";
+          priority = 1;
+        };
       };
 
       services = {
         netbird-dashboard.loadBalancer.servers = [{url = "http://netbird-dashboard:80";}];
         netbird-server.loadBalancer.servers = [{url = "http://netbird-server:80";}];
         netbird-server-h2c.loadBalancer.servers = [{url = "h2c://netbird-server:80";}];
+        uptime.loadBalancer.servers = [{url = "http://gatus:8080";}];
       };
     };
 
@@ -103,10 +111,10 @@
       serversTransports.pp-v2.proxyProtocol.version = 2;
 
       # Every other ext name belongs to the proxy, which terminates its own TLS.
-      # The NetBird host is excluded, so the routers above keep it.
+      # The NetBird host and gatus are excluded, so their HTTP routers above keep them.
       routers.proxy-passthrough = {
         entryPoints = ["websecure"];
-        rule = "HostSNI(`*`) && !HostSNI(`${domain}`)";
+        rule = "HostSNI(`*`) && !HostSNI(`${domain}`) && !HostSNI(`uptime.${constants.extDomain}`)";
         service = "proxy-tls";
         tls.passthrough = true;
         priority = 1;
@@ -138,7 +146,7 @@ in {
   };
 
   virtualisation.oci-containers.containers.netbird-traefik = {
-    image = "docker.io/library/traefik:v3.7.18@sha256:9c437ac4f09ce6f4980a8544902d3475fdf70a1a7c578729581d2535dfa7d635";
+    image = "docker.io/library/traefik:v3.8.1@sha256:e7db1d52872c35deece0a5094549bd49ff8f63f940b88b92b9fc6a48a80c729a";
     volumes = [
       "${staticConfig}:/etc/traefik/traefik.yaml:ro"
       "${dynamicConfig}:/etc/traefik/dynamic.yaml:ro"

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "has": {
+      "url": "https://has.int.kuipr.de/api/mcp"
+    },
+    "netbird": {
+      "url": "https://netbird.ext.kuipr.de/api/mcp"
+    }
+  }
+}
