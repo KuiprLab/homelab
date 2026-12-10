@@ -111,7 +111,7 @@ _: {
         chart = kubenix.lib.helm.fetch {
           repo = "https://kwatch.dev/charts";
           chart = "kwatch";
-          version = "1.4.0";
+          version = "1.4.1";
           sha256 = "d8vhq5VdPN2tQt6T4005IG/uLBGTWUJXzELVPIYRmzw=";
         };
         values = {
