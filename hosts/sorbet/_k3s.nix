@@ -1,4 +1,4 @@
-{pkgs,...}: {
+{pkgs, ...}: {
   # 80/443: servicelb publishes Traefik; pods also reach it through the node IP.
   # 10250: kubelet; the API server and metrics-server scrape it.
   # 8123, 1900, 5353: Home Assistant runs on the host network, so Traefik and
