@@ -45,13 +45,33 @@ jobs:
           BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
           set -euo pipefail
-          if git diff --quiet; then
+          git add -A
+          if git diff --cached --quiet; then
             echo "every pinned hash is current"
             exit 0
           fi
-          git -c user.name="github-actions[bot]" \
-            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            -c commit.gpgsign=false commit -am "chore(charts): recompute sha256"
-          git push origin "HEAD:$BRANCH"
+          # Signed commits are required, and GitHub signs only commits it creates through the API.
+          additions=$(git diff --cached --name-only --diff-filter=ACMR -z |
+            while IFS= read -r -d '' path; do
+              jq -cn --arg path "$path" --arg contents "$(base64 -w0 "$path")" \
+                '{path: $path, contents: $contents}'
+            done | jq -s '.')
+          deletions=$(git diff --cached --name-only --diff-filter=D -z |
+            while IFS= read -r -d '' path; do
+              jq -cn --arg path "$path" '{path: $path}'
+            done | jq -s '.')
+          jq -n \
+            --arg repo "$GITHUB_REPOSITORY" \
+            --arg branch "$BRANCH" \
+            --arg oid "$(git rev-parse HEAD)" \
+            --argjson additions "$additions" \
+            --argjson deletions "$deletions" \
+            '{query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
+              variables: {input: {
+                branch: {repositoryNameWithOwner: $repo, branchName: $branch},
+                message: {headline: "chore(charts): recompute sha256"},
+                fileChanges: {additions: $additions, deletions: $deletions},
+                expectedHeadOid: $oid}}}' |
+            gh api graphql --input -
           # A push with GITHUB_TOKEN starts no workflow, so the checks need a dispatch.
           gh workflow run validate.yml --ref "$BRANCH"
