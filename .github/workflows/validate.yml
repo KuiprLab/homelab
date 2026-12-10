@@ -37,12 +37,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@9c6b7c2d7dfd40c868d9f6bd8cd9139fd5390945 # main
+        uses: DeterminateSystems/nix-installer-action@420a879af347a08ffc8f16adc3d1c8a154d1b251 # main
         with:
           extra-conf: |
             extra-experimental-features = nix-command flakes external-builders
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
-      - uses: DeterminateSystems/flake-checker-action@2004fe88e9f2484161d40d046c7bbdba6c64b3e9 # main
+      - uses: DeterminateSystems/flake-checker-action@104c5d52c4c52f3035df88794c5648305c4cbd92 # main
       - name: Flake checks (statix, deadnix, treefmt, sni-routing)
         env:
           NIX_CONFIG: "access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}"
