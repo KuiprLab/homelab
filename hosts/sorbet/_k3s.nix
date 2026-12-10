@@ -22,6 +22,8 @@
     # k3s bundles traefik, servicelb, coredns, local-path and metrics-server.
     extraFlags = [
       "--disable=traefik"
+      # TODO: drop once https://github.com/NixOS/nixpkgs/pull/577556 lands; the chart is not embedded.
+      "--disable=gateway-api-crd"
     ];
   };
 }
