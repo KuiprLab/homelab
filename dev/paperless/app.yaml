@@ -469,5 +469,5 @@ metadata:
 spec:
   callbackUrls:
     - https://paperless.dev.kuipr.de/accounts/oidc/pocketid/login/callback/
-  description: Document archive
   name: Paperless
+  notes: Document archive

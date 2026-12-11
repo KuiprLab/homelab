@@ -51,5 +51,5 @@ metadata:
 spec:
   callbackUrls:
     - https://beszel.dev.kuipr.de/api/oauth2-redirect
-  description: Host monitoring
   name: Beszel
+  notes: Host monitoring

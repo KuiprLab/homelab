@@ -4,7 +4,7 @@ metadata:
   name: pocket-id
   namespace: auth
 spec:
-  # v0.16.3 has no apiUrl: url is the API base, and only a metrics label.
+  # One static file serves both envs, so url stays the cluster address.
   external:
     url: http://pocket-id.auth.svc.cluster.local:1411
     apiKeySecretRef:
