@@ -64,7 +64,9 @@ Traefik loads `crowdsec-bouncer-traefik-plugin` at start and applies the `netbir
 router and to `netbird-dashboard-api`. That router owns `/api` and `/oauth2` at priority 110. `netbird-backend` keeps
 only `/relay` and `/ws-proxy/`, so a missing middleware cannot send those paths to the uninspected backend.
 
-AppSec blocks a request and fails closed: an unreachable LAPI or AppSec listener denies dashboard traffic.
+AppSec blocks a matched request. It passes a request when the LAPI or the AppSec listener
+cannot answer, so a CrowdSec restart does not close the management API. The plugin keeps
+the last decision cache through an outage.
 
 Per-service enforcement stays off until each reverse proxy service is set to `Enforce` in the dashboard. The default
 `Observe` and `Off` values never block.

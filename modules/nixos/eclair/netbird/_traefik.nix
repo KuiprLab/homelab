@@ -79,13 +79,16 @@
       middlewares.netbird-crowdsec.plugin.bouncer = {
         enabled = true;
         crowdsecMode = "stream";
+        # A CrowdSec restart must not close the management API: keep the last cache
+        # and pass a request when AppSec cannot answer.
+        updateMaxFailure = -1;
         crowdsecLapiScheme = "http";
         crowdsecLapiHost = "netbird-crowdsec:8080";
         crowdsecLapiKeyFile = "/crowdsec/dashboard";
         crowdsecAppsecEnabled = true;
         crowdsecAppsecHost = "netbird-crowdsec:7422";
-        crowdsecAppsecFailureBlock = true;
-        crowdsecAppsecUnreachableBlock = true;
+        crowdsecAppsecFailureBlock = false;
+        crowdsecAppsecUnreachableBlock = false;
       };
 
       routers = {
