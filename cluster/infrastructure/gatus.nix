@@ -10,7 +10,7 @@ _: {
         # Pinned so the eclair sops file can name the client before the first reconcile.
         clientID = "gatus";
         name = "Gatus";
-        description = "Uptime monitoring";
+        notes = "Uptime monitoring";
         launchUrl = "https://${host}";
         # Gatus serves its callback at /authorization-code/callback.
         callbackUrls = ["https://${host}/authorization-code/callback"];

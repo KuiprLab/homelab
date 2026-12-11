@@ -212,7 +212,7 @@ _: {
         metadata.namespace = "monitoring";
         spec = {
           name = "Gotify";
-          description = "Push notifications";
+          notes = "Push notifications";
           callbackUrls = [
             "https://${host}/auth/oidc/callback"
             "gotify://oidc/callback"

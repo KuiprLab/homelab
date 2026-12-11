@@ -24,7 +24,7 @@ in {
         metadata.namespace = "monitoring";
         spec = {
           name = "Beszel";
-          description = "Host monitoring";
+          notes = "Host monitoring";
           callbackUrls = ["https://${host}/api/oauth2-redirect"];
         };
       };

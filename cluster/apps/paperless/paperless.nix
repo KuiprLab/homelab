@@ -464,7 +464,7 @@ _: {
         metadata.namespace = "paperless";
         spec = {
           name = "Paperless";
-          description = "Document archive";
+          notes = "Document archive";
           callbackUrls = [
             "https://${host}/accounts/oidc/pocketid/login/callback/"
           ];

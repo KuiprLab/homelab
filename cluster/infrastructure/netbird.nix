@@ -8,7 +8,7 @@ _: {
         # Pinned so the NetBird dashboard can be filled in before the operator runs.
         clientID = "netbird";
         name = "NetBird";
-        description = "NetBird management";
+        notes = "NetBird management";
         launchUrl = "https://${host}";
         callbackUrls = ["https://${host}/oauth2/callback"];
         logoutCallbackUrls = ["https://${host}/oauth2/logout/callback"];

@@ -10,7 +10,7 @@
         name: pocket-id
         namespace: auth
       spec:
-        # v0.16.3 has no apiUrl: url is the API base, and only a metrics label.
+        # One static file serves both envs, so url stays the cluster address.
         external:
           url: http://pocket-id.auth.svc.cluster.local:1411
           apiKeySecretRef:
@@ -93,10 +93,7 @@
 in {
   # Users and groups are CRs of the pocket-id operator, which reconciles them on
   # the existing instance through its API.
-  flake.k8sFiles = {
-    pocket-id-operator = builtins.readFile ./_pocketid-operator/install.yaml;
-    pocket-id-identities = lib.concatStringsSep "---\n" documents;
-  };
+  flake.k8sFiles.pocket-id-identities = lib.concatStringsSep "---\n" documents;
 
   flake.k8sModules.pocket-id-static-api-key = _: {
     kubernetes.resources.onePasswordItems.pocket-id-static-api-key = {
