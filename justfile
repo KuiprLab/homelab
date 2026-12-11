@@ -242,3 +242,8 @@ update-inputs:
 [group('netbird')]
 tofu action="plan" host="eclair":
     ssh {{host}} sudo netbird-tofu {{action}}
+
+# Forward the CrowdSec web UI. Visit http://127.0.0.1:3000.
+[group('netbird')]
+crowdsec host="eclair":
+    ssh -N -L 3000:127.0.0.1:3000 {{host}}

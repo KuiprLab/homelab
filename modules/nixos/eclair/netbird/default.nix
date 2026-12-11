@@ -1,6 +1,7 @@
 _: {
   flake.eclairNixosModules.netBird = {
     imports = [
+      ./_crowdsec.nix
       ./_dashboard.nix
       ./_monitor.nix
       ./_proxy.nix

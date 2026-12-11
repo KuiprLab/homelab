@@ -17,6 +17,9 @@
 
   edgeIp = "10.88.0.2";
 
+  crowdsecApi = "http://netbird-crowdsec:8080";
+  crowdsecKey = "/var/lib/netbird-crowdsec/keys/proxy";
+
   # The proxy does not speak DNS-01, so it serves the wildcard Traefik obtains.
   certField = field: ''
     ${pkgs.jq}/bin/jq -r --arg d '${wildcard}' \
@@ -75,8 +78,8 @@ in {
       # one. It stays on the host and never enters git.
       netbird-proxy-env = {
         description = "Render the reverse proxy environment";
-        requires = ["podman-netbird-server.service"];
-        after = ["podman-netbird-server.service"];
+        requires = ["podman-netbird-server.service" "netbird-crowdsec-env.service"];
+        after = ["podman-netbird-server.service" "netbird-crowdsec-env.service"];
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
@@ -100,6 +103,9 @@ in {
             printf '%s\n' "$token" > ${tokenFile}
           fi
           printf 'NB_PROXY_TOKEN=%s\n' "$(cat ${tokenFile})" > ${envFile}
+          [ -s ${crowdsecKey} ] || { echo "no CrowdSec bouncer key" >&2; exit 1; }
+          printf 'NB_PROXY_CROWDSEC_API_URL=%s\n' ${crowdsecApi} >> ${envFile}
+          printf 'NB_PROXY_CROWDSEC_API_KEY=%s\n' "$(cat ${crowdsecKey})" >> ${envFile}
           chmod 0600 ${envFile}
         '';
       };
