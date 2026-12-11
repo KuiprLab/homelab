@@ -192,5 +192,5 @@ spec:
   callbackUrls:
     - https://gotify.ext.kuipr.de/auth/oidc/callback
     - gotify://oidc/callback
-  description: Push notifications
   name: Gotify
+  notes: Push notifications

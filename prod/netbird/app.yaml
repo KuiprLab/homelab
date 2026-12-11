@@ -13,8 +13,8 @@ spec:
   callbackUrls:
     - https://netbird.ext.kuipr.de/oauth2/callback
   clientID: netbird
-  description: NetBird management
   launchUrl: https://netbird.ext.kuipr.de
   logoutCallbackUrls:
     - https://netbird.ext.kuipr.de/oauth2/logout/callback
   name: NetBird
+  notes: NetBird management

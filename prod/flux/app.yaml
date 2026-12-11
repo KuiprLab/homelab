@@ -94,6 +94,10 @@ spec:
       namespace: auth
     - apiVersion: apps/v1
       kind: Deployment
+      name: pocket-id-operator
+      namespace: pocket-id-operator-system
+    - apiVersion: apps/v1
+      kind: Deployment
       name: radar
       namespace: radar
     - apiVersion: apps/v1

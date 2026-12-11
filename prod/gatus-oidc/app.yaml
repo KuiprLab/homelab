@@ -13,6 +13,6 @@ spec:
   callbackUrls:
     - https://uptime.ext.kuipr.de/authorization-code/callback
   clientID: gatus
-  description: Uptime monitoring
   launchUrl: https://uptime.ext.kuipr.de
   name: Gatus
+  notes: Uptime monitoring
