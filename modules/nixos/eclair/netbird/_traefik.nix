@@ -52,6 +52,11 @@
 
     providers.file.filename = "/etc/traefik/dynamic.yaml";
 
+    experimental.plugins.bouncer = {
+      moduleName = "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin";
+      version = "v1.7.1";
+    };
+
     serversTransport.forwardingTimeouts = {
       responseHeaderTimeout = "0s";
       idleConnTimeout = "0s";
@@ -70,11 +75,25 @@
 
   dynamicConfig = (pkgs.formats.yaml {}).generate "traefik-dynamic.yaml" {
     http = {
+      # The plugin reads the bouncer key from the host, so no secret enters the store.
+      middlewares.netbird-crowdsec.plugin.bouncer = {
+        enabled = true;
+        crowdsecMode = "stream";
+        crowdsecLapiScheme = "http";
+        crowdsecLapiHost = "netbird-crowdsec:8080";
+        crowdsecLapiKeyFile = "/crowdsec/dashboard";
+        crowdsecAppsecEnabled = true;
+        crowdsecAppsecHost = "netbird-crowdsec:7422";
+        crowdsecAppsecFailureBlock = true;
+        crowdsecAppsecUnreachableBlock = true;
+      };
+
       routers = {
         netbird-dashboard = {
           rule = "Host(`${domain}`)";
           entryPoints = ["websecure"];
           service = "netbird-dashboard";
+          middlewares = ["netbird-crowdsec"];
           priority = 1;
         };
         netbird-grpc = {
@@ -83,8 +102,16 @@
           service = "netbird-server-h2c";
           priority = 100;
         };
+        # AppSec covers the API, so the backend router must not fall back to it.
+        netbird-dashboard-api = {
+          rule = "Host(`${domain}`) && (PathPrefix(`/api`) || PathPrefix(`/oauth2`))";
+          entryPoints = ["websecure"];
+          service = "netbird-server";
+          middlewares = ["netbird-crowdsec"];
+          priority = 110;
+        };
         netbird-backend = {
-          rule = "Host(`${domain}`) && (PathPrefix(`/relay`) || PathPrefix(`/ws-proxy/`) || PathPrefix(`/api`) || PathPrefix(`/oauth2`))";
+          rule = "Host(`${domain}`) && (PathPrefix(`/relay`) || PathPrefix(`/ws-proxy/`))";
           entryPoints = ["websecure"];
           service = "netbird-server";
           priority = 100;
@@ -136,13 +163,20 @@ in {
   systemd.tmpfiles.settings."10-netbird-traefik" = {
     "${stateDir}".d = {mode = "0700";};
     "${stateDir}/letsencrypt".d = {mode = "0700";};
+    # Traefik downloads the bouncer plugin here at start.
+    "${stateDir}/plugins".d = {mode = "0700";};
     # Traefik refuses an acme.json that other users can read.
     "${stateDir}/letsencrypt/acme.json".f = {mode = "0600";};
   };
 
-  systemd.services."podman-netbird-traefik".serviceConfig = {
-    CPUWeight = 800;
-    IOWeight = 800;
+  systemd.services."podman-netbird-traefik" = {
+    # Only the key file must exist at start; a first image pull must not hold the edge.
+    wants = ["netbird-crowdsec-env.service"];
+    after = ["netbird-crowdsec-env.service"];
+    serviceConfig = {
+      CPUWeight = 800;
+      IOWeight = 800;
+    };
   };
 
   virtualisation.oci-containers.containers.netbird-traefik = {
@@ -151,6 +185,8 @@ in {
       "${staticConfig}:/etc/traefik/traefik.yaml:ro"
       "${dynamicConfig}:/etc/traefik/dynamic.yaml:ro"
       "${stateDir}/letsencrypt:/letsencrypt"
+      "${stateDir}/plugins:/plugins-storage"
+      "/var/lib/netbird-crowdsec/keys:/crowdsec:ro"
     ];
     ports = ["80:80" "443:443"];
     environmentFiles = [config.sops.secrets."netbird/bunny.env".path];

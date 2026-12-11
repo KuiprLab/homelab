@@ -54,7 +54,7 @@ in {
       description = "Apply the NetBird account configuration";
       wantedBy = ["multi-user.target"];
       requires = ["podman-netbird-server.service"];
-      after = ["podman-netbird-server.service" "network-online.target"];
+      after = ["podman-netbird-server.service" "podman-netbird-traefik.service" "network-online.target"];
       wants = ["network-online.target"];
       serviceConfig = {
         Type = "oneshot";
@@ -69,7 +69,14 @@ in {
         cp ${./tofu}/*.tf ${stateDir}/
         cp ${tfvars} ${stateDir}/netbird.auto.tfvars.json
         ${tofu}/bin/netbird-tofu init -input=false
-        ${tofu}/bin/netbird-tofu apply -auto-approve -input=false
+        # The provider calls the public name, so an activation that restarts Traefik
+        # at the same moment fails the first connect.
+        attempt=0
+        until ${tofu}/bin/netbird-tofu apply -auto-approve -input=false; do
+          attempt=$((attempt + 1))
+          [ "$attempt" -lt 5 ] || exit 1
+          sleep 10
+        done
       '';
     };
 
