@@ -6309,9 +6309,9 @@ metadata:
     app.kubernetes.io/instance: pocket-id-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: pocket-id-operator
-    app.kubernetes.io/version: v1.0.0
+    app.kubernetes.io/version: v1.0.1
     control-plane: controller-manager
-    helm.sh/chart: pocket-id-operator-1.0.0
+    helm.sh/chart: pocket-id-operator-1.0.1
   name: pocket-id-operator
   namespace: pocket-id-operator-system
 spec:
@@ -6328,9 +6328,9 @@ spec:
         app.kubernetes.io/instance: pocket-id-operator
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: pocket-id-operator
-        app.kubernetes.io/version: v1.0.0
+        app.kubernetes.io/version: v1.0.1
         control-plane: controller-manager
-        helm.sh/chart: pocket-id-operator-1.0.0
+        helm.sh/chart: pocket-id-operator-1.0.1
     spec:
       affinity:
         nodeAffinity:
@@ -6363,19 +6363,23 @@ spec:
               value: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/webp/{{name}}-light.webp
             - name: RESYNC_INTERVAL
               value: 10m
-          image: ghcr.io/aclerici38/pocket-id-operator:v1.0.0@sha256:774129600fdb94fcb865a778722d352e0331775218526254cd20f63d477205f5
+          image: ghcr.io/aclerici38/pocket-id-operator:v1.0.1@sha256:32d88e4070838f1a5da006b48b248105c84055fe55c9f06d73cbc77b0bfe8280
           imagePullPolicy: IfNotPresent
           livenessProbe:
             httpGet:
               path: /healthz
-              port: 8081
+              port: health
             initialDelaySeconds: 15
             periodSeconds: 20
           name: operator
+          ports:
+            - containerPort: 8081
+              name: health
+              protocol: TCP
           readinessProbe:
             httpGet:
               path: /readyz
-              port: 8081
+              port: health
             initialDelaySeconds: 0
             periodSeconds: 5
           resources:
@@ -6390,6 +6394,7 @@ spec:
               drop:
                 - ALL
             readOnlyRootFilesystem: true
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         seccompProfile:
@@ -6407,8 +6412,8 @@ metadata:
     app.kubernetes.io/instance: pocket-id-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: pocket-id-operator
-    app.kubernetes.io/version: v1.0.0
-    helm.sh/chart: pocket-id-operator-1.0.0
+    app.kubernetes.io/version: v1.0.1
+    helm.sh/chart: pocket-id-operator-1.0.1
   name: pocket-id-operator
   namespace: pocket-id-operator-system
 ---
@@ -6422,8 +6427,8 @@ metadata:
     app.kubernetes.io/instance: pocket-id-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: pocket-id-operator
-    app.kubernetes.io/version: v1.0.0
-    helm.sh/chart: pocket-id-operator-1.0.0
+    app.kubernetes.io/version: v1.0.1
+    helm.sh/chart: pocket-id-operator-1.0.1
   name: pocket-id-operator-manager-role
 rules:
   - apiGroups:
@@ -6544,8 +6549,8 @@ metadata:
     app.kubernetes.io/instance: pocket-id-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: pocket-id-operator
-    app.kubernetes.io/version: v1.0.0
-    helm.sh/chart: pocket-id-operator-1.0.0
+    app.kubernetes.io/version: v1.0.1
+    helm.sh/chart: pocket-id-operator-1.0.1
   name: pocket-id-operator-manager-rolebinding
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -6566,8 +6571,8 @@ metadata:
     app.kubernetes.io/instance: pocket-id-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: pocket-id-operator
-    app.kubernetes.io/version: v1.0.0
-    helm.sh/chart: pocket-id-operator-1.0.0
+    app.kubernetes.io/version: v1.0.1
+    helm.sh/chart: pocket-id-operator-1.0.1
   name: pocket-id-operator-leader-election-role
   namespace: pocket-id-operator-system
 rules:
@@ -6601,8 +6606,8 @@ metadata:
     app.kubernetes.io/instance: pocket-id-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: pocket-id-operator
-    app.kubernetes.io/version: v1.0.0
-    helm.sh/chart: pocket-id-operator-1.0.0
+    app.kubernetes.io/version: v1.0.1
+    helm.sh/chart: pocket-id-operator-1.0.1
   name: pocket-id-operator-leader-election-rolebinding
   namespace: pocket-id-operator-system
 roleRef:
