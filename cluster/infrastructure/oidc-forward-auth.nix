@@ -1,5 +1,6 @@
 {lib, ...}: let
   indent = text: lib.concatMapStringsSep "\n" (l: "    " + l) (lib.splitString "\n" (lib.removeSuffix "\n" text));
+  constants = import ../../modules/flake/_constants.nix;
 in {
   flake.k8sModules.oidc-forward-auth = {config, ...}: let
     zone = config.homelab.zone.int;
@@ -26,6 +27,27 @@ in {
             Scopes: ["openid", "profile", "email", "groups"]
             SessionCookie:
               Domain: "${zone}"
+    '';
+
+    # The CrowdSec web UI runs next to the LAPI on eclair. The cluster is the int
+    # edge, so this route forwards to eclair with the name kept for SNI.
+    crowdsec = ''
+      http:
+        routers:
+          crowdsec:
+            rule: Host(`crowdsec.${zone}`)
+            entryPoints: [websecure]
+            service: crowdsec
+            tls: {}
+        services:
+          crowdsec:
+            loadBalancer:
+              servers:
+                - url: https://${constants.eclairAddress}
+              serversTransport: crowdsec-eclair
+        serversTransports:
+          crowdsec-eclair:
+            serverName: crowdsec.${zone}
     '';
 
     dynamic = ''
@@ -63,6 +85,7 @@ in {
           "oidc.yml" = dynamic;
           # UniFi serves a self-signed certificate on 443.
           "unifi.yml" = unifi;
+          "crowdsec.yml" = crowdsec;
         };
       };
 

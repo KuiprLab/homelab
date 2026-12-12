@@ -6,6 +6,8 @@
   constants = import ../../../flake/_constants.nix;
 
   domain = "netbird.${constants.extDomain}";
+  # The web UI answers on the int edge; the cluster forwards to this host.
+  uiHost = "crowdsec.${constants.intDomain}";
   stateDir = "/var/lib/netbird-traefik";
   email = "62436912+frostplexx@users.noreply.github.com";
 
@@ -99,6 +101,16 @@
           middlewares = ["netbird-crowdsec"];
           priority = 1;
         };
+        crowdsec-ui = {
+          rule = "Host(`${uiHost}`)";
+          entryPoints = ["websecure"];
+          service = "crowdsec-ui";
+          tls = {
+            certResolver = "letsencrypt";
+            domains = [{main = uiHost;}];
+          };
+          priority = 1;
+        };
         netbird-grpc = {
           rule = "Host(`${domain}`) && (PathPrefix(`/signalexchange.SignalExchange/`) || PathPrefix(`/management.ManagementService/`) || PathPrefix(`/management.ProxyService/`))";
           entryPoints = ["websecure"];
@@ -130,6 +142,7 @@
 
       services = {
         netbird-dashboard.loadBalancer.servers = [{url = "http://netbird-dashboard:80";}];
+        crowdsec-ui.loadBalancer.servers = [{url = "http://netbird-crowdsec-web-ui:3000";}];
         netbird-server.loadBalancer.servers = [{url = "http://netbird-server:80";}];
         netbird-server-h2c.loadBalancer.servers = [{url = "h2c://netbird-server:80";}];
         uptime.loadBalancer.servers = [{url = "http://gatus:8080";}];
@@ -141,10 +154,11 @@
       serversTransports.pp-v2.proxyProtocol.version = 2;
 
       # Every other ext name belongs to the proxy, which terminates its own TLS.
-      # The NetBird host and gatus are excluded, so their HTTP routers above keep them.
+      # The NetBird host, gatus and the web UI are excluded, so their HTTP routers
+      # above keep them.
       routers.proxy-passthrough = {
         entryPoints = ["websecure"];
-        rule = "HostSNI(`*`) && !HostSNI(`${domain}`) && !HostSNI(`uptime.${constants.extDomain}`)";
+        rule = "HostSNI(`*`) && !HostSNI(`${domain}`) && !HostSNI(`uptime.${constants.extDomain}`) && !HostSNI(`${uiHost}`)";
         service = "proxy-tls";
         tls.passthrough = true;
         priority = 1;

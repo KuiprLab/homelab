@@ -71,8 +71,12 @@ the last decision cache through an outage.
 Per-service enforcement stays off until each reverse proxy service is set to `Enforce` in the dashboard. The default
 `Observe` and `Off` values never block.
 
-The web UI listens on `127.0.0.1:3000` and is not published. Open it with `just crowdsec`. Its first start asks for the
-administrator account.
+The web UI answers on `crowdsec.int.kuipr.de`. Eclair terminates TLS and the cluster forwards the name to eclair,
+because the LAPI is local to eclair. `just crowdsec` still forwards `127.0.0.1:3000` for a direct look. Its first start
+asks for the administrator account.
+
+CrowdSec mode is set per reverse proxy service, not by tofu: the provider has no `crowdsec_mode` field. All four
+services run `Enforce`. A new service needs the dropdown set once.
 
 Both bouncers register by name, so a new key needs a reset of `/var/lib/netbird-crowdsec/data` too. Delete the keys
 directory only together with that volume.
