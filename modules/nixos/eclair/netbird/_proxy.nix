@@ -130,7 +130,7 @@ in {
   networking.firewall.allowedUDPPorts = [51820];
 
   virtualisation.oci-containers.containers.netbird-proxy = {
-    image = "docker.io/netbirdio/reverse-proxy:0.85.0@sha256:486c23f8c84a5a7b00404123f5edf42f25b321c32cc02699c1bdffade958bb66";
+    image = "docker.io/netbirdio/reverse-proxy:0.85.1@sha256:c5682f83eab080e0cc6f3119569ad4cb6b97a395a2752c0c4e3da02f8d8a8317";
     volumes = ["${certDir}:/certs"];
     ports = ["51820:51820/udp"];
     environment = {
