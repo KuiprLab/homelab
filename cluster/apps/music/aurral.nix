@@ -29,7 +29,7 @@ _: {
               automountServiceAccountToken = false;
               securityContext.seccompProfile.type = "RuntimeDefault";
               containers.aurral = {
-                image = "ghcr.io/lklynet/aurral:latest@sha256:8804166fbf0131594d357c0474794d2428100dc9e5055d026bbc7c90e2343c32";
+                image = "ghcr.io/lklynet/aurral:latest@sha256:56e116d4b82d47b938ba0abdcc8af90cf66a9fe1e798d78edf46a4add847aed1";
                 env = [
                   {
                     name = "TZ";
