@@ -44,7 +44,7 @@ in {
       chart = kubenix.lib.helm.fetch {
         repo = "https://connorsapps.github.io/unifi-os-helm";
         chart = "unifi-os";
-        version = "0.10.2";
+        version = "0.11.0";
         sha256 = "qNmYyWlvMStvCuWlcBARxeyoyhQUIMM2CFRuL1fX5+Y=";
       };
       values = {
