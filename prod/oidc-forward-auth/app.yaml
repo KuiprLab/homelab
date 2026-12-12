@@ -1,5 +1,22 @@
 apiVersion: v1
 data:
+  crowdsec.yml: |
+    http:
+      routers:
+        crowdsec:
+          rule: Host(`crowdsec.int.kuipr.de`)
+          entryPoints: [websecure]
+          service: crowdsec
+          tls: {}
+      services:
+        crowdsec:
+          loadBalancer:
+            servers:
+              - url: https://46.38.236.192
+            serversTransport: crowdsec-eclair
+      serversTransports:
+        crowdsec-eclair:
+          serverName: crowdsec.int.kuipr.de
   oidc.yml: |
     http:
       middlewares:
