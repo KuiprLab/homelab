@@ -25,7 +25,7 @@ _: {
                 automountServiceAccountToken = false;
                 securityContext.seccompProfile.type = "RuntimeDefault";
                 containers.paperless = {
-                  image = "ghcr.io/paperless-ngx/paperless-ngx:latest@sha256:8508853b8a0f8394074260957d0be186c8c64f346973b24a7583de4580f306b9";
+                  image = "ghcr.io/paperless-ngx/paperless-ngx:latest@sha256:1b19c2776eac9188d3ce2dde9795ef97260c190ba8ad5abf77a3f8a74e2125d0";
                   env =
                     [
                       {
@@ -356,7 +356,7 @@ _: {
                 automountServiceAccountToken = false;
                 securityContext.seccompProfile.type = "RuntimeDefault";
                 containers.ollama = {
-                  image = "docker.io/ollama/ollama:latest@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd";
+                  image = "docker.io/ollama/ollama:latest@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06";
                   env = [
                     {
                       name = "OLLAMA_HOST";
@@ -464,7 +464,7 @@ _: {
         metadata.namespace = "paperless";
         spec = {
           name = "Paperless";
-          description = "Document archive";
+          notes = "Document archive";
           callbackUrls = [
             "https://${host}/accounts/oidc/pocketid/login/callback/"
           ];
