@@ -13,7 +13,7 @@ _: {
         chartUrl = "oci://ghcr.io/aclerici38/charts/pocket-id-operator";
         chart = "pocket-id-operator";
         version = "1.0.1";
-        sha256 = "S8bpX0qWhXZRc2yNJ/Yh5SDiUQrMQPm5/JESqSM0yPg=";
+        sha256 = "PtBCKmdG9OEtGPYK3FRc3cqLKYnLHnhaCJv30EID77w=";
       };
     };
   };
