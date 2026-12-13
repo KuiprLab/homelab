@@ -9,8 +9,8 @@ metadata:
     app.kubernetes.io/instance: unifi
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: unifi-os
-    app.kubernetes.io/version: 5.1.42
-    helm.sh/chart: unifi-os-0.10.2
+    app.kubernetes.io/version: 6.0.24
+    helm.sh/chart: unifi-os-0.11.0
   name: monolith
   namespace: unifi
 spec:
@@ -27,8 +27,8 @@ spec:
         app.kubernetes.io/instance: unifi
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: unifi-os
-        app.kubernetes.io/version: 5.1.42
-        helm.sh/chart: unifi-os-0.10.2
+        app.kubernetes.io/version: 6.0.24
+        helm.sh/chart: unifi-os-0.11.0
     spec:
       containers:
         - command:
@@ -45,6 +45,11 @@ spec:
               [Manager]
               DefaultEnvironment=PGHOST=${PGHOST} PGPORT=${PGPORT}
               CONF
+              # ulp-go 6.0+ only trusts db.* from a root-owned overrides file.
+              if [ -f /data/ulp-go/ws/config.props ]; then
+                install -d -m 0755 /etc/ulp-go
+                install -m 0640 -o root -g ulp-go /data/ulp-go/ws/config.props /etc/ulp-go/config.props
+              fi
               mkdir -p /var/log/nginx /var/lib/unifi
               cat > /var/lib/unifi/env-overrides <<CONF
               UNIFI_MQ_ENABLED=true
@@ -65,7 +70,7 @@ spec:
                   name: unifi-rabbitmq
             - name: RABBITMQ_URI
               value: amqp://unifi:$(RABBITMQ_PASSWORD)@unifi-rabbitmq.unifi.svc.cluster.local:5672/
-          image: ghcr.io/connorsapps/unifi-os:5.1.42
+          image: ghcr.io/connorsapps/unifi-os:6.0.24
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 6
@@ -175,7 +180,7 @@ spec:
               [ -d /run/log/journal ] && journal_dirs+=(--directory=/run/log/journal)
               [ -d /var/log/journal ] && journal_dirs+=(--directory=/var/log/journal)
               exec journalctl -f -o short-iso --no-pager --merge "${journal_dirs[@]}" | cut -c 27-
-          image: ghcr.io/connorsapps/unifi-os:5.1.42
+          image: ghcr.io/connorsapps/unifi-os:6.0.24
           imagePullPolicy: Always
           name: journalctl
           resources:
@@ -303,7 +308,7 @@ spec:
                 secretKeyRef:
                   key: password
                   name: unifi-postgres
-          image: ghcr.io/connorsapps/unifi-os:5.1.42
+          image: ghcr.io/connorsapps/unifi-os:6.0.24
           name: init
           volumeMounts:
             - mountPath: /data
@@ -650,8 +655,8 @@ metadata:
     app.kubernetes.io/instance: unifi
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: unifi-os
-    app.kubernetes.io/version: 5.1.42
-    helm.sh/chart: unifi-os-0.10.2
+    app.kubernetes.io/version: 6.0.24
+    helm.sh/chart: unifi-os-0.11.0
   name: config-overrides
   namespace: unifi
 ---
@@ -701,8 +706,8 @@ metadata:
     app.kubernetes.io/instance: unifi
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: unifi-os
-    app.kubernetes.io/version: 5.1.42
-    helm.sh/chart: unifi-os-0.10.2
+    app.kubernetes.io/version: 6.0.24
+    helm.sh/chart: unifi-os-0.11.0
   name: discovery-shim-script
   namespace: unifi
 ---
@@ -756,8 +761,8 @@ metadata:
     app.kubernetes.io/instance: unifi
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: unifi-os
-    app.kubernetes.io/version: 5.1.42
-    helm.sh/chart: unifi-os-0.10.2
+    app.kubernetes.io/version: 6.0.24
+    helm.sh/chart: unifi-os-0.11.0
   name: hotspot
   namespace: unifi
 spec:
@@ -787,8 +792,8 @@ metadata:
     app.kubernetes.io/instance: unifi
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: unifi-os
-    app.kubernetes.io/version: 5.1.42
-    helm.sh/chart: unifi-os-0.10.2
+    app.kubernetes.io/version: 6.0.24
+    helm.sh/chart: unifi-os-0.11.0
   name: udp
   namespace: unifi
 spec:
@@ -818,8 +823,8 @@ metadata:
     app.kubernetes.io/instance: unifi
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: unifi-os
-    app.kubernetes.io/version: 5.1.42
-    helm.sh/chart: unifi-os-0.10.2
+    app.kubernetes.io/version: 6.0.24
+    helm.sh/chart: unifi-os-0.11.0
   name: unifi
   namespace: unifi
 spec:
