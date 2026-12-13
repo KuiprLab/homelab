@@ -45,7 +45,7 @@ in {
         repo = "https://connorsapps.github.io/unifi-os-helm";
         chart = "unifi-os";
         version = "0.11.1";
-        sha256 = "cxK+29NECoia5oV+9lRZfFLBJj28UvsdDDrdIkohEFU=";
+        sha256 = "Ho6Y+pviY3jrCsybA0Io2qHR2XNA8tHFKL/bAPp8Io0=";
       };
       values = {
         # PostgreSQL runs next door; the CloudNativePG subchart stays off.
