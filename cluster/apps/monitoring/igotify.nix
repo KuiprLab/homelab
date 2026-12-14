@@ -31,7 +31,7 @@ _: {
                 seccompProfile.type = "RuntimeDefault";
               };
               containers.igotify = {
-                image = "ghcr.io/androidseb25/igotify-notification-assist:v1.6.1.0@sha256:cb1432ab8963d08177936463ecf3b6dc227c2992f4574befb79e98c643f048e6";
+                image = "ghcr.io/androidseb25/igotify-notification-assist:v1.6.1.1@sha256:0b1e9181290819305a28963ad0bdd650d72a19cc27d01070382973fa1436cf68";
                 env = [
                   {
                     name = "ENABLE_CONSOLE_LOG";
