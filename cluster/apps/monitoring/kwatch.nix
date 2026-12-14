@@ -112,7 +112,7 @@ _: {
           repo = "https://kwatch.dev/charts";
           chart = "kwatch";
           version = "1.5.0";
-          sha256 = "dzHEzoPbpW2L3P87ztY6io0Ry4qIfVvHWMSaL/I5IyQ=";
+          sha256 = "P08YQtSZE9P8BzCPkJo0xKx2yn+/ruz4czCkEpkVo+4=";
         };
         values = {
           fullnameOverride = "kwatch";
