@@ -5,6 +5,9 @@
     },
     "netbird": {
       "url": "https://netbird.ext.kuipr.de/api/mcp"
+    },
+    "radar": {
+        "url": "https://radar.int.kuipr.de/mcp"
     }
   }
 }
