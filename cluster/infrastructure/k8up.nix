@@ -6,7 +6,7 @@
 
   secretName = ns: "k8up-${ns}";
 
-  schedule = ns: {
+  schedule = index: ns: {
     apiVersion = "k8up.io/v1";
     kind = "Schedule";
     metadata = {
@@ -45,14 +45,15 @@
           keepMonthly = 6;
         };
       };
-      check.schedule = "0 5 * * 0";
+      # restic check takes an exclusive lock and fails at once if another namespace holds it.
+      check.schedule = "${toString (index * 10)} 5 * * 0";
       # Without a limit the operator keeps every job it ever started.
       successfulJobsHistoryLimit = 1;
       failedJobsHistoryLimit = 1;
     };
   };
 in {
-  flake.k8sDocs.k8up-schedules = map schedule namespaces;
+  flake.k8sDocs.k8up-schedules = lib.imap0 schedule namespaces;
 
   flake.k8sModules.k8up = {kubenix, ...}: {
     kubernetes.resources = {
