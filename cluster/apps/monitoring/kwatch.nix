@@ -71,7 +71,7 @@ _: {
         # kwatch before the file exists and it exits on a config error. The chart has no
         # init container value, so the object is patched here.
         deployments.kwatch.spec.template.spec.initContainers.wait-for-token = {
-          image = "docker.io/library/busybox:1.38@sha256:2d0d9169fc0a3269ef05f24de738404f8dea709fa115a63d6c24190d6a452082";
+          image = "docker.io/library/busybox:1.38@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5";
           command = ["sh" "-c" "until [ -s /tokens/kwatch ]; do sleep 5; done"];
           securityContext = {
             runAsUser = 1000;
