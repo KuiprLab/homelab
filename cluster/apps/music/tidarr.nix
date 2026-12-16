@@ -23,7 +23,7 @@ in {
                 }
                 // {
                   tidarr = {
-                    image = "docker.io/cstaelen/tidarr:latest@sha256:f3f374013c32e17e46cf8ea0cf93f6991c4ee423caceed9a87cacf91879eedc9";
+                    image = "docker.io/cstaelen/tidarr:latest@sha256:3170fafc7078040d5475f38a83e9e7e81ad58b8f42902e4bdd68cad9f3add245";
                     env = [
                       {
                         name = "TZ";
