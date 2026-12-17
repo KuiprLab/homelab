@@ -88,6 +88,12 @@ in {
       periodSeconds = 10;
       failureThreshold = 30;
     };
+    livenessProbe = {
+      tcpSocket.port = 9999;
+      initialDelaySeconds = 10;
+      periodSeconds = 10;
+      failureThreshold = 6;
+    };
     resources = {
       requests = {
         cpu = "10m";

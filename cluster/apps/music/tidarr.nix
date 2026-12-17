@@ -58,6 +58,7 @@ in {
                       }
                     ];
                     ports.http.containerPort = 8484;
+                    securityContext.readOnlyRootFilesystem = true;
                     volumeMounts = [
                       {
                         name = "config";
@@ -67,11 +68,20 @@ in {
                         name = "music";
                         mountPath = "/music";
                       }
+                      {
+                        name = "corepack";
+                        mountPath = "/tmp";
+                      }
                     ];
                     readinessProbe.httpGet = {
                       path = "/";
                       port = 8484;
                     };
+                    livenessProbe.httpGet = {
+                      path = "/";
+                      port = 8484;
+                    };
+                    livenessProbe.initialDelaySeconds = 30;
                     resources = {
                       requests = {
                         cpu = "10m";

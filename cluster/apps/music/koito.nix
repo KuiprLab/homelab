@@ -32,8 +32,21 @@ _: {
                     name = "config";
                     mountPath = "/etc/koito";
                   }
+                  {
+                    name = "tmp";
+                    mountPath = "/tmp";
+                  }
                 ];
+                securityContext = {
+                  allowPrivilegeEscalation = false;
+                  readOnlyRootFilesystem = true;
+                  capabilities.drop = ["ALL"];
+                };
                 readinessProbe.httpGet = {
+                  path = "/";
+                  port = 4110;
+                };
+                livenessProbe.httpGet = {
                   path = "/";
                   port = 4110;
                 };
@@ -55,6 +68,10 @@ _: {
                     path = "/var/lib/koito";
                     type = "DirectoryOrCreate";
                   };
+                }
+                {
+                  name = "tmp";
+                  emptyDir = {};
                 }
               ];
             };

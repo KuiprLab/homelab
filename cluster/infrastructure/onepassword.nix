@@ -25,6 +25,11 @@ _: {
           type = "Opaque";
         };
       };
+
+      deployments.onepassword-connect = {
+        metadata.namespace = "onepassword";
+        spec.template.spec.automountServiceAccountToken = false;
+      };
     };
 
     # connect-api, connect-sync and the operator, wired the way the authors wire them.

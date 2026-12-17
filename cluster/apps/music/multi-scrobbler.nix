@@ -54,14 +54,23 @@ _: {
                     subPath = "CONFIG_JSON";
                     readOnly = true;
                   }
+                  {
+                    name = "tmp";
+                    mountPath = "/tmp";
+                  }
                 ];
                 # The image refuses to start unless /config is writable by its user.
                 securityContext = {
                   runAsUser = 0;
                   runAsGroup = 0;
                   allowPrivilegeEscalation = false;
+                  readOnlyRootFilesystem = true;
                 };
                 readinessProbe.httpGet = {
+                  path = "/";
+                  port = 9078;
+                };
+                livenessProbe.httpGet = {
                   path = "/";
                   port = 9078;
                 };
@@ -87,6 +96,10 @@ _: {
                 {
                   name = "config-file";
                   secret.secretName = "multi-scrobbler";
+                }
+                {
+                  name = "tmp";
+                  emptyDir = {};
                 }
               ];
             };

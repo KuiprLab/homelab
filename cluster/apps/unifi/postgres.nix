@@ -143,10 +143,21 @@ _: {
                     mountPath = "/docker-entrypoint-initdb.d";
                     readOnly = true;
                   }
+                  {
+                    name = "run";
+                    mountPath = "/var/run/postgresql";
+                  }
+                  {
+                    name = "tmp";
+                    mountPath = "/tmp";
+                  }
                 ];
                 readinessProbe.exec.command = ["pg_isready" "-U" "postgres"];
+                livenessProbe.exec.command = ["pg_isready" "-U" "postgres"];
+                livenessProbe.initialDelaySeconds = 30;
                 securityContext = {
                   allowPrivilegeEscalation = false;
+                  readOnlyRootFilesystem = true;
                   capabilities.drop = ["ALL"];
                 };
                 resources = {
@@ -168,6 +179,14 @@ _: {
                 {
                   name = "init";
                   configMap.name = "unifi-postgres-init";
+                }
+                {
+                  name = "run";
+                  emptyDir = {};
+                }
+                {
+                  name = "tmp";
+                  emptyDir = {};
                 }
               ];
             };

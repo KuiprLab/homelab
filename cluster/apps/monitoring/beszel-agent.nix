@@ -69,6 +69,9 @@ in {
                     mountPath = "/data";
                   }
                 ];
+                readinessProbe.tcpSocket.port = 45876;
+                livenessProbe.tcpSocket.port = 45876;
+                livenessProbe.initialDelaySeconds = 10;
                 securityContext = {
                   allowPrivilegeEscalation = false;
                   readOnlyRootFilesystem = true;
