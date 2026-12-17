@@ -160,8 +160,6 @@ spec:
               x-kubernetes-validations:
                 - message: resource is immutable
                   rule: self.resource == oldSelf.resource
-                - message: permission key is reserved by Pocket ID
-                  rule: '!has(self.permissions) || self.permissions.all(p, !(p.key.lowerAscii() in [''openid'',''profile'',''email'',''email_verified'',''groups'',''offline_access'']))'
             status:
               description: status defines the observed state of PocketIDAPI
               properties:
@@ -2924,6 +2922,13 @@ spec:
                 outboundAllowedHosts:
                   description: Private or reserved destinations Pocket-ID may reach when fetching URLs, per feature.
                   properties:
+                    applicationImage:
+                      description: |-
+                        Application image downloads from ui.assets URLs.
+                        Sets OUTBOUND_ALLOWED_HOSTS_APPLICATION_IMAGE.
+                      items:
+                        type: string
+                      type: array
                     backchannelLogout:
                       description: |-
                         Back-channel logout requests. Pocket-ID defaults to private,loopback.
@@ -3526,10 +3531,10 @@ spec:
                 replicas:
                   default: 1
                   description: |-
-                    Number of Pocket-ID pods. Above 1, the operator sets HA_ENABLED=true, which needs a PostgreSQL databaseUrl and the database, s3 or shared-filesystem fileBackend.
+                    Number of Pocket-ID pods. Set to 0 to stop a managed instance. Above 1, the operator sets HA_ENABLED=true, which needs a PostgreSQL databaseUrl and the database, s3 or shared-filesystem fileBackend.
                     Turning HA_ENABLED on or off stops every pod first, since pods with and without it can't run side by side.
                   format: int32
-                  minimum: 1
+                  minimum: 0
                   type: integer
                 resources:
                   description: Resource requests and limits for the container.
@@ -4515,6 +4520,126 @@ spec:
                         Sets APPEARANCE. See https://pocket-id.org/docs/configuration/environment-variables.
                       type: object
                       x-kubernetes-preserve-unknown-fields: true
+                    assets:
+                      description: |-
+                        Branding assets (Pocket ID 3.1+). External instances support only URLs.
+                        Managed instances with uiConfigDisabled support only file paths.
+                      properties:
+                        backgroundImage:
+                          description: UIImage sets one application image.
+                          properties:
+                            filePath:
+                              description: |-
+                                Absolute path inside the Pocket ID container. Locks the image in the UI.
+                                Sets the image's environment variable, such as LOGO_LIGHT_PATH for logoLight.
+                              pattern: ^/.
+                              type: string
+                            url:
+                              description: HTTP(S) URL downloaded by Pocket ID. The URL is sent to Pocket ID only when it's changed.
+                              pattern: ^https?://[^/\s?#]+
+                              type: string
+                          type: object
+                          x-kubernetes-validations:
+                            - message: set exactly one of url or filePath
+                              rule: has(self.url) != has(self.filePath)
+                        defaultProfilePicture:
+                          description: UIImage sets one application image.
+                          properties:
+                            filePath:
+                              description: |-
+                                Absolute path inside the Pocket ID container. Locks the image in the UI.
+                                Sets the image's environment variable, such as LOGO_LIGHT_PATH for logoLight.
+                              pattern: ^/.
+                              type: string
+                            url:
+                              description: HTTP(S) URL downloaded by Pocket ID. The URL is sent to Pocket ID only when it's changed.
+                              pattern: ^https?://[^/\s?#]+
+                              type: string
+                          type: object
+                          x-kubernetes-validations:
+                            - message: set exactly one of url or filePath
+                              rule: has(self.url) != has(self.filePath)
+                        emailLogo:
+                          description: UIImage sets one application image.
+                          properties:
+                            filePath:
+                              description: |-
+                                Absolute path inside the Pocket ID container. Locks the image in the UI.
+                                Sets the image's environment variable, such as LOGO_LIGHT_PATH for logoLight.
+                              pattern: ^/.
+                              type: string
+                            url:
+                              description: HTTP(S) URL downloaded by Pocket ID. The URL is sent to Pocket ID only when it's changed.
+                              pattern: ^https?://[^/\s?#]+
+                              type: string
+                          type: object
+                          x-kubernetes-validations:
+                            - message: set exactly one of url or filePath
+                              rule: has(self.url) != has(self.filePath)
+                        favicon:
+                          description: UIImage sets one application image.
+                          properties:
+                            filePath:
+                              description: |-
+                                Absolute path inside the Pocket ID container. Locks the image in the UI.
+                                Sets the image's environment variable, such as LOGO_LIGHT_PATH for logoLight.
+                              pattern: ^/.
+                              type: string
+                            url:
+                              description: HTTP(S) URL downloaded by Pocket ID. The URL is sent to Pocket ID only when it's changed.
+                              pattern: ^https?://[^/\s?#]+
+                              type: string
+                          type: object
+                          x-kubernetes-validations:
+                            - message: set exactly one of url or filePath
+                              rule: has(self.url) != has(self.filePath)
+                        font:
+                          description: UIFont sets the title font, overriding appearance.font.
+                          properties:
+                            filePath:
+                              description: |-
+                                Absolute path to the title font inside the Pocket ID container.
+                                Sets the FONT_PATH environment variable.
+                              pattern: ^/.
+                              type: string
+                          required:
+                            - filePath
+                          type: object
+                        logoDark:
+                          description: UIImage sets one application image.
+                          properties:
+                            filePath:
+                              description: |-
+                                Absolute path inside the Pocket ID container. Locks the image in the UI.
+                                Sets the image's environment variable, such as LOGO_LIGHT_PATH for logoLight.
+                              pattern: ^/.
+                              type: string
+                            url:
+                              description: HTTP(S) URL downloaded by Pocket ID. The URL is sent to Pocket ID only when it's changed.
+                              pattern: ^https?://[^/\s?#]+
+                              type: string
+                          type: object
+                          x-kubernetes-validations:
+                            - message: set exactly one of url or filePath
+                              rule: has(self.url) != has(self.filePath)
+                        logoLight:
+                          description: UIImage sets one application image.
+                          properties:
+                            filePath:
+                              description: |-
+                                Absolute path inside the Pocket ID container. Locks the image in the UI.
+                                Sets the image's environment variable, such as LOGO_LIGHT_PATH for logoLight.
+                              pattern: ^/.
+                              type: string
+                            url:
+                              description: HTTP(S) URL downloaded by Pocket ID. The URL is sent to Pocket ID only when it's changed.
+                              pattern: ^https?://[^/\s?#]+
+                              type: string
+                          type: object
+                          x-kubernetes-validations:
+                            - message: set exactly one of url or filePath
+                              rule: has(self.url) != has(self.filePath)
+                      type: object
                     homePageUrl:
                       description: |-
                         Post-login redirect page.
@@ -4651,6 +4776,10 @@ spec:
                   rule: 'self.deploymentType != ''StatefulSet'' || (self.?persistence.enabled.orValue(false) && self.?persistence.existingClaim.orValue("") == "" ? oldSelf.?persistence.enabled.orValue(false) && oldSelf.?persistence.existingClaim.orValue("") == "" && (has(self.persistence.storageClass) ? self.persistence.storageClass : "") == (has(oldSelf.persistence.storageClass) ? oldSelf.persistence.storageClass : "") && self.persistence.size == oldSelf.persistence.size && self.persistence.accessModes == oldSelf.persistence.accessModes : !(oldSelf.?persistence.enabled.orValue(false) && oldSelf.?persistence.existingClaim.orValue("") == ""))'
                 - message: external is immutable; create a new PocketIDInstance to switch modes
                   rule: has(self.external) == has(oldSelf.external)
+                - message: ui.assets filePath requires a managed instance
+                  rule: '!has(self.external) || [self.?ui.assets.logoLight.filePath, self.?ui.assets.logoDark.filePath, self.?ui.assets.emailLogo.filePath, self.?ui.assets.favicon.filePath, self.?ui.assets.backgroundImage.filePath, self.?ui.assets.defaultProfilePicture.filePath, self.?ui.assets.font.filePath].all(p, !p.hasValue())'
+                - message: ui.assets URLs require uiConfigDisabled to be false or unset
+                  rule: has(self.external) || !self.?uiConfigDisabled.orValue(false) || [self.?ui.assets.logoLight.url, self.?ui.assets.logoDark.url, self.?ui.assets.emailLogo.url, self.?ui.assets.favicon.url, self.?ui.assets.backgroundImage.url, self.?ui.assets.defaultProfilePicture.url].all(u, !u.hasValue())
                 - message: fileBackend must be 's3' (or unset) when s3 config is present
                   rule: '!has(self.s3) || !has(self.fileBackend) || self.fileBackend == ''s3'''
                 - message: encryptionKey value must be at least 16 characters
@@ -4660,6 +4789,11 @@ spec:
             status:
               description: status defines the observed state of PocketIDInstance.
               properties:
+                appliedAssetUrls:
+                  additionalProperties:
+                    type: string
+                  description: Image URLs the operator last successfully applied, keyed by asset name.
+                  type: object
                 conditions:
                   description: Conditions represent the current state of the Instance resource.
                   items:
@@ -6309,9 +6443,9 @@ metadata:
     app.kubernetes.io/instance: pocket-id-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: pocket-id-operator
-    app.kubernetes.io/version: v1.0.1
+    app.kubernetes.io/version: v1.1.0
     control-plane: controller-manager
-    helm.sh/chart: pocket-id-operator-1.0.1
+    helm.sh/chart: pocket-id-operator-1.1.0
   name: pocket-id-operator
   namespace: pocket-id-operator-system
 spec:
@@ -6328,9 +6462,9 @@ spec:
         app.kubernetes.io/instance: pocket-id-operator
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: pocket-id-operator
-        app.kubernetes.io/version: v1.0.1
+        app.kubernetes.io/version: v1.1.0
         control-plane: controller-manager
-        helm.sh/chart: pocket-id-operator-1.0.1
+        helm.sh/chart: pocket-id-operator-1.1.0
     spec:
       affinity:
         nodeAffinity:
@@ -6363,7 +6497,7 @@ spec:
               value: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/webp/{{name}}-light.webp
             - name: RESYNC_INTERVAL
               value: 10m
-          image: ghcr.io/aclerici38/pocket-id-operator:v1.0.1@sha256:32d88e4070838f1a5da006b48b248105c84055fe55c9f06d73cbc77b0bfe8280
+          image: ghcr.io/aclerici38/pocket-id-operator:v1.1.0@sha256:f5e5634b61b92bd43ee924d680a2a6c3abbfb3917c27aec5008f991fd972b96a
           imagePullPolicy: IfNotPresent
           livenessProbe:
             httpGet:
@@ -6412,8 +6546,8 @@ metadata:
     app.kubernetes.io/instance: pocket-id-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: pocket-id-operator
-    app.kubernetes.io/version: v1.0.1
-    helm.sh/chart: pocket-id-operator-1.0.1
+    app.kubernetes.io/version: v1.1.0
+    helm.sh/chart: pocket-id-operator-1.1.0
   name: pocket-id-operator
   namespace: pocket-id-operator-system
 ---
@@ -6427,8 +6561,8 @@ metadata:
     app.kubernetes.io/instance: pocket-id-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: pocket-id-operator
-    app.kubernetes.io/version: v1.0.1
-    helm.sh/chart: pocket-id-operator-1.0.1
+    app.kubernetes.io/version: v1.1.0
+    helm.sh/chart: pocket-id-operator-1.1.0
   name: pocket-id-operator-manager-role
 rules:
   - apiGroups:
@@ -6549,8 +6683,8 @@ metadata:
     app.kubernetes.io/instance: pocket-id-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: pocket-id-operator
-    app.kubernetes.io/version: v1.0.1
-    helm.sh/chart: pocket-id-operator-1.0.1
+    app.kubernetes.io/version: v1.1.0
+    helm.sh/chart: pocket-id-operator-1.1.0
   name: pocket-id-operator-manager-rolebinding
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -6571,8 +6705,8 @@ metadata:
     app.kubernetes.io/instance: pocket-id-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: pocket-id-operator
-    app.kubernetes.io/version: v1.0.1
-    helm.sh/chart: pocket-id-operator-1.0.1
+    app.kubernetes.io/version: v1.1.0
+    helm.sh/chart: pocket-id-operator-1.1.0
   name: pocket-id-operator-leader-election-role
   namespace: pocket-id-operator-system
 rules:
@@ -6606,8 +6740,8 @@ metadata:
     app.kubernetes.io/instance: pocket-id-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: pocket-id-operator
-    app.kubernetes.io/version: v1.0.1
-    helm.sh/chart: pocket-id-operator-1.0.1
+    app.kubernetes.io/version: v1.1.0
+    helm.sh/chart: pocket-id-operator-1.1.0
   name: pocket-id-operator-leader-election-rolebinding
   namespace: pocket-id-operator-system
 roleRef:
