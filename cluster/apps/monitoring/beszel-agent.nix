@@ -68,10 +68,11 @@ in {
                     name = "data";
                     mountPath = "/data";
                   }
+                  {
+                    name = "tmp";
+                    mountPath = "/tmp";
+                  }
                 ];
-                readinessProbe.tcpSocket.port = 45876;
-                livenessProbe.tcpSocket.port = 45876;
-                livenessProbe.initialDelaySeconds = 10;
                 securityContext = {
                   allowPrivilegeEscalation = false;
                   readOnlyRootFilesystem = true;
@@ -95,6 +96,10 @@ in {
                     path = "/var/lib/private/beszel-agent";
                     type = "DirectoryOrCreate";
                   };
+                }
+                {
+                  name = "tmp";
+                  emptyDir = {};
                 }
               ];
             };
