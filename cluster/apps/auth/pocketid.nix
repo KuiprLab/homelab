@@ -36,7 +36,7 @@ _: {
                 seccompProfile.type = "RuntimeDefault";
               };
               containers.pocket-id = {
-                image = "docker.io/pocketid/pocket-id:v3.1.0@sha256:89d9e93bd17d938421e803efa8b36053586718e261dcb4417be010abb823d958";
+                image = "docker.io/pocketid/pocket-id:v3.2.0@sha256:991ce5abd0f42214ae9f1d988860bcf86e3bdfec0abd9c6236fcba8e3719cba1";
                 # ENCRYPTION_KEY comes from the 1Password item.
                 envFrom = [{secretRef.name = "pocket-id";}];
                 env = [
@@ -60,12 +60,17 @@ _: {
                     name = "data";
                     mountPath = "/app/data";
                   }
+                  {
+                    name = "tmp";
+                    mountPath = "/tmp";
+                  }
                 ];
                 # The image ships its own health subcommand; there is no HTTP probe path.
                 readinessProbe.exec.command = ["/app/pocket-id" "healthcheck"];
                 livenessProbe.exec.command = ["/app/pocket-id" "healthcheck"];
                 securityContext = {
                   allowPrivilegeEscalation = false;
+                  readOnlyRootFilesystem = true;
                   capabilities.drop = ["ALL"];
                 };
                 resources = {
@@ -83,6 +88,10 @@ _: {
                 {
                   name = "data";
                   persistentVolumeClaim.claimName = "pocket-id-data";
+                }
+                {
+                  name = "tmp";
+                  emptyDir = {};
                 }
               ];
             };

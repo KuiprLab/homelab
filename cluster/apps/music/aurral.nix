@@ -123,8 +123,15 @@ _: {
                     subPath = "YTDLP_COOKIES";
                     readOnly = true;
                   }
+                  {
+                    name = "tmp";
+                    mountPath = "/tmp";
+                  }
                 ];
+                securityContext.readOnlyRootFilesystem = true;
                 readinessProbe.tcpSocket.port = 3001;
+                livenessProbe.tcpSocket.port = 3001;
+                livenessProbe.initialDelaySeconds = 30;
                 # Aurral starts one process per task, each with its own heap of up to
                 # 512 MB, so the 340 MB idle baseline is not the peak.
                 resources = {
@@ -177,6 +184,10 @@ _: {
                 {
                   name = "cookies";
                   secret.secretName = "aurral";
+                }
+                {
+                  name = "tmp";
+                  emptyDir = {};
                 }
               ];
             };

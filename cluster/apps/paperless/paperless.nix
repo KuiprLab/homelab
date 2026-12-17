@@ -25,7 +25,7 @@ _: {
                 automountServiceAccountToken = false;
                 securityContext.seccompProfile.type = "RuntimeDefault";
                 containers.paperless = {
-                  image = "ghcr.io/paperless-ngx/paperless-ngx:latest@sha256:8e9c6b70613bedf4c5c9cfaf651a75707261c8d6e83f43efbe7e21bd207e6056";
+                  image = "ghcr.io/paperless-ngx/paperless-ngx:latest@sha256:c73251886e7a45378371a3995a8dd29868e2e0473b02caf8c1da40f24df52628";
                   env =
                     [
                       {
@@ -202,6 +202,18 @@ _: {
                       }
                     ];
                   };
+                  livenessProbe.httpGet = {
+                    path = "/";
+                    port = 8000;
+                    httpHeaders = [
+                      {
+                        name = "Host";
+                        value = host;
+                      }
+                    ];
+                  };
+                  livenessProbe.initialDelaySeconds = 60;
+                  livenessProbe.periodSeconds = 20;
                   # s6 drops privileges to USERMAP_UID, which needs CAP_SETUID.
                   resources = {
                     requests = {
@@ -255,9 +267,20 @@ _: {
                 containers.tika = {
                   image = "docker.io/apache/tika:latest@sha256:12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864";
                   ports.http.containerPort = 9998;
+                  volumeMounts = [
+                    {
+                      name = "tmp";
+                      mountPath = "/tmp";
+                    }
+                  ];
                   readinessProbe.tcpSocket.port = 9998;
+                  livenessProbe.tcpSocket.port = 9998;
                   securityContext = {
+                    runAsNonRoot = true;
+                    runAsUser = 35002;
+                    runAsGroup = 35002;
                     allowPrivilegeEscalation = false;
+                    readOnlyRootFilesystem = true;
                     capabilities.drop = ["ALL"];
                   };
                   resources = {
@@ -271,6 +294,12 @@ _: {
                     };
                   };
                 };
+                volumes = [
+                  {
+                    name = "tmp";
+                    emptyDir = {};
+                  }
+                ];
               };
             };
           };
@@ -285,13 +314,31 @@ _: {
               metadata.labels.app = "paperless-gotenberg";
               spec = {
                 automountServiceAccountToken = false;
-                securityContext.seccompProfile.type = "RuntimeDefault";
+                securityContext = {
+                  fsGroup = 1001;
+                  seccompProfile.type = "RuntimeDefault";
+                };
                 containers.gotenberg = {
                   image = "docker.io/gotenberg/gotenberg:8@sha256:53073e798c8ef39ea2187e44cb67bab77894ea2509100b94c4fe3b461f7b2996";
                   ports.http.containerPort = 3000;
+                  volumeMounts = [
+                    {
+                      name = "tmp";
+                      mountPath = "/tmp";
+                    }
+                    {
+                      name = "home";
+                      mountPath = "/home/gotenberg";
+                    }
+                  ];
                   readinessProbe.tcpSocket.port = 3000;
+                  livenessProbe.tcpSocket.port = 3000;
                   securityContext = {
+                    runAsNonRoot = true;
+                    runAsUser = 1001;
+                    runAsGroup = 1001;
                     allowPrivilegeEscalation = false;
+                    readOnlyRootFilesystem = true;
                     capabilities.drop = ["ALL"];
                   };
                   resources = {
@@ -305,6 +352,16 @@ _: {
                     };
                   };
                 };
+                volumes = [
+                  {
+                    name = "tmp";
+                    emptyDir = {};
+                  }
+                  {
+                    name = "home";
+                    emptyDir = {};
+                  }
+                ];
               };
             };
           };
@@ -324,9 +381,22 @@ _: {
                   image = "docker.io/library/redis:7@sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738";
                   args = ["--save" "" "--appendonly" "no"];
                   ports.http.containerPort = 6379;
+                  volumeMounts = [
+                    {
+                      name = "tmp";
+                      mountPath = "/tmp";
+                    }
+                  ];
                   readinessProbe.exec.command = ["redis-cli" "ping"];
-                  # The image drops to its redis user with setpriv, which needs
-                  # CAP_SETUID and a loosened no_new_privs.
+                  livenessProbe.exec.command = ["redis-cli" "ping"];
+                  securityContext = {
+                    runAsNonRoot = true;
+                    runAsUser = 999;
+                    runAsGroup = 999;
+                    allowPrivilegeEscalation = false;
+                    readOnlyRootFilesystem = true;
+                    capabilities.drop = ["ALL"];
+                  };
                   resources = {
                     requests = {
                       cpu = "10m";
@@ -338,6 +408,12 @@ _: {
                     };
                   };
                 };
+                volumes = [
+                  {
+                    name = "tmp";
+                    emptyDir = {};
+                  }
+                ];
               };
             };
           };
@@ -356,7 +432,7 @@ _: {
                 automountServiceAccountToken = false;
                 securityContext.seccompProfile.type = "RuntimeDefault";
                 containers.ollama = {
-                  image = "docker.io/ollama/ollama:latest@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06";
+                  image = "docker.io/ollama/ollama:latest@sha256:fd07cd63f1f4bd2243d7d85d1b1b0ab89404ce29f21ad87128bf5e75426c93d8";
                   env = [
                     {
                       name = "OLLAMA_HOST";
@@ -373,11 +449,18 @@ _: {
                       name = "models";
                       mountPath = "/root/.ollama";
                     }
+                    {
+                      name = "tmp";
+                      mountPath = "/tmp";
+                    }
                   ];
                   readinessProbe.exec.command = ["ollama" "list"];
                   readinessProbe.initialDelaySeconds = 10;
+                  livenessProbe.exec.command = ["ollama" "list"];
+                  livenessProbe.initialDelaySeconds = 30;
                   securityContext = {
                     allowPrivilegeEscalation = false;
+                    readOnlyRootFilesystem = true;
                     capabilities.drop = ["ALL"];
                   };
                   resources = {
@@ -398,6 +481,10 @@ _: {
                       path = "/media/data/ollama";
                       type = "DirectoryOrCreate";
                     };
+                  }
+                  {
+                    name = "tmp";
+                    emptyDir = {};
                   }
                 ];
               };
