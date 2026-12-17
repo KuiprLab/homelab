@@ -28,6 +28,7 @@ spec:
         app.kubernetes.io/version: 0.21.2
         helm.sh/chart: beszel-hub-0.1.11
     spec:
+      automountServiceAccountToken: false
       containers:
         - image: henrygd/beszel:0.21.2
           imagePullPolicy: IfNotPresent
@@ -56,9 +57,12 @@ spec:
             capabilities:
               drop:
                 - ALL
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: /beszel_data
               name: data
+            - mountPath: /tmp
+              name: tmp
       hostNetwork: false
       securityContext:
         fsGroup: 65532
@@ -75,6 +79,8 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: beszel-hub-data
+        - emptyDir: {}
+          name: tmp
 ---
 apiVersion: v1
 kind: Service

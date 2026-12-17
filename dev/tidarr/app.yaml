@@ -37,6 +37,12 @@ spec:
             - secretRef:
                 name: gluetun
           image: ghcr.io/qdm12/gluetun@sha256:588669f087afa1c57199bd82dcb9160a141cf1285a3eb8a0baa0d513feca98fa
+          livenessProbe:
+            failureThreshold: 6
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            tcpSocket:
+              port: 9999
           name: gluetun
           ports:
             - containerPort: 9999
@@ -79,6 +85,11 @@ spec:
             - name: COREPACK_HOME
               value: /tmp/corepack
           image: docker.io/cstaelen/tidarr:latest@sha256:3170fafc7078040d5475f38a83e9e7e81ad58b8f42902e4bdd68cad9f3add245
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8484
+            initialDelaySeconds: 30
           name: tidarr
           ports:
             - containerPort: 8484
@@ -94,11 +105,15 @@ spec:
             requests:
               cpu: 10m
               memory: 128Mi
+          securityContext:
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: /shared
               name: config
             - mountPath: /music
               name: music
+            - mountPath: /tmp
+              name: corepack
       securityContext:
         seccompProfile:
           type: RuntimeDefault

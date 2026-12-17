@@ -41,6 +41,12 @@ spec:
             - secretRef:
                 name: gluetun
           image: ghcr.io/qdm12/gluetun@sha256:588669f087afa1c57199bd82dcb9160a141cf1285a3eb8a0baa0d513feca98fa
+          livenessProbe:
+            failureThreshold: 6
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            tcpSocket:
+              port: 9999
           name: gluetun
           ports:
             - containerPort: 9999
@@ -71,6 +77,11 @@ spec:
             - name: SLSKD_REMOTE_CONFIGURATION
               value: "true"
           image: docker.io/slskd/slskd:latest@sha256:d0963a3e5b16facd295bf4f2156dad0182f246b1b21a032cae12f5494c694843
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 5030
+            initialDelaySeconds: 30
           name: slskd
           ports:
             - containerPort: 5030
@@ -86,6 +97,8 @@ spec:
             requests:
               cpu: 10m
               memory: 128Mi
+          securityContext:
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: /app
               name: app
@@ -95,6 +108,10 @@ spec:
               name: config
               readOnly: true
               subPath: SLSKD_YML
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /.net
+              name: dotnet
       securityContext:
         seccompProfile:
           type: RuntimeDefault
@@ -110,6 +127,10 @@ spec:
         - name: config
           secret:
             secretName: slskd
+        - emptyDir: {}
+          name: tmp
+        - emptyDir: {}
+          name: dotnet
         - hostPath:
             path: /dev/net/tun
             type: CharDevice

@@ -38,10 +38,21 @@ spec:
                   key: SAMBA_PASSWORD
                   name: samba
           image: docker.io/dperson/samba:latest@sha256:66088b78a19810dd1457a8f39340e95e663c728083efa5fe7dc0d40b2478e869
+          livenessProbe:
+            failureThreshold: 5
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            tcpSocket:
+              port: 445
           name: samba
           ports:
             - containerPort: 445
               name: smb
+          readinessProbe:
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            tcpSocket:
+              port: 445
           resources:
             limits:
               cpu: 300m

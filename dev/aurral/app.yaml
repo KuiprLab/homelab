@@ -56,6 +56,10 @@ spec:
             - name: OIDC_DOMAIN
               value: https://id.dev.kuipr.de
           image: ghcr.io/lklynet/aurral:latest@sha256:56e116d4b82d47b938ba0abdcc8af90cf66a9fe1e798d78edf46a4add847aed1
+          livenessProbe:
+            initialDelaySeconds: 30
+            tcpSocket:
+              port: 3001
           name: aurral
           ports:
             - containerPort: 3001
@@ -70,6 +74,8 @@ spec:
             requests:
               cpu: 20m
               memory: 384Mi
+          securityContext:
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: /config
               name: config
@@ -86,6 +92,8 @@ spec:
               name: cookies
               readOnly: true
               subPath: YTDLP_COOKIES
+            - mountPath: /tmp
+              name: tmp
       securityContext:
         seccompProfile:
           type: RuntimeDefault
@@ -113,6 +121,8 @@ spec:
         - name: cookies
           secret:
             secretName: aurral
+        - emptyDir: {}
+          name: tmp
 ---
 apiVersion: v1
 kind: Service

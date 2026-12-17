@@ -6642,6 +6642,7 @@ spec:
             capabilities:
               drop:
                 - ALL
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: /tmp/k8s-webhook-server/serving-certs
               name: webhook-certs
@@ -6756,6 +6757,19 @@ spec:
   dnsZoneRef:
     name: k8s.dev.kuipr.de
   workloadOverride:
+    podTemplate:
+      spec:
+        containers:
+          - name: netbird
+            resources:
+              limits:
+                cpu: 500m
+                memory: 512Mi
+          - name: kube-egress-forwarder
+            resources:
+              limits:
+                cpu: 200m
+                memory: 128Mi
     replicas: 1
 ---
 apiVersion: onepassword.com/v1

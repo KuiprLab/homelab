@@ -30,6 +30,7 @@ spec:
         app.kubernetes.io/version: 6.0.24
         helm.sh/chart: unifi-os-0.11.0
     spec:
+      automountServiceAccountToken: false
       containers:
         - command:
             - /bin/bash
@@ -182,7 +183,19 @@ spec:
               exec journalctl -f -o short-iso --no-pager --merge "${journal_dirs[@]}" | cut -c 27-
           image: ghcr.io/connorsapps/unifi-os:6.0.24
           imagePullPolicy: Always
+          livenessProbe:
+            exec:
+              command:
+                - /bin/bash
+                - -c
+                - kill -0 1
           name: journalctl
+          readinessProbe:
+            exec:
+              command:
+                - /bin/bash
+                - -c
+                - compgen -G '/run/log/journal/*/*.journal' || compgen -G '/var/log/journal/*/*.journal'
           resources:
             limits:
               cpu: 250m
@@ -191,6 +204,11 @@ spec:
               cpu: 25m
               memory: 64Mi
           securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
             runAsUser: 0
           volumeMounts:
             - mountPath: /run
@@ -203,7 +221,19 @@ spec:
             - /scripts/shim.js
           image: node:24-alpine
           imagePullPolicy: IfNotPresent
+          livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - kill -0 1
           name: discovery-shim
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - kill -0 1
           resources:
             limits:
               cpu: 100m
@@ -211,6 +241,15 @@ spec:
             requests:
               cpu: 10m
               memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
           volumeMounts:
             - mountPath: /scripts
               name: discovery-shim-script
@@ -310,6 +349,9 @@ spec:
                   name: unifi-postgres
           image: ghcr.io/connorsapps/unifi-os:6.0.24
           name: init
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: /data
               name: data
