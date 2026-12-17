@@ -202,18 +202,20 @@ _: {
                       }
                     ];
                   };
-                  livenessProbe.httpGet = {
-                    path = "/";
-                    port = 8000;
-                    httpHeaders = [
-                      {
-                        name = "Host";
-                        value = host;
-                      }
-                    ];
+                  livenessProbe = {
+                    httpGet = {
+                      path = "/";
+                      port = 8000;
+                      httpHeaders = [
+                        {
+                          name = "Host";
+                          value = host;
+                        }
+                      ];
+                    };
+                    initialDelaySeconds = 60;
+                    periodSeconds = 20;
                   };
-                  livenessProbe.initialDelaySeconds = 60;
-                  livenessProbe.periodSeconds = 20;
                   # s6 drops privileges to USERMAP_UID, which needs CAP_SETUID.
                   resources = {
                     requests = {

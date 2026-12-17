@@ -47,24 +47,24 @@
   ];
 
   mkUser = u:
-  /*
-  yaml
-  */
-  ''
-    apiVersion: pocketid.internal/v1alpha1
-    kind: PocketIDUser
-    metadata:
-      name: ${u.username}
-      namespace: auth
-    spec:
-      username:
-        value: ${u.username}
-      email:
-        value: ${u.email}
-      firstName:
-        value: ${u.firstName}
-      admin: ${lib.boolToString u.admin}
-  '';
+    /*
+    yaml
+    */
+    ''
+      apiVersion: pocketid.internal/v1alpha1
+      kind: PocketIDUser
+      metadata:
+        name: ${u.username}
+        namespace: auth
+      spec:
+        username:
+          value: ${u.username}
+        email:
+          value: ${u.email}
+        firstName:
+          value: ${u.firstName}
+        admin: ${lib.boolToString u.admin}
+    '';
 
   mkGroup = g: let
     members =

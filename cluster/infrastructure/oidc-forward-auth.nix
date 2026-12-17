@@ -89,17 +89,18 @@ in {
         };
       };
 
-      pocketIDOIDCClients = lib.mapAttrs' (app: host:
-        lib.nameValuePair app {
-          metadata.namespace = "traefik";
-          spec = {
-            clientID = "${app}-forward-auth";
-            name = "${app} forward auth";
-            pkceEnabled = true;
-            callbackUrls = ["https://${host}/oidc/callback"];
-          };
-        })
-      apps;
+      pocketIDOIDCClients =
+        lib.mapAttrs' (app: host:
+          lib.nameValuePair app {
+            metadata.namespace = "traefik";
+            spec = {
+              clientID = "${app}-forward-auth";
+              name = "${app} forward auth";
+              pkceEnabled = true;
+              callbackUrls = ["https://${host}/oidc/callback"];
+            };
+          })
+        apps;
     };
   };
 }
