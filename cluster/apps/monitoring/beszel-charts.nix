@@ -5,6 +5,11 @@ _: {
   # needs to reach the hub by service name. The chart template renders no env block,
   # so no value here can set one.
   flake.k8sModules.beszel-charts = {kubenix, ...}: {
+    kubernetes.resources.deployments.beszel-hub = {
+      metadata.namespace = "monitoring";
+      spec.template.spec.automountServiceAccountToken = false;
+    };
+
     kubernetes.helm.releases.beszel-hub = {
       namespace = "monitoring"; # Smoke-test pods are Helm hooks; they must not land in the manifests.
       noHooks = true;
@@ -32,8 +37,21 @@ _: {
         };
         securityContext = {
           allowPrivilegeEscalation = false;
+          readOnlyRootFilesystem = true;
           capabilities.drop = ["ALL"];
         };
+        volumes = [
+          {
+            name = "tmp";
+            emptyDir = {};
+          }
+        ];
+        volumeMounts = [
+          {
+            name = "tmp";
+            mountPath = "/tmp";
+          }
+        ];
         resources = {
           requests = {
             cpu = "10m";

@@ -34,7 +34,15 @@ _: {
                     mountPath = "/data";
                   }
                 ];
-                securityContext = {runAsUser = 0;};
+                securityContext = {
+                  runAsUser = 0;
+                  allowPrivilegeEscalation = false;
+                  readOnlyRootFilesystem = true;
+                  capabilities = {
+                    drop = ["ALL"];
+                    add = ["CHOWN"];
+                  };
+                };
                 resources = {
                   requests = {
                     cpu = "5m";
@@ -85,6 +93,12 @@ _: {
                   "-fsS"
                   "http://127.0.0.1:8000/rest/ping"
                 ];
+                livenessProbe.exec.command = [
+                  "curl"
+                  "-fsS"
+                  "http://127.0.0.1:8000/rest/ping"
+                ];
+                livenessProbe.initialDelaySeconds = 10;
                 securityContext = {
                   allowPrivilegeEscalation = false;
                   readOnlyRootFilesystem = true;

@@ -80,6 +80,22 @@ _: {
         spec.dnsZoneRef.name = "k8s.${config.homelab.zone.int}";
         # The chart default is 3 pods, and each pod joins as its own NetBird peer.
         spec.workloadOverride.replicas = 1;
+        spec.workloadOverride.podTemplate.spec.containers = [
+          {
+            name = "netbird";
+            resources.limits = {
+              cpu = "500m";
+              memory = "512Mi";
+            };
+          }
+          {
+            name = "kube-egress-forwarder";
+            resources.limits = {
+              cpu = "200m";
+              memory = "128Mi";
+            };
+          }
+        ];
       };
 
       # serviceRef carries no namespace, so the resource sits next to the service.
@@ -117,6 +133,7 @@ _: {
           failurePolicy = "Ignore";
         };
 
+        operator.securityContext.readOnlyRootFilesystem = true;
         operator.resources = {
           requests = {
             cpu = "10m";

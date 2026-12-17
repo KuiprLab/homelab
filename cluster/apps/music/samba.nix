@@ -44,6 +44,17 @@ _: {
                   }
                 ];
                 ports.smb.containerPort = 445;
+                readinessProbe = {
+                  tcpSocket.port = 445;
+                  initialDelaySeconds = 5;
+                  periodSeconds = 10;
+                };
+                livenessProbe = {
+                  tcpSocket.port = 445;
+                  initialDelaySeconds = 30;
+                  periodSeconds = 30;
+                  failureThreshold = 5;
+                };
                 volumeMounts = [
                   {
                     name = "data";

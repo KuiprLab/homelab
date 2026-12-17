@@ -60,12 +60,17 @@ _: {
                     name = "data";
                     mountPath = "/app/data";
                   }
+                  {
+                    name = "tmp";
+                    mountPath = "/tmp";
+                  }
                 ];
                 # The image ships its own health subcommand; there is no HTTP probe path.
                 readinessProbe.exec.command = ["/app/pocket-id" "healthcheck"];
                 livenessProbe.exec.command = ["/app/pocket-id" "healthcheck"];
                 securityContext = {
                   allowPrivilegeEscalation = false;
+                  readOnlyRootFilesystem = true;
                   capabilities.drop = ["ALL"];
                 };
                 resources = {
@@ -83,6 +88,10 @@ _: {
                 {
                   name = "data";
                   persistentVolumeClaim.claimName = "pocket-id-data";
+                }
+                {
+                  name = "tmp";
+                  emptyDir = {};
                 }
               ];
             };

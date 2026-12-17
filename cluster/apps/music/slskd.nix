@@ -43,6 +43,7 @@ in {
                       }
                     ];
                     ports.http.containerPort = 5030;
+                    securityContext.readOnlyRootFilesystem = true;
                     volumeMounts = [
                       {
                         name = "app";
@@ -58,11 +59,24 @@ in {
                         subPath = "SLSKD_YML";
                         readOnly = true;
                       }
+                      {
+                        name = "tmp";
+                        mountPath = "/tmp";
+                      }
+                      {
+                        name = "dotnet";
+                        mountPath = "/.net";
+                      }
                     ];
                     readinessProbe.httpGet = {
                       path = "/";
                       port = 5030;
                     };
+                    livenessProbe.httpGet = {
+                      path = "/";
+                      port = 5030;
+                    };
+                    livenessProbe.initialDelaySeconds = 30;
                     resources = {
                       requests = {
                         cpu = "10m";
@@ -95,6 +109,14 @@ in {
                   {
                     name = "config";
                     secret.secretName = "slskd";
+                  }
+                  {
+                    name = "tmp";
+                    emptyDir = {};
+                  }
+                  {
+                    name = "dotnet";
+                    emptyDir = {};
                   }
                 ]
                 ++ lib.optional gluetun.enable gluetun.volume;

@@ -141,6 +141,18 @@ in {
         metadata.namespace = lib.removePrefix "k8up-" name;
         spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/lexjcrea3ysdctst5nobvgudey";
       });
+
+      deployments.k8up = {
+        metadata.namespace = "k8up";
+        spec.template.spec.containers.k8up-operator.readinessProbe = {
+          httpGet = {
+            path = "/metrics";
+            port = "http";
+          };
+          initialDelaySeconds = 10;
+          periodSeconds = 10;
+        };
+      };
     };
 
     # PVC backup: restic repositories on B2, one per namespace. hostPath data
@@ -160,6 +172,18 @@ in {
       };
       values = {
         replicaCount = 1;
+        podSecurityContext = {
+          runAsNonRoot = true;
+          runAsUser = 65532;
+          runAsGroup = 65532;
+          fsGroup = 65532;
+          seccompProfile.type = "RuntimeDefault";
+        };
+        securityContext = {
+          allowPrivilegeEscalation = false;
+          readOnlyRootFilesystem = true;
+          capabilities.drop = ["ALL"];
+        };
         resources = {
           requests = {
             cpu = "20m";

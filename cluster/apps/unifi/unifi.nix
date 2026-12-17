@@ -35,6 +35,42 @@ in {
 
       # The router lives in the file provider, because only there can it name a
       # ServersTransport that skips verification of UniFi's self-signed cert.
+
+      statefulSets.monolith = {
+        metadata.namespace = "unifi";
+        spec.template.spec = {
+          automountServiceAccountToken = false;
+          initContainers.init.securityContext = {
+            allowPrivilegeEscalation = false;
+            readOnlyRootFilesystem = true;
+          };
+          containers.journalctl = {
+            securityContext = {
+              allowPrivilegeEscalation = false;
+              readOnlyRootFilesystem = true;
+              capabilities.drop = ["ALL"];
+            };
+            readinessProbe.exec.command = [
+              "/bin/bash"
+              "-c"
+              "compgen -G '/run/log/journal/*/*.journal' || compgen -G '/var/log/journal/*/*.journal'"
+            ];
+            livenessProbe.exec.command = ["/bin/bash" "-c" "kill -0 1"];
+          };
+          containers.discovery-shim = {
+            securityContext = {
+              runAsNonRoot = true;
+              runAsUser = 1000;
+              runAsGroup = 1000;
+              allowPrivilegeEscalation = false;
+              readOnlyRootFilesystem = true;
+              capabilities.drop = ["ALL"];
+            };
+            readinessProbe.exec.command = ["/bin/sh" "-c" "kill -0 1"];
+            livenessProbe.exec.command = ["/bin/sh" "-c" "kill -0 1"];
+          };
+        };
+      };
     };
 
     kubernetes.helm.releases.unifi = {
