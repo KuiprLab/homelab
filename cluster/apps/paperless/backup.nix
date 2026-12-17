@@ -34,7 +34,7 @@ _: {
                 seccompProfile.type = "RuntimeDefault";
               };
               initContainers.export = {
-                image = "ghcr.io/paperless-ngx/paperless-ngx:latest@sha256:8e9c6b70613bedf4c5c9cfaf651a75707261c8d6e83f43efbe7e21bd207e6056";
+                image = "ghcr.io/paperless-ngx/paperless-ngx:latest@sha256:c73251886e7a45378371a3995a8dd29868e2e0473b02caf8c1da40f24df52628";
                 # The old unit ran the exporter as root too: the export directory is
                 # a DirectoryOrCreate owned by root, and the exporter must write there.
                 securityContext = {
