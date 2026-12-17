@@ -17,8 +17,8 @@ metadata:
     app.kubernetes.io/instance: onepassword
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: connect
-    app.kubernetes.io/version: 1.8.4
-    helm.sh/chart: connect-2.4.3
+    app.kubernetes.io/version: 1.8.5
+    helm.sh/chart: connect-2.4.4
   name: onepassword-connect
   namespace: onepassword
 spec:
@@ -31,7 +31,7 @@ spec:
       labels:
         app: onepassword-connect
         app.kubernetes.io/component: connect
-        version: 1.8.4
+        version: 1.8.5
     spec:
       automountServiceAccountToken: false
       containers:
@@ -46,7 +46,7 @@ spec:
               value: "8080"
             - name: OP_LOG_LEVEL
               value: info
-          image: docker.io/1password/connect-api:1.8.4
+          image: docker.io/1password/connect-api:1.8.5
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -93,7 +93,7 @@ spec:
               value: localhost:11220
             - name: OP_LOG_LEVEL
               value: info
-          image: docker.io/1password/connect-sync:1.8.4
+          image: docker.io/1password/connect-sync:1.8.5
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -157,8 +157,8 @@ metadata:
     app.kubernetes.io/instance: onepassword
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: connect
-    app.kubernetes.io/version: 1.8.4
-    helm.sh/chart: connect-2.4.3
+    app.kubernetes.io/version: 1.8.5
+    helm.sh/chart: connect-2.4.4
   name: onepassword-connect-operator
   namespace: onepassword
 spec:
@@ -269,8 +269,8 @@ metadata:
     app.kubernetes.io/instance: onepassword
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: connect
-    app.kubernetes.io/version: 1.8.4
-    helm.sh/chart: connect-2.4.3
+    app.kubernetes.io/version: 1.8.5
+    helm.sh/chart: connect-2.4.4
   name: onepassword-connect
   namespace: onepassword
 spec:
@@ -293,8 +293,8 @@ metadata:
     app.kubernetes.io/instance: onepassword
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: connect
-    app.kubernetes.io/version: 1.8.4
-    helm.sh/chart: connect-2.4.3
+    app.kubernetes.io/version: 1.8.5
+    helm.sh/chart: connect-2.4.4
   name: onepassword-connect-operator
   namespace: onepassword
 ---
@@ -308,8 +308,8 @@ metadata:
     app.kubernetes.io/instance: onepassword
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: connect
-    app.kubernetes.io/version: 1.8.4
-    helm.sh/chart: connect-2.4.3
+    app.kubernetes.io/version: 1.8.5
+    helm.sh/chart: connect-2.4.4
   name: onepassword-connect-operator
   namespace: onepassword
 rules:
@@ -392,8 +392,8 @@ metadata:
     app.kubernetes.io/instance: onepassword
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: connect
-    app.kubernetes.io/version: 1.8.4
-    helm.sh/chart: connect-2.4.3
+    app.kubernetes.io/version: 1.8.5
+    helm.sh/chart: connect-2.4.4
   name: onepassword-connect-operator
   namespace: onepassword
 roleRef:
