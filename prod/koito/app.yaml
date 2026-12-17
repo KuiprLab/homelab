@@ -26,6 +26,10 @@ spec:
             - name: KOITO_DEFAULT_USERNAME
               value: daniel
           image: docker.io/gabehf/koito:latest@sha256:3011de405ba2a5c56270928c2b0391add8aa3b3ed68363531b3c64b61f238857
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 4110
           name: koito
           ports:
             - containerPort: 4110
@@ -41,9 +45,17 @@ spec:
             requests:
               cpu: 10m
               memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: /etc/koito
               name: config
+            - mountPath: /tmp
+              name: tmp
       securityContext:
         seccompProfile:
           type: RuntimeDefault
@@ -52,6 +64,8 @@ spec:
             path: /var/lib/koito
             type: DirectoryOrCreate
           name: config
+        - emptyDir: {}
+          name: tmp
 ---
 apiVersion: v1
 kind: Service

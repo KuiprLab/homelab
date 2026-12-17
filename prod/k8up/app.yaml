@@ -27866,6 +27866,12 @@ spec:
           ports:
             - containerPort: 8080
               name: http
+          readinessProbe:
+            httpGet:
+              path: /metrics
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
           resources:
             limits:
               cpu: 500m
@@ -27873,8 +27879,19 @@ spec:
             requests:
               cpu: 20m
               memory: 128Mi
-          securityContext: {}
-      securityContext: {}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+      securityContext:
+        fsGroup: 65532
+        runAsGroup: 65532
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
       serviceAccountName: k8up
 ---
 apiVersion: batch/v1

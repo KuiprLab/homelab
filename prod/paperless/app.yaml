@@ -104,6 +104,15 @@ spec:
                   key: PAPERLESS_SOCIALACCOUNT_PROVIDERS
                   name: paperless
           image: ghcr.io/paperless-ngx/paperless-ngx:latest@sha256:c73251886e7a45378371a3995a8dd29868e2e0473b02caf8c1da40f24df52628
+          livenessProbe:
+            httpGet:
+              httpHeaders:
+                - name: Host
+                  value: paperless.int.kuipr.de
+              path: /
+              port: 8000
+            initialDelaySeconds: 60
+            periodSeconds: 20
           name: paperless
           ports:
             - containerPort: 8000
@@ -167,6 +176,9 @@ spec:
       automountServiceAccountToken: false
       containers:
         - image: docker.io/gotenberg/gotenberg:8@sha256:53073e798c8ef39ea2187e44cb67bab77894ea2509100b94c4fe3b461f7b2996
+          livenessProbe:
+            tcpSocket:
+              port: 3000
           name: gotenberg
           ports:
             - containerPort: 3000
@@ -186,9 +198,24 @@ spec:
             capabilities:
               drop:
                 - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1001
+            runAsNonRoot: true
+            runAsUser: 1001
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /home/gotenberg
+              name: home
       securityContext:
+        fsGroup: 1001
         seccompProfile:
           type: RuntimeDefault
+      volumes:
+        - emptyDir: {}
+          name: tmp
+        - emptyDir: {}
+          name: home
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -218,6 +245,12 @@ spec:
             - name: OLLAMA_MODELS
               value: /root/.ollama
           image: docker.io/ollama/ollama:latest@sha256:fd07cd63f1f4bd2243d7d85d1b1b0ab89404ce29f21ad87128bf5e75426c93d8
+          livenessProbe:
+            exec:
+              command:
+                - ollama
+                - list
+            initialDelaySeconds: 30
           name: ollama
           ports:
             - containerPort: 11434
@@ -240,9 +273,12 @@ spec:
             capabilities:
               drop:
                 - ALL
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: /root/.ollama
               name: models
+            - mountPath: /tmp
+              name: tmp
       securityContext:
         seccompProfile:
           type: RuntimeDefault
@@ -251,6 +287,8 @@ spec:
             path: /media/data/ollama
             type: DirectoryOrCreate
           name: models
+        - emptyDir: {}
+          name: tmp
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -278,6 +316,11 @@ spec:
             - --appendonly
             - "no"
           image: docker.io/library/redis:7@sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738
+          livenessProbe:
+            exec:
+              command:
+                - redis-cli
+                - ping
           name: redis
           ports:
             - containerPort: 6379
@@ -294,9 +337,24 @@ spec:
             requests:
               cpu: 10m
               memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 999
+            runAsNonRoot: true
+            runAsUser: 999
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
       securityContext:
         seccompProfile:
           type: RuntimeDefault
+      volumes:
+        - emptyDir: {}
+          name: tmp
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -319,6 +377,9 @@ spec:
       automountServiceAccountToken: false
       containers:
         - image: docker.io/apache/tika:latest@sha256:12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864
+          livenessProbe:
+            tcpSocket:
+              port: 9998
           name: tika
           ports:
             - containerPort: 9998
@@ -338,9 +399,19 @@ spec:
             capabilities:
               drop:
                 - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 35002
+            runAsNonRoot: true
+            runAsUser: 35002
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
       securityContext:
         seccompProfile:
           type: RuntimeDefault
+      volumes:
+        - emptyDir: {}
+          name: tmp
 ---
 apiVersion: v1
 kind: Service

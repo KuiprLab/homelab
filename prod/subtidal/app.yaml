@@ -30,6 +30,13 @@ spec:
             - name: RUST_LOG
               value: info
           image: ghcr.io/frostplexx/subtidal:latest@sha256:bdf708c51454b425b22cf39737babce2613febe2980a311c531401e4189e7e9a
+          livenessProbe:
+            exec:
+              command:
+                - curl
+                - -fsS
+                - http://127.0.0.1:8000/rest/ping
+            initialDelaySeconds: 10
           name: subtidal
           ports:
             - containerPort: 8000
@@ -75,6 +82,13 @@ spec:
               cpu: 5m
               memory: 16Mi
           securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              add:
+                - CHOWN
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
             runAsUser: 0
           volumeMounts:
             - mountPath: /data

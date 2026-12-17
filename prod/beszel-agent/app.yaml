@@ -33,10 +33,17 @@ spec:
             - name: DATA_DIR
               value: /data
           image: docker.io/henrygd/beszel-agent:0.21.2@sha256:343254226ae57a5cc6f8c23c755b1464730aba2abc7043116a2e222711ec6e1a
+          livenessProbe:
+            initialDelaySeconds: 10
+            tcpSocket:
+              port: 45876
           name: beszel-agent
           ports:
             - containerPort: 45876
               name: extra
+          readinessProbe:
+            tcpSocket:
+              port: 45876
           resources:
             limits:
               cpu: 200m

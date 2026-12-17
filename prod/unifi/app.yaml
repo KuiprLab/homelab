@@ -36,6 +36,13 @@ spec:
             - name: PGDATA
               value: /var/lib/postgresql/data/pgdata
           image: docker.io/library/postgres:14@sha256:c0e9c0e9bac7e4c1834b698217a03ee5c708de30d313c84a506972de0e24b059
+          livenessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -U
+                - postgres
+            initialDelaySeconds: 30
           name: postgres
           ports:
             - containerPort: 5432
@@ -58,12 +65,17 @@ spec:
             capabilities:
               drop:
                 - ALL
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: /var/lib/postgresql/data
               name: data
             - mountPath: /docker-entrypoint-initdb.d
               name: init
               readOnly: true
+            - mountPath: /var/run/postgresql
+              name: run
+            - mountPath: /tmp
+              name: tmp
       securityContext:
         fsGroup: 999
         runAsGroup: 999
@@ -78,6 +90,10 @@ spec:
         - configMap:
             name: unifi-postgres-init
           name: init
+        - emptyDir: {}
+          name: run
+        - emptyDir: {}
+          name: tmp
 ---
 apiVersion: v1
 data:

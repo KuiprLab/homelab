@@ -30,6 +30,10 @@ spec:
             - name: NODE_OPTIONS
               value: --dns-result-order=ipv6first
           image: ghcr.io/foxxmd/multi-scrobbler:latest@sha256:7c4925fd2ea9e50e2ce1926a8e91e45e87a10af5806f53c60ff90018e1d54ad6
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 9078
           name: multi-scrobbler
           ports:
             - containerPort: 9078
@@ -47,6 +51,7 @@ spec:
               memory: 128Mi
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             runAsGroup: 0
             runAsUser: 0
           volumeMounts:
@@ -56,6 +61,8 @@ spec:
               name: config-file
               readOnly: true
               subPath: CONFIG_JSON
+            - mountPath: /tmp
+              name: tmp
       securityContext:
         seccompProfile:
           type: RuntimeDefault
@@ -67,6 +74,8 @@ spec:
         - name: config-file
           secret:
             secretName: multi-scrobbler
+        - emptyDir: {}
+          name: tmp
 ---
 apiVersion: v1
 kind: Service

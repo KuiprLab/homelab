@@ -58,9 +58,12 @@ spec:
             capabilities:
               drop:
                 - ALL
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: /app/data
               name: data
+            - mountPath: /tmp
+              name: tmp
       securityContext:
         fsGroup: 65532
         runAsGroup: 65532
@@ -72,6 +75,8 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: pocket-id-data
+        - emptyDir: {}
+          name: tmp
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

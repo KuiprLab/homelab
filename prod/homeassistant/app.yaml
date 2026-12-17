@@ -132,6 +132,7 @@ spec:
             capabilities:
               drop:
                 - ALL
+            readOnlyRootFilesystem: true
             runAsGroup: 0
             runAsUser: 0
           volumeMounts:
