@@ -197,7 +197,7 @@ in {
   };
 
   virtualisation.oci-containers.containers.netbird-traefik = {
-    image = "docker.io/library/traefik:v3.8.3@sha256:f64656aa6d46c0df3d5fe4640a87de20272bcda164babfb6c4e61b523dfc8ef4";
+    image = "docker.io/library/traefik:v3.8.3@sha256:06107e29a84b949f5c194b49407c5d09370ebc7e43d4fb1ae2b4652231cf7fb7";
     volumes = [
       "${staticConfig}:/etc/traefik/traefik.yaml:ro"
       "${dynamicConfig}:/etc/traefik/dynamic.yaml:ro"
