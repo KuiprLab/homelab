@@ -9,7 +9,7 @@ _: {
     chart = kubenix.lib.helm.fetch {
       chartUrl = "oci://ghcr.io/netbirdio/helm-charts/netbird-operator";
       chart = "netbird-operator";
-      version = "0.9.0";
+      version = "0.10.0";
       sha256 = "gn7ixSrmFExR+FJOKJCuRcgd80kWneal8Sju/i8MHJc=";
     };
 
