@@ -4,7 +4,7 @@ _: let
   domain = "netbird.${constants.extDomain}";
 in {
   virtualisation.oci-containers.containers.netbird-dashboard = {
-    image = "docker.io/netbirdio/dashboard:v2.103.0@sha256:3a2dce1f6a6af53256d3607239b8024bdd8f9d80e030b51766ab0cfb5527ae94";
+    image = "docker.io/netbirdio/dashboard:v2.103.1@sha256:ce099074c41c54e79bb60f46f34f711c588cabf42f8b56b3e10b5e8f38826319";
     environment = {
       NETBIRD_MGMT_API_ENDPOINT = "https://${domain}";
       NETBIRD_MGMT_GRPC_API_ENDPOINT = "https://${domain}";
