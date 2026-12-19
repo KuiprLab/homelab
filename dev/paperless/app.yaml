@@ -315,7 +315,7 @@ spec:
             - ""
             - --appendonly
             - "no"
-          image: docker.io/library/redis:7@sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738
+          image: docker.io/library/redis:7@sha256:16dbff7a6f4845d2c1f0efefff624e5812cf076539fc3208ac4fa8d701e5c80c
           livenessProbe:
             exec:
               command:
