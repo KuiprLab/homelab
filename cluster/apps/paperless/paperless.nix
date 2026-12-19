@@ -380,7 +380,7 @@ _: {
                 automountServiceAccountToken = false;
                 securityContext.seccompProfile.type = "RuntimeDefault";
                 containers.redis = {
-                  image = "docker.io/library/redis:7@sha256:16dbff7a6f4845d2c1f0efefff624e5812cf076539fc3208ac4fa8d701e5c80c";
+                  image = "docker.io/library/redis:7@sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669";
                   args = ["--save" "" "--appendonly" "no"];
                   ports.http.containerPort = 6379;
                   volumeMounts = [
