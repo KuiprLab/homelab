@@ -33,11 +33,13 @@
         };
       };
       # Only PVCs annotated k8up.io/backup=true are taken.
+      # Backblaze returns 429 on simultaneous backups; start one namespace every ten minutes.
       backup = {
-        schedule = "0 2 * * *";
+        schedule = "${toString (index * 10)} 2 * * *";
       };
       prune = {
-        schedule = "0 4 * * 0";
+        # restic prune takes an exclusive lock and fails if another namespace holds it.
+        schedule = "${toString (index * 10)} 4 * * 0";
         # Retention belongs to prune in this version, not to backup.
         retention = {
           keepDaily = 7;
