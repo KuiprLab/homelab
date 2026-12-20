@@ -6,7 +6,7 @@ _: {
     kubernetes.resources = {
       namespaces.paperless = {};
 
-      # Two env var names the image reads directly.
+      # Only the Django key; PocketIDOIDCClient owns the OIDC client.
       onePasswordItems.paperless = {
         metadata.namespace = "paperless";
         spec.itemPath = "vaults/nx7gmbfnkdmworfnqpyqivoypq/items/5w3v4jekfhvk3e5kh3cwhyk63i";
@@ -169,10 +169,38 @@ _: {
                         };
                       }
                       {
-                        name = "PAPERLESS_SOCIALACCOUNT_PROVIDERS";
+                        name = "PAPERLESS_OIDC_CLIENT_ID";
                         valueFrom.secretKeyRef = {
-                          name = "paperless";
-                          key = "PAPERLESS_SOCIALACCOUNT_PROVIDERS";
+                          name = "paperless-oidc-credentials";
+                          key = "client_id";
+                        };
+                      }
+                      {
+                        name = "PAPERLESS_OIDC_CLIENT_SECRET";
+                        valueFrom.secretKeyRef = {
+                          name = "paperless-oidc-credentials";
+                          key = "client_secret";
+                        };
+                      }
+                      {
+                        name = "PAPERLESS_SOCIALACCOUNT_PROVIDERS";
+                        value = builtins.toJSON {
+                          openid_connect = {
+                            OAUTH_PKCE_ENABLED = false;
+                            APPS = [
+                              {
+                                provider_id = "pocketid";
+                                name = "Pocket-ID";
+                                client_id = "$(PAPERLESS_OIDC_CLIENT_ID)";
+                                secret = "$(PAPERLESS_OIDC_CLIENT_SECRET)";
+                                settings = {
+                                  server_url = idp;
+                                  token_auth_method = "client_secret_basic";
+                                  scope = ["openid" "profile" "email" "groups"];
+                                };
+                              }
+                            ];
+                          };
                         };
                       }
                     ];
