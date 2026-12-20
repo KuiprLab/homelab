@@ -85,6 +85,7 @@ _: {
       sopsFile = ../../../secrets/eclair/gatus.env;
       format = "dotenv";
       key = "";
+      restartUnits = ["podman-gatus.service"];
     };
 
     # Podman fails the bind mount when the source is missing, so tmpfiles owns it.
