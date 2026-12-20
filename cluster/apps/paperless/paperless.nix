@@ -434,7 +434,7 @@ _: {
                 automountServiceAccountToken = false;
                 securityContext.seccompProfile.type = "RuntimeDefault";
                 containers.ollama = {
-                  image = "docker.io/ollama/ollama:latest@sha256:f9a92abdf334d4b28a0f4549ba42b155382ed8cfb154e9a88411daa61fad8c60";
+                  image = "docker.io/ollama/ollama:latest@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d";
                   env = [
                     {
                       name = "OLLAMA_HOST";
