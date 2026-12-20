@@ -1,0 +1,18 @@
+{
+  "mcp": {
+    "servers": {
+      "has": {
+        "type": "remote",
+        "url": "https://has.int.kuipr.de/api/mcp"
+      },
+      "netbird": {
+        "type": "remote",
+        "url": "https://netbird.ext.kuipr.de/api/mcp"
+      },
+      "radar": {
+        "type": "remote",
+        "url": "https://radar.int.kuipr.de/mcp"
+      }
+    }
+  }
+}
