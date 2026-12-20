@@ -20,6 +20,8 @@
   crowdsecApi = "http://netbird-crowdsec:8080";
   crowdsecKey = "/var/lib/netbird-crowdsec/keys/proxy";
 
+  podman = "${config.virtualisation.podman.package}/bin/podman";
+
   # The proxy does not speak DNS-01, so it serves the wildcard Traefik obtains.
   certField = field: ''
     ${pkgs.jq}/bin/jq -r --arg d '${wildcard}' \
@@ -92,7 +94,7 @@ in {
             umask 077
             token=""
             for _ in $(seq 1 12); do
-              token=$(${config.virtualisation.podman.package}/bin/podman exec netbird-server \
+              token=$(${podman} exec netbird-server \
                 /go/bin/netbird-server --config /var/lib/netbird/config.yaml \
                 admin token create --name eclair-proxy 2>/dev/null \
                 | sed -n 's/^Token: \(nbx_[A-Za-z0-9]*\)$/\1/p' || true)
@@ -110,6 +112,34 @@ in {
         '';
       };
 
+      # A backend peer restart leaves the embedded client's WireGuard tunnel stuck
+      # until the proxy process restarts.
+      netbird-proxy-health = {
+        description = "Restart the reverse proxy when its embedded client is unhealthy";
+        after = ["podman-netbird-proxy.service"];
+        serviceConfig.Type = "oneshot";
+        script = ''
+          set -eu
+          health=$(${podman} exec netbird-proxy /busybox/wget -qO- --timeout=5 \
+            http://127.0.0.1:8080/healthz 2>/dev/null || true)
+          if [ -n "$health" ] && printf '%s' "$health" | ${pkgs.jq}/bin/jq -e '
+            .status == "ok"
+            and .checks.all_clients_healthy == true
+            and (.clients | length > 0)
+            and all(.clients[];
+              .healthy == true
+              and .management_connected == true
+              and .signal_connected == true
+              and .peers_connected >= .peers_total
+            )
+          ' >/dev/null 2>&1; then
+            exit 0
+          fi
+          echo "netbird-proxy unhealthy: $health" >&2
+          systemctl --no-block restart podman-netbird-proxy.service
+        '';
+      };
+
       "podman-netbird-proxy" = {
         requires = ["netbird-proxy-env.service"];
         # A failed cert run must not take the proxy unit down with it.
@@ -118,11 +148,21 @@ in {
       };
     };
 
-    timers.netbird-proxy-certs = {
-      wantedBy = ["timers.target"];
-      timerConfig = {
-        OnBootSec = "5min";
-        OnUnitActiveSec = "1h";
+    timers = {
+      netbird-proxy-certs = {
+        wantedBy = ["timers.target"];
+        timerConfig = {
+          OnBootSec = "5min";
+          OnUnitActiveSec = "1h";
+        };
+      };
+
+      netbird-proxy-health = {
+        wantedBy = ["timers.target"];
+        timerConfig = {
+          OnBootSec = "5min";
+          OnUnitActiveSec = "5min";
+        };
       };
     };
   };
