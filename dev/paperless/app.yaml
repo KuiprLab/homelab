@@ -98,11 +98,18 @@ spec:
                 secretKeyRef:
                   key: PAPERLESS_SECRET_KEY
                   name: paperless
-            - name: PAPERLESS_SOCIALACCOUNT_PROVIDERS
+            - name: PAPERLESS_OIDC_CLIENT_ID
               valueFrom:
                 secretKeyRef:
-                  key: PAPERLESS_SOCIALACCOUNT_PROVIDERS
-                  name: paperless
+                  key: client_id
+                  name: paperless-oidc-credentials
+            - name: PAPERLESS_OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: client_secret
+                  name: paperless-oidc-credentials
+            - name: PAPERLESS_SOCIALACCOUNT_PROVIDERS
+              value: '{"openid_connect":{"APPS":[{"client_id":"$(PAPERLESS_OIDC_CLIENT_ID)","name":"Pocket-ID","provider_id":"pocketid","secret":"$(PAPERLESS_OIDC_CLIENT_SECRET)","settings":{"scope":["openid","profile","email","groups"],"server_url":"https://id.dev.kuipr.de","token_auth_method":"client_secret_basic"}}],"OAUTH_PKCE_ENABLED":false}}'
           image: ghcr.io/paperless-ngx/paperless-ngx:latest@sha256:c73251886e7a45378371a3995a8dd29868e2e0473b02caf8c1da40f24df52628
           livenessProbe:
             httpGet:
