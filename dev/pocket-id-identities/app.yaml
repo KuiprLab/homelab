@@ -4,12 +4,11 @@ metadata:
   name: pocket-id
   namespace: auth
 spec:
-  # One static file serves both envs, so url stays the cluster address.
   external:
-    url: http://pocket-id.auth.svc.cluster.local:1411
     apiKeySecretRef:
-      name: pocket-id-static-api-key
       key: STATIC_API_KEY
+      name: pocket-id-static-api-key
+    url: http://pocket-id.auth.svc.cluster.local:1411
 ---
 apiVersion: pocketid.internal/v1alpha1
 kind: PocketIDUser
@@ -17,13 +16,13 @@ metadata:
   name: daniel
   namespace: auth
 spec:
-  username:
-    value: daniel
+  admin: true
   email:
     value: daniel.inama02@gmail.com
   firstName:
     value: Daniel
-  admin: true
+  username:
+    value: daniel
 ---
 apiVersion: pocketid.internal/v1alpha1
 kind: PocketIDUser
@@ -31,13 +30,13 @@ metadata:
   name: alice
   namespace: auth
 spec:
-  username:
-    value: alice
+  admin: false
   email:
     value: alice@kuipr.de
   firstName:
     value: Alice
-  admin: false
+  username:
+    value: alice
 ---
 apiVersion: pocketid.internal/v1alpha1
 kind: PocketIDUserGroup
@@ -45,8 +44,8 @@ metadata:
   name: admin
   namespace: auth
 spec:
-  name: admin
   friendlyName: Administrators
+  name: admin
   users:
     userRefs:
       - name: daniel
@@ -57,8 +56,9 @@ metadata:
   name: users
   namespace: auth
 spec:
-  name: users
   friendlyName: Users
+  name: users
   users:
     userRefs:
       - name: alice
+---
