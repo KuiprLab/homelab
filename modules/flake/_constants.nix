@@ -16,6 +16,7 @@ in {
     [
       "aurral.int.${baseDomain}"
       "koito.int.${baseDomain}"
+      "octo-fiesta.int.${baseDomain}"
       "scrobble.int.${baseDomain}"
       "paperless.int.${baseDomain}"
       "technitium.int.${baseDomain}"
