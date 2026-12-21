@@ -68,6 +68,7 @@ in {
   flake.k8sModules.homeassistant = {config, ...}: let
     host = "has.${config.homelab.zone.int}";
     idp = "https://id.${config.homelab.zone.ext}";
+    ingress = import ../../modules/_ingress.nix;
   in {
     kubernetes.resources = {
       namespaces.homeassistant = {};
@@ -349,27 +350,11 @@ in {
         };
       };
 
-      ingresses.homeassistant = {
-        metadata.namespace = "homeassistant";
-        spec = {
-          ingressClassName = "traefik";
-          tls = [{hosts = [host];}];
-          rules = [
-            {
-              inherit host;
-              http.paths = [
-                {
-                  path = "/";
-                  pathType = "Prefix";
-                  backend.service = {
-                    name = "homeassistant";
-                    port.number = 8123;
-                  };
-                }
-              ];
-            }
-          ];
-        };
+      ingresses.homeassistant = ingress {
+        inherit host;
+        namespace = "homeassistant";
+        service = "homeassistant";
+        port = 8123;
       };
     };
   };

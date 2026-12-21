@@ -1,6 +1,7 @@
 _: {
   flake.k8sModules.radar = {config, ...}: let
     host = "radar.${config.homelab.zone.int}";
+    ingress = import ../../modules/_ingress.nix;
   in {
     kubernetes.resources = {
       namespaces.radar = {};
@@ -96,28 +97,11 @@ _: {
         };
       };
 
-      ingresses.radar = {
-        metadata.namespace = "radar";
-        spec = {
-          ingressClassName = "traefik";
-          # Serves the wildcard certificate from acme.json over SNI.
-          tls = [{hosts = [host];}];
-          rules = [
-            {
-              inherit host;
-              http.paths = [
-                {
-                  path = "/";
-                  pathType = "Prefix";
-                  backend.service = {
-                    name = "radar";
-                    port.number = 80;
-                  };
-                }
-              ];
-            }
-          ];
-        };
+      ingresses.radar = ingress {
+        inherit host;
+        namespace = "radar";
+        service = "radar";
+        port = 80;
       };
     };
   };

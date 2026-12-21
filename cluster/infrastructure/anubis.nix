@@ -7,6 +7,7 @@ _: {
   }: let
     anubis = import ../../modules/_anubis.nix;
     ext = import ../../modules/_extServices.nix;
+    ingress = import ../../modules/_ingress.nix;
     inherit (ext) services;
     zone = config.homelab.zone.ext;
     namespaces = lib.unique (lib.mapAttrsToList (_: service: service.namespace) services);
@@ -34,28 +35,12 @@ _: {
           service = services.${name};
           host = "${name}.${zone}";
         in
-          lib.nameValuePair service.resource {
-            metadata.namespace = service.namespace;
-            spec = {
-              ingressClassName = "traefik";
-              tls = [{hosts = [host];}];
-              rules = [
-                {
-                  inherit host;
-                  http.paths = [
-                    {
-                      path = "/";
-                      pathType = "Prefix";
-                      backend.service = {
-                        name = "${service.resource}-anubis";
-                        port.number = ext.anubisPort;
-                      };
-                    }
-                  ];
-                }
-              ];
-            };
-          })
+          lib.nameValuePair service.resource (ingress {
+            inherit host;
+            inherit (service) namespace;
+            service = "${service.resource}-anubis";
+            port = ext.anubisPort;
+          }))
         (lib.attrNames services));
     };
 

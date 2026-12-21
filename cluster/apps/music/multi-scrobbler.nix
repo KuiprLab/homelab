@@ -1,6 +1,7 @@
 _: {
   flake.k8sModules.multi-scrobbler = {config, ...}: let
     host = "scrobble.${config.homelab.zone.int}";
+    ingress = import ../../../modules/_ingress.nix;
   in {
     # TODO: Point multiscrobbler to http://koito.music.svc.cluster.local:4110 instead of external ip so it bypasses
     # forward auth
@@ -118,54 +119,22 @@ _: {
         };
       };
 
-      ingresses.multi-scrobbler = {
-        metadata = {
-          namespace = "music";
-          annotations."traefik.ingress.kubernetes.io/router.middlewares" = "scrobble-auth@file";
-        };
-        spec = {
-          ingressClassName = "traefik";
-          tls = [{hosts = [host];}];
-          rules = [
-            {
-              inherit host;
-              http.paths = [
-                {
-                  path = "/";
-                  pathType = "Prefix";
-                  backend.service = {
-                    name = "multi-scrobbler";
-                    port.number = 9078;
-                  };
-                }
-              ];
-            }
-          ];
-        };
+      ingresses.multi-scrobbler = ingress {
+        inherit host;
+        namespace = "music";
+        annotations."traefik.ingress.kubernetes.io/router.middlewares" = "scrobble-auth@file";
+        service = "multi-scrobbler";
+        port = 9078;
       };
       # The auth middleware answers 401 on every path it covers, and gatus needs an
       # unauthenticated probe. A longer rule wins over the "/" router above.
-      ingresses.multi-scrobbler-health = {
-        metadata.namespace = "music";
-        spec = {
-          ingressClassName = "traefik";
-          tls = [{hosts = [host];}];
-          rules = [
-            {
-              inherit host;
-              http.paths = [
-                {
-                  path = "/healthz";
-                  pathType = "Exact";
-                  backend.service = {
-                    name = "multi-scrobbler";
-                    port.number = 9078;
-                  };
-                }
-              ];
-            }
-          ];
-        };
+      ingresses.multi-scrobbler-health = ingress {
+        inherit host;
+        namespace = "music";
+        service = "multi-scrobbler";
+        port = 9078;
+        path = "/healthz";
+        pathType = "Exact";
       };
     };
   };

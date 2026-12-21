@@ -6,6 +6,7 @@ _: {
     ...
   }: let
     constants = import ../../flake/_constants.nix;
+    intServices = import ../../_intServices.nix;
 
     host = "uptime.${constants.extDomain}";
 
@@ -19,22 +20,16 @@ _: {
       ];
 
     # The int names answer on the LAN address, which this host cannot route.
-    intNames = builtins.filter (name: lib.hasSuffix ".${constants.intDomain}" name) constants.lanNames;
-
-    # Forward auth answers 401 on every path it covers, so these checks use the health
-    # route that the app publishes without a middleware.
-    healthPath = {
-      "koito.${constants.intDomain}" = "/api/v1/health";
-      "scrobble.${constants.intDomain}" = "/healthz";
-    };
+    intNames = builtins.attrNames (lib.filterAttrs (_: service: service.gatus or true) intServices.services);
 
     endpoint = {
       name,
+      path ? "",
       proxy ? false,
     }:
       {
         inherit name;
-        url = "https://${name}${healthPath.${name} or ""}";
+        url = "https://${name}${path}";
         interval = "5m";
         # A login redirect is healthy; only a real error fails the check.
         conditions = ["[STATUS] < 400"];
@@ -75,7 +70,8 @@ _: {
         map (name: endpoint {inherit name;}) extNames
         ++ map (name:
           endpoint {
-            inherit name;
+            name = "${name}.${constants.intDomain}";
+            path = intServices.services.${name}.healthPath or "";
             proxy = true;
           })
         intNames;

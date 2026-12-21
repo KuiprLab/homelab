@@ -2,6 +2,7 @@ _: {
   flake.k8sModules.aurral = {config, ...}: let
     host = "aurral.${config.homelab.zone.int}";
     idp = "https://id.${config.homelab.zone.ext}";
+    ingress = import ../../../modules/_ingress.nix;
   in {
     kubernetes.resources = {
       onePasswordItems.aurral = {
@@ -204,27 +205,11 @@ _: {
         };
       };
 
-      ingresses.aurral = {
-        metadata.namespace = "music";
-        spec = {
-          ingressClassName = "traefik";
-          tls = [{hosts = [host];}];
-          rules = [
-            {
-              inherit host;
-              http.paths = [
-                {
-                  path = "/";
-                  pathType = "Prefix";
-                  backend.service = {
-                    name = "aurral";
-                    port.number = 3001;
-                  };
-                }
-              ];
-            }
-          ];
-        };
+      ingresses.aurral = ingress {
+        inherit host;
+        namespace = "music";
+        service = "aurral";
+        port = 3001;
       };
     };
   };

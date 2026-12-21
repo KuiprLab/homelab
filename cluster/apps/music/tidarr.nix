@@ -3,6 +3,7 @@
 in {
   flake.k8sModules.tidarr = {config, ...}: let
     host = "tidarr.${config.homelab.zone.int}";
+    ingress = import ../../../modules/_ingress.nix;
   in {
     kubernetes.resources = {
       deployments.tidarr = {
@@ -135,27 +136,11 @@ in {
         };
       };
 
-      ingresses.tidarr = {
-        metadata.namespace = "music";
-        spec = {
-          ingressClassName = "traefik";
-          tls = [{hosts = [host];}];
-          rules = [
-            {
-              inherit host;
-              http.paths = [
-                {
-                  path = "/";
-                  pathType = "Prefix";
-                  backend.service = {
-                    name = "tidarr";
-                    port.number = 8484;
-                  };
-                }
-              ];
-            }
-          ];
-        };
+      ingresses.tidarr = ingress {
+        inherit host;
+        namespace = "music";
+        service = "tidarr";
+        port = 8484;
       };
     };
   };

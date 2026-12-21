@@ -5,6 +5,7 @@ in {
   # selector and the Endpoints point at the node address by hand.
   flake.k8sModules.technitium = {config, ...}: let
     host = "technitium.${config.homelab.zone.int}";
+    ingress = import ../../modules/_ingress.nix;
   in {
     kubernetes.resources = {
       services.technitium = {
@@ -45,27 +46,11 @@ in {
         };
       };
 
-      ingresses.technitium = {
-        metadata.namespace = "traefik";
-        spec = {
-          ingressClassName = "traefik";
-          tls = [{hosts = [host];}];
-          rules = [
-            {
-              inherit host;
-              http.paths = [
-                {
-                  path = "/";
-                  pathType = "Prefix";
-                  backend.service = {
-                    name = "technitium";
-                    port.number = 5380;
-                  };
-                }
-              ];
-            }
-          ];
-        };
+      ingresses.technitium = ingress {
+        inherit host;
+        namespace = "traefik";
+        service = "technitium";
+        port = 5380;
       };
     };
   };

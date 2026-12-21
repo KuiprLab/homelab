@@ -15,10 +15,8 @@
   acmeJson = "/var/lib/netbird-traefik/letsencrypt/acme.json";
   wildcard = "*.${constants.extDomain}";
 
-  edgeIp = "10.88.0.2";
-
   crowdsecApi = "http://netbird-crowdsec:8080";
-  crowdsecKey = "/var/lib/netbird-crowdsec/keys/proxy";
+  crowdsecKey = "${constants.netbirdCrowdsecKeys}/proxy";
 
   podman = "${config.virtualisation.podman.package}/bin/podman";
 
@@ -186,14 +184,14 @@ in {
       NB_PROXY_FORWARDED_PROTO = "https";
       NB_PROXY_PROXY_PROTOCOL = "true";
       # Traefik keeps a fixed address on the bridge, so only it can prepend the header.
-      NB_PROXY_TRUSTED_PROXIES = edgeIp;
+      NB_PROXY_TRUSTED_PROXIES = constants.proxyEdgeIp;
     };
     environmentFiles = [envFile];
     dependsOn = ["netbird-server"];
     extraOptions = [
       # The embedded client dials Signal and the relay at the public name, and
       # eclair has no hairpin NAT. Traefik holds a fixed address on the bridge.
-      "--add-host=netbird.${constants.extDomain}:${edgeIp}"
+      "--add-host=netbird.${constants.extDomain}:${constants.proxyEdgeIp}"
       "--memory=256m"
     ];
     log-driver = "journald";

@@ -11,7 +11,8 @@
   stateDir = "/var/lib/opentofu/netbird";
 
   # The names the cluster serves internally; the same list feeds the LAN DNS.
-  intHosts = builtins.filter (n: lib.hasSuffix ".${constants.intDomain}" n) constants.lanNames;
+  intServices = import ../../../_intServices.nix;
+  intHosts = map (name: "${name}.${constants.intDomain}") (builtins.attrNames intServices.services);
 
   # One entry adds a resource and a reverse proxy service; gatus reads the same list.
   extServices = import ../../../_extServices.nix;
@@ -50,7 +51,7 @@ in {
   environment.systemPackages = [pkgs.opentofu tofu];
 
   # eclair has no hairpin NAT, so the host reaches the API through the bridge.
-  networking.extraHosts = "10.88.0.2 ${domain}";
+  networking.extraHosts = "${constants.proxyEdgeIp} ${domain}";
 
   systemd = {
     tmpfiles.settings."10-netbird-tofu" = {

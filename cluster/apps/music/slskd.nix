@@ -3,6 +3,7 @@
 in {
   flake.k8sModules.slskd = {config, ...}: let
     host = "slskd.${config.homelab.zone.int}";
+    ingress = import ../../../modules/_ingress.nix;
   in {
     kubernetes.resources = {
       onePasswordItems.slskd = {
@@ -136,30 +137,12 @@ in {
         };
       };
 
-      ingresses.slskd = {
-        metadata = {
-          namespace = "music";
-          annotations."traefik.ingress.kubernetes.io/router.middlewares" = "slskd-auth@file";
-        };
-        spec = {
-          ingressClassName = "traefik";
-          tls = [{hosts = [host];}];
-          rules = [
-            {
-              inherit host;
-              http.paths = [
-                {
-                  path = "/";
-                  pathType = "Prefix";
-                  backend.service = {
-                    name = "slskd";
-                    port.number = 5030;
-                  };
-                }
-              ];
-            }
-          ];
-        };
+      ingresses.slskd = ingress {
+        inherit host;
+        namespace = "music";
+        annotations."traefik.ingress.kubernetes.io/router.middlewares" = "slskd-auth@file";
+        service = "slskd";
+        port = 5030;
       };
     };
   };

@@ -217,14 +217,14 @@ in {
       "${dynamicConfig}:/etc/traefik/dynamic.yaml:ro"
       "${stateDir}/letsencrypt:/letsencrypt"
       "${stateDir}/plugins:/plugins-storage"
-      "/var/lib/netbird-crowdsec/keys:/crowdsec:ro"
+      "${constants.netbirdCrowdsecKeys}:/crowdsec:ro"
     ];
     ports = ["80:80" "443:443"];
     environmentFiles = [config.sops.secrets."netbird/bunny.env".path];
     cmd = ["--configFile=/etc/traefik/traefik.yaml"];
     extraOptions = [
       # The server trusts this address, and the proxy checks the PROXY header source.
-      "--ip=10.88.0.2"
+      "--ip=${constants.proxyEdgeIp}"
       "--memory=192m"
     ];
     log-driver = "journald";
