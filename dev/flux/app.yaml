@@ -62,7 +62,7 @@ spec:
       namespace: music
     - apiVersion: apps/v1
       kind: Deployment
-      name: kwatch
+      name: kubewatch
       namespace: monitoring
     - apiVersion: apps/v1
       kind: Deployment
