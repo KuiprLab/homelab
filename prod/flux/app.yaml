@@ -30,7 +30,15 @@ spec:
       namespace: monitoring
     - apiVersion: apps/v1
       kind: Deployment
+      name: beszel-hub-anubis
+      namespace: monitoring
+    - apiVersion: apps/v1
+      kind: Deployment
       name: gotify
+      namespace: monitoring
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: gotify-anubis
       namespace: monitoring
     - apiVersion: apps/v1
       kind: Deployment
@@ -39,6 +47,10 @@ spec:
     - apiVersion: apps/v1
       kind: Deployment
       name: igotify
+      namespace: monitoring
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: igotify-anubis
       namespace: monitoring
     - apiVersion: apps/v1
       kind: Deployment
@@ -91,6 +103,10 @@ spec:
     - apiVersion: apps/v1
       kind: Deployment
       name: pocket-id
+      namespace: auth
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: pocket-id-anubis
       namespace: auth
     - apiVersion: apps/v1
       kind: Deployment

@@ -111,31 +111,6 @@ spec:
   selector:
     app: pocket-id
 ---
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  annotations:
-    kubenix/k8s-version: "1.36"
-    kubenix/project-name: pocketid
-  name: pocket-id
-  namespace: auth
-spec:
-  ingressClassName: traefik
-  rules:
-    - host: id.ext.kuipr.de
-      http:
-        paths:
-          - backend:
-              service:
-                name: pocket-id
-                port:
-                  number: 1411
-            path: /
-            pathType: Prefix
-  tls:
-    - hosts:
-        - id.ext.kuipr.de
----
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
 metadata:
