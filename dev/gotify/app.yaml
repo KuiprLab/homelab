@@ -144,31 +144,6 @@ spec:
   selector:
     app: gotify
 ---
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  annotations:
-    kubenix/k8s-version: "1.36"
-    kubenix/project-name: gotify
-  name: gotify
-  namespace: monitoring
-spec:
-  ingressClassName: traefik
-  rules:
-    - host: gotify.dev.kuipr.de
-      http:
-        paths:
-          - backend:
-              service:
-                name: gotify
-                port:
-                  number: 80
-            path: /
-            pathType: Prefix
-  tls:
-    - hosts:
-        - gotify.dev.kuipr.de
----
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
 metadata:

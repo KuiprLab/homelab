@@ -1,0 +1,761 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: anubis
+  labels:
+    app.kubernetes.io/instance: anubis-beszel-hub
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: beszel-hub-anubis
+    helm.sh/chart: anubis-1.28.2
+  name: beszel-hub-anubis
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: beszel-hub-anubis
+  template:
+    metadata:
+      annotations:
+        checksum/policy: 0fbc5a839f103b26fd890159bc0dded80c6540cedd3e69d228b662854ab789dc
+      labels:
+        app.kubernetes.io/name: beszel-hub-anubis
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: BIND
+              value: :8080
+            - name: METRICS_BIND
+              value: :9090
+            - name: TARGET
+              value: http://beszel-hub.monitoring.svc.cluster.local:8090
+            - name: REDIRECT_DOMAINS
+              value: beszel.dev.kuipr.de
+            - name: COOKIE_EXPIRATION_TIME
+              value: 1h
+            - name: POLICY_FNAME
+              value: /etc/anubis/botPolicies.yaml
+            - name: SERVE_ROBOTS_TXT
+              value: "false"
+            - name: ED25519_PRIVATE_KEY_HEX
+              valueFrom:
+                secretKeyRef:
+                  key: ED25519_PRIVATE_KEY_HEX
+                  name: anubis-key-monitoring
+          image: ghcr.io/techarohq/anubis:v1.28.2
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            exec:
+              command:
+                - anubis
+                - --healthcheck
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 3
+          name: anubis
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+            - containerPort: 9090
+              name: metrics
+              protocol: TCP
+          readinessProbe:
+            exec:
+              command:
+                - anubis
+                - --healthcheck
+            initialDelaySeconds: 2
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            limits:
+              cpu: 200m
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /etc/anubis
+              name: policy
+              readOnly: true
+            - mountPath: /tmp
+              name: tmp
+      volumes:
+        - configMap:
+            name: beszel-hub-anubis-policy
+          name: policy
+        - emptyDir: {}
+          name: tmp
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: anubis
+  labels:
+    app.kubernetes.io/instance: anubis-gotify
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: gotify-anubis
+    helm.sh/chart: anubis-1.28.2
+  name: gotify-anubis
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: gotify-anubis
+  template:
+    metadata:
+      annotations:
+        checksum/policy: 4a8a5d42fd949f25a848125a9b0c0ec69e2c078c7db5dd8c01ba40742d0f241c
+      labels:
+        app.kubernetes.io/name: gotify-anubis
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: BIND
+              value: :8080
+            - name: METRICS_BIND
+              value: :9090
+            - name: TARGET
+              value: http://gotify.monitoring.svc.cluster.local:80
+            - name: REDIRECT_DOMAINS
+              value: gotify.dev.kuipr.de
+            - name: COOKIE_EXPIRATION_TIME
+              value: 1h
+            - name: POLICY_FNAME
+              value: /etc/anubis/botPolicies.yaml
+            - name: SERVE_ROBOTS_TXT
+              value: "false"
+            - name: ED25519_PRIVATE_KEY_HEX
+              valueFrom:
+                secretKeyRef:
+                  key: ED25519_PRIVATE_KEY_HEX
+                  name: anubis-key-monitoring
+          image: ghcr.io/techarohq/anubis:v1.28.2
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            exec:
+              command:
+                - anubis
+                - --healthcheck
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 3
+          name: anubis
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+            - containerPort: 9090
+              name: metrics
+              protocol: TCP
+          readinessProbe:
+            exec:
+              command:
+                - anubis
+                - --healthcheck
+            initialDelaySeconds: 2
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            limits:
+              cpu: 200m
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /etc/anubis
+              name: policy
+              readOnly: true
+            - mountPath: /tmp
+              name: tmp
+      volumes:
+        - configMap:
+            name: gotify-anubis-policy
+          name: policy
+        - emptyDir: {}
+          name: tmp
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: anubis
+  labels:
+    app.kubernetes.io/instance: anubis-igotify
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: igotify-anubis
+    helm.sh/chart: anubis-1.28.2
+  name: igotify-anubis
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: igotify-anubis
+  template:
+    metadata:
+      annotations:
+        checksum/policy: 1966c0921bb2f1aedcfae1aaf04d22cc78a240972c914be633016109aaad8331
+      labels:
+        app.kubernetes.io/name: igotify-anubis
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: BIND
+              value: :8080
+            - name: METRICS_BIND
+              value: :9090
+            - name: TARGET
+              value: http://igotify.monitoring.svc.cluster.local:8080
+            - name: REDIRECT_DOMAINS
+              value: igotify.dev.kuipr.de
+            - name: COOKIE_EXPIRATION_TIME
+              value: 1h
+            - name: POLICY_FNAME
+              value: /etc/anubis/botPolicies.yaml
+            - name: SERVE_ROBOTS_TXT
+              value: "false"
+            - name: ED25519_PRIVATE_KEY_HEX
+              valueFrom:
+                secretKeyRef:
+                  key: ED25519_PRIVATE_KEY_HEX
+                  name: anubis-key-monitoring
+          image: ghcr.io/techarohq/anubis:v1.28.2
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            exec:
+              command:
+                - anubis
+                - --healthcheck
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 3
+          name: anubis
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+            - containerPort: 9090
+              name: metrics
+              protocol: TCP
+          readinessProbe:
+            exec:
+              command:
+                - anubis
+                - --healthcheck
+            initialDelaySeconds: 2
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            limits:
+              cpu: 200m
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /etc/anubis
+              name: policy
+              readOnly: true
+            - mountPath: /tmp
+              name: tmp
+      volumes:
+        - configMap:
+            name: igotify-anubis-policy
+          name: policy
+        - emptyDir: {}
+          name: tmp
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: anubis
+  labels:
+    app.kubernetes.io/instance: anubis-pocket-id
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: pocket-id-anubis
+    helm.sh/chart: anubis-1.28.2
+  name: pocket-id-anubis
+  namespace: auth
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id-anubis
+  template:
+    metadata:
+      annotations:
+        checksum/policy: 2df14c4434e7d8dd45d47bf8976ae656a0f1286496e06ce2872c03632addda44
+      labels:
+        app.kubernetes.io/name: pocket-id-anubis
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: BIND
+              value: :8080
+            - name: METRICS_BIND
+              value: :9090
+            - name: TARGET
+              value: http://pocket-id.auth.svc.cluster.local:1411
+            - name: REDIRECT_DOMAINS
+              value: id.dev.kuipr.de
+            - name: COOKIE_EXPIRATION_TIME
+              value: 1h
+            - name: POLICY_FNAME
+              value: /etc/anubis/botPolicies.yaml
+            - name: SERVE_ROBOTS_TXT
+              value: "false"
+            - name: ED25519_PRIVATE_KEY_HEX
+              valueFrom:
+                secretKeyRef:
+                  key: ED25519_PRIVATE_KEY_HEX
+                  name: anubis-key-auth
+          image: ghcr.io/techarohq/anubis:v1.28.2
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            exec:
+              command:
+                - anubis
+                - --healthcheck
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 3
+          name: anubis
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+            - containerPort: 9090
+              name: metrics
+              protocol: TCP
+          readinessProbe:
+            exec:
+              command:
+                - anubis
+                - --healthcheck
+            initialDelaySeconds: 2
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            limits:
+              cpu: 200m
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /etc/anubis
+              name: policy
+              readOnly: true
+            - mountPath: /tmp
+              name: tmp
+      volumes:
+        - configMap:
+            name: pocket-id-anubis-policy
+          name: policy
+        - emptyDir: {}
+          name: tmp
+---
+apiVersion: v1
+data:
+  botPolicies.yaml: |
+    bots:
+      - import: (data)/meta/default-config.yaml
+      - name: gatus-health-probes
+        user_agent_regex: "(?i)gatus"
+        action: ALLOW
+    status_codes:
+      CHALLENGE: 200
+      DENY: 403
+    store:
+      backend: memory
+      parameters: {}
+    honeypot:
+      enabled: true
+      implementation: naive
+kind: ConfigMap
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: anubis
+  labels:
+    app.kubernetes.io/instance: anubis-beszel-hub
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: beszel-hub-anubis
+    helm.sh/chart: anubis-1.28.2
+  name: beszel-hub-anubis-policy
+  namespace: monitoring
+---
+apiVersion: v1
+data:
+  botPolicies.yaml: |
+    bots:
+      - import: (data)/meta/default-config.yaml
+      - name: gatus-health-probes
+        user_agent_regex: "(?i)gatus"
+        action: ALLOW
+    status_codes:
+      CHALLENGE: 200
+      DENY: 403
+    store:
+      backend: memory
+      parameters: {}
+    honeypot:
+      enabled: true
+      implementation: naive
+kind: ConfigMap
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: anubis
+  labels:
+    app.kubernetes.io/instance: anubis-gotify
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: gotify-anubis
+    helm.sh/chart: anubis-1.28.2
+  name: gotify-anubis-policy
+  namespace: monitoring
+---
+apiVersion: v1
+data:
+  botPolicies.yaml: |
+    bots:
+      - import: (data)/meta/default-config.yaml
+      - name: gatus-health-probes
+        user_agent_regex: "(?i)gatus"
+        action: ALLOW
+    status_codes:
+      CHALLENGE: 200
+      DENY: 403
+    store:
+      backend: memory
+      parameters: {}
+    honeypot:
+      enabled: true
+      implementation: naive
+kind: ConfigMap
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: anubis
+  labels:
+    app.kubernetes.io/instance: anubis-igotify
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: igotify-anubis
+    helm.sh/chart: anubis-1.28.2
+  name: igotify-anubis-policy
+  namespace: monitoring
+---
+apiVersion: v1
+data:
+  botPolicies.yaml: |
+    bots:
+      - import: (data)/meta/default-config.yaml
+      - name: gatus-health-probes
+        user_agent_regex: "(?i)gatus"
+        action: ALLOW
+    status_codes:
+      CHALLENGE: 200
+      DENY: 403
+    store:
+      backend: memory
+      parameters: {}
+    honeypot:
+      enabled: true
+      implementation: naive
+kind: ConfigMap
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: anubis
+  labels:
+    app.kubernetes.io/instance: anubis-pocket-id
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: pocket-id-anubis
+    helm.sh/chart: anubis-1.28.2
+  name: pocket-id-anubis-policy
+  namespace: auth
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: anubis
+  labels:
+    app.kubernetes.io/instance: anubis-beszel-hub
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: beszel-hub-anubis
+    helm.sh/chart: anubis-1.28.2
+  name: beszel-hub-anubis
+  namespace: monitoring
+spec:
+  ports:
+    - name: http
+      port: 8080
+      protocol: TCP
+      targetPort: http
+    - name: metrics
+      port: 9090
+      protocol: TCP
+      targetPort: metrics
+  selector:
+    app.kubernetes.io/name: beszel-hub-anubis
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: anubis
+  labels:
+    app.kubernetes.io/instance: anubis-gotify
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: gotify-anubis
+    helm.sh/chart: anubis-1.28.2
+  name: gotify-anubis
+  namespace: monitoring
+spec:
+  ports:
+    - name: http
+      port: 8080
+      protocol: TCP
+      targetPort: http
+    - name: metrics
+      port: 9090
+      protocol: TCP
+      targetPort: metrics
+  selector:
+    app.kubernetes.io/name: gotify-anubis
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: anubis
+  labels:
+    app.kubernetes.io/instance: anubis-igotify
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: igotify-anubis
+    helm.sh/chart: anubis-1.28.2
+  name: igotify-anubis
+  namespace: monitoring
+spec:
+  ports:
+    - name: http
+      port: 8080
+      protocol: TCP
+      targetPort: http
+    - name: metrics
+      port: 9090
+      protocol: TCP
+      targetPort: metrics
+  selector:
+    app.kubernetes.io/name: igotify-anubis
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: anubis
+  labels:
+    app.kubernetes.io/instance: anubis-pocket-id
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: pocket-id-anubis
+    helm.sh/chart: anubis-1.28.2
+  name: pocket-id-anubis
+  namespace: auth
+spec:
+  ports:
+    - name: http
+      port: 8080
+      protocol: TCP
+      targetPort: http
+    - name: metrics
+      port: 9090
+      protocol: TCP
+      targetPort: metrics
+  selector:
+    app.kubernetes.io/name: pocket-id-anubis
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: anubis
+  name: beszel-hub
+  namespace: monitoring
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: beszel.dev.kuipr.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: beszel-hub-anubis
+                port:
+                  number: 8080
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - beszel.dev.kuipr.de
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: anubis
+  name: gotify
+  namespace: monitoring
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: gotify.dev.kuipr.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: gotify-anubis
+                port:
+                  number: 8080
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - gotify.dev.kuipr.de
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: anubis
+  name: igotify
+  namespace: monitoring
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: igotify.dev.kuipr.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: igotify-anubis
+                port:
+                  number: 8080
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - igotify.dev.kuipr.de
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: anubis
+  name: pocket-id
+  namespace: auth
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: id.dev.kuipr.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: pocket-id-anubis
+                port:
+                  number: 8080
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - id.dev.kuipr.de
+---
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: anubis
+  name: anubis-key-auth
+  namespace: auth
+spec:
+  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/dzuq2sxoe2gwzrpjtj53uk5rie
+---
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: anubis
+  name: anubis-key-monitoring
+  namespace: monitoring
+spec:
+  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/dzuq2sxoe2gwzrpjtj53uk5rie
