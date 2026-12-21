@@ -77,6 +77,20 @@
     },
     {
       "customType": "regex",
+      "description": "Helm charts fetched by direct tarball URL in cluster/",
+      "managerFilePatterns": [
+        "/^cluster\\/.*\\.nix$/"
+      ],
+      "matchStrings": [
+        "chartUrl = \"https://brunner\\.ninja/charts/(?<depName>[^\"-]+)-(?<currentValue>[^\"-]+)\\.tgz\""
+      ],
+      "datasourceTemplate": "helm",
+      "registryUrlTemplate": "https://brunner.ninja/charts",
+      "versioningTemplate": "semver-coerced",
+      "depTypeTemplate": "helm-chart"
+    },
+    {
+      "customType": "regex",
       "description": "Helm charts fetched from an OCI registry in cluster/",
       "managerFilePatterns": [
         "/^cluster\\/.*\\.nix$/"

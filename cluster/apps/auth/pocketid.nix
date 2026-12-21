@@ -124,8 +124,8 @@ _: {
                   path = "/";
                   pathType = "Prefix";
                   backend.service = {
-                    name = "pocket-id";
-                    port.number = 1411;
+                    name = "pocket-id-anubis";
+                    port.number = 8080;
                   };
                 }
               ];

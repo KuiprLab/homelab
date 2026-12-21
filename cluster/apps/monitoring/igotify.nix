@@ -131,7 +131,7 @@ _: {
                   path = "/";
                   pathType = "Prefix";
                   backend.service = {
-                    name = "igotify";
+                    name = "igotify-anubis";
                     port.number = 8080;
                   };
                 }

@@ -42,8 +42,8 @@ in {
                   path = "/";
                   pathType = "Prefix";
                   backend.service = {
-                    name = "beszel-hub";
-                    port.number = 8090;
+                    name = "beszel-hub-anubis";
+                    port.number = 8080;
                   };
                 }
               ];

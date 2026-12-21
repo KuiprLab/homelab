@@ -3,22 +3,22 @@
 {
   beszel = {
     resource = "beszel-hub";
-    host = "beszel-hub.monitoring.svc.cluster.local";
-    port = 8090;
+    host = "beszel-hub-anubis.monitoring.svc.cluster.local";
+    port = 8080;
   };
   gotify = {
     resource = "gotify";
-    host = "gotify.monitoring.svc.cluster.local";
-    port = 80;
+    host = "gotify-anubis.monitoring.svc.cluster.local";
+    port = 8080;
   };
   igotify = {
     resource = "igotify";
-    host = "igotify.monitoring.svc.cluster.local";
+    host = "igotify-anubis.monitoring.svc.cluster.local";
     port = 8080;
   };
   id = {
     resource = "pocket-id";
-    host = "pocket-id.auth.svc.cluster.local";
-    port = 1411;
+    host = "pocket-id-anubis.auth.svc.cluster.local";
+    port = 8080;
   };
 }

@@ -198,8 +198,8 @@ _: {
                   path = "/";
                   pathType = "Prefix";
                   backend.service = {
-                    name = "gotify";
-                    port.number = 80;
+                    name = "gotify-anubis";
+                    port.number = 8080;
                   };
                 }
               ];

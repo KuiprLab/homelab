@@ -93,12 +93,23 @@
         crowdsecAppsecUnreachableBlock = false;
       };
 
+      middlewares.netbird-anubis.forwardAuth = {
+        address = "http://anubis-netbird:8080/.within.website/x/cmd/anubis/api/check";
+        trustForwardHeader = true;
+      };
+
       routers = {
+        netbird-anubis = {
+          rule = "Host(`${domain}`) && PathPrefix(`/.within.website`)";
+          entryPoints = ["websecure"];
+          service = "netbird-anubis";
+          priority = 1000;
+        };
         netbird-dashboard = {
           rule = "Host(`${domain}`)";
           entryPoints = ["websecure"];
           service = "netbird-dashboard";
-          middlewares = ["netbird-crowdsec"];
+          middlewares = ["netbird-crowdsec" "netbird-anubis"];
           priority = 1;
         };
         crowdsec-ui = {
@@ -115,6 +126,7 @@
           rule = "Host(`${domain}`) && (PathPrefix(`/signalexchange.SignalExchange/`) || PathPrefix(`/management.ManagementService/`) || PathPrefix(`/management.ProxyService/`))";
           entryPoints = ["websecure"];
           service = "netbird-server-h2c";
+          middlewares = ["netbird-anubis"];
           priority = 100;
         };
         # AppSec covers the API, so the backend router must not fall back to it.
@@ -122,13 +134,14 @@
           rule = "Host(`${domain}`) && (PathPrefix(`/api`) || PathPrefix(`/oauth2`))";
           entryPoints = ["websecure"];
           service = "netbird-server";
-          middlewares = ["netbird-crowdsec"];
+          middlewares = ["netbird-crowdsec" "netbird-anubis"];
           priority = 110;
         };
         netbird-backend = {
           rule = "Host(`${domain}`) && (PathPrefix(`/relay`) || PathPrefix(`/ws-proxy/`))";
           entryPoints = ["websecure"];
           service = "netbird-server";
+          middlewares = ["netbird-anubis"];
           priority = 100;
         };
         # gatus runs on the podman bridge next to Traefik, so no tunnel hop is needed.
@@ -141,11 +154,12 @@
       };
 
       services = {
+        netbird-anubis.loadBalancer.servers = [{url = "http://anubis-netbird:8080";}];
         netbird-dashboard.loadBalancer.servers = [{url = "http://netbird-dashboard:80";}];
         crowdsec-ui.loadBalancer.servers = [{url = "http://netbird-crowdsec-web-ui:3000";}];
         netbird-server.loadBalancer.servers = [{url = "http://netbird-server:80";}];
         netbird-server-h2c.loadBalancer.servers = [{url = "h2c://netbird-server:80";}];
-        uptime.loadBalancer.servers = [{url = "http://gatus:8080";}];
+        uptime.loadBalancer.servers = [{url = "http://anubis-uptime:8080";}];
       };
     };
 
