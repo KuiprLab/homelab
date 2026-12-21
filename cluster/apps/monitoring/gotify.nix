@@ -185,29 +185,6 @@ _: {
         };
       };
 
-      ingresses.gotify = {
-        metadata.namespace = "monitoring";
-        spec = {
-          ingressClassName = "traefik";
-          tls = [{hosts = [host];}];
-          rules = [
-            {
-              inherit host;
-              http.paths = [
-                {
-                  path = "/";
-                  pathType = "Prefix";
-                  backend.service = {
-                    name = "gotify-anubis";
-                    port.number = 8080;
-                  };
-                }
-              ];
-            }
-          ];
-        };
-      };
-
       pocketIDOIDCClients.gotify = {
         metadata.namespace = "monitoring";
         spec = {

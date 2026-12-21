@@ -12,7 +12,7 @@ _: {
     # Everything eclair publishes: one name per proxy service, plus the two it serves
     # itself.
     extNames =
-      map (service: "${service}.${constants.extDomain}") (builtins.attrNames (import ./netbird/_services.nix))
+      map (service: "${service}.${constants.extDomain}") (builtins.attrNames (import ../../_extServices.nix).services)
       ++ [
         "netbird.${constants.extDomain}"
         host

@@ -109,30 +109,6 @@ _: {
           };
         };
       };
-
-      ingresses.pocket-id = {
-        metadata.namespace = "auth";
-        spec = {
-          ingressClassName = "traefik";
-          # Serves the wildcard certificate from acme.json over SNI.
-          tls = [{hosts = [host];}];
-          rules = [
-            {
-              inherit host;
-              http.paths = [
-                {
-                  path = "/";
-                  pathType = "Prefix";
-                  backend.service = {
-                    name = "pocket-id-anubis";
-                    port.number = 8080;
-                  };
-                }
-              ];
-            }
-          ];
-        };
-      };
     };
   };
 }
