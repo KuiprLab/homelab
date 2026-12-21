@@ -5362,9 +5362,6 @@ spec:
                     skipCertVerify:
                       description: SkipCertVerify skips TLS certificate verification for the SCIM endpoint.
                       type: boolean
-                    skipGroups:
-                      description: SkipGroups syncs only users to the SCIM endpoint, leaving groups out.
-                      type: boolean
                     tokenSecretRef:
                       description: |-
                         TokenSecretRef references a Kubernetes Secret key containing the bearer token used to authenticate with the SCIM endpoint.
@@ -6446,9 +6443,9 @@ metadata:
     app.kubernetes.io/instance: pocket-id-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: pocket-id-operator
-    app.kubernetes.io/version: v1.2.0
+    app.kubernetes.io/version: v1.1.0
     control-plane: controller-manager
-    helm.sh/chart: pocket-id-operator-1.2.0
+    helm.sh/chart: pocket-id-operator-1.1.0
   name: pocket-id-operator
   namespace: pocket-id-operator-system
 spec:
@@ -6465,9 +6462,9 @@ spec:
         app.kubernetes.io/instance: pocket-id-operator
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: pocket-id-operator
-        app.kubernetes.io/version: v1.2.0
+        app.kubernetes.io/version: v1.1.0
         control-plane: controller-manager
-        helm.sh/chart: pocket-id-operator-1.2.0
+        helm.sh/chart: pocket-id-operator-1.1.0
     spec:
       affinity:
         nodeAffinity:
@@ -6500,7 +6497,7 @@ spec:
               value: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/webp/{{name}}-light.webp
             - name: RESYNC_INTERVAL
               value: 10m
-          image: ghcr.io/aclerici38/pocket-id-operator:v1.2.0@sha256:6cab901f266bfe08de36e6df565bb23331015af5c9346b62992b3c8844918f74
+          image: ghcr.io/aclerici38/pocket-id-operator:v1.1.0@sha256:f5e5634b61b92bd43ee924d680a2a6c3abbfb3917c27aec5008f991fd972b96a
           imagePullPolicy: IfNotPresent
           livenessProbe:
             httpGet:
@@ -6549,8 +6546,8 @@ metadata:
     app.kubernetes.io/instance: pocket-id-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: pocket-id-operator
-    app.kubernetes.io/version: v1.2.0
-    helm.sh/chart: pocket-id-operator-1.2.0
+    app.kubernetes.io/version: v1.1.0
+    helm.sh/chart: pocket-id-operator-1.1.0
   name: pocket-id-operator
   namespace: pocket-id-operator-system
 ---
@@ -6564,8 +6561,8 @@ metadata:
     app.kubernetes.io/instance: pocket-id-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: pocket-id-operator
-    app.kubernetes.io/version: v1.2.0
-    helm.sh/chart: pocket-id-operator-1.2.0
+    app.kubernetes.io/version: v1.1.0
+    helm.sh/chart: pocket-id-operator-1.1.0
   name: pocket-id-operator-manager-role
 rules:
   - apiGroups:
@@ -6686,8 +6683,8 @@ metadata:
     app.kubernetes.io/instance: pocket-id-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: pocket-id-operator
-    app.kubernetes.io/version: v1.2.0
-    helm.sh/chart: pocket-id-operator-1.2.0
+    app.kubernetes.io/version: v1.1.0
+    helm.sh/chart: pocket-id-operator-1.1.0
   name: pocket-id-operator-manager-rolebinding
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -6708,8 +6705,8 @@ metadata:
     app.kubernetes.io/instance: pocket-id-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: pocket-id-operator
-    app.kubernetes.io/version: v1.2.0
-    helm.sh/chart: pocket-id-operator-1.2.0
+    app.kubernetes.io/version: v1.1.0
+    helm.sh/chart: pocket-id-operator-1.1.0
   name: pocket-id-operator-leader-election-role
   namespace: pocket-id-operator-system
 rules:
@@ -6743,8 +6740,8 @@ metadata:
     app.kubernetes.io/instance: pocket-id-operator
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: pocket-id-operator
-    app.kubernetes.io/version: v1.2.0
-    helm.sh/chart: pocket-id-operator-1.2.0
+    app.kubernetes.io/version: v1.1.0
+    helm.sh/chart: pocket-id-operator-1.1.0
   name: pocket-id-operator-leader-election-rolebinding
   namespace: pocket-id-operator-system
 roleRef:
