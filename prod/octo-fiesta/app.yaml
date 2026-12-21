@@ -1,0 +1,146 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: octo-fiesta
+  name: octo-fiesta
+  namespace: music
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: octo-fiesta
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: octo-fiesta
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: TZ
+              value: Europe/Berlin
+            - name: HOME
+              value: /tmp
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: ASPNETCORE_URLS
+              value: http://+:8080
+            - name: Library__DownloadPath
+              value: /tmp/downloads
+            - name: Subsonic__Url
+              value: http://aurral.music.svc.cluster.local:3001
+            - name: Subsonic__MusicService
+              value: Tidal
+            - name: Subsonic__StorageMode
+              value: Cache
+            - name: Subsonic__CacheDurationHours
+              value: "1"
+            - name: Subsonic__DownloadMode
+              value: Track
+            - name: Subsonic__DisableLibraryScan
+              value: "true"
+            - name: Subsonic__StreamWhileDownloading
+              value: "true"
+            - name: Tidal__TokenStore
+              value: /tmp/tidal-tokens.json
+            - name: Tidal__RefreshToken
+              valueFrom:
+                secretKeyRef:
+                  key: TIDAL_REFRESH_TOKEN
+                  name: octo-fiesta
+          image: ghcr.io/v1ck3s/octo-fiesta:v0.12@sha256:40b6b55f1a7d7949edf2d0fe3dfa66c9ec923b18172b817a4447bc5c80eef01e
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 30
+          name: octo-fiesta
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 10m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+      securityContext:
+        fsGroup: 65532
+        runAsGroup: 65532
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - emptyDir: {}
+          name: tmp
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: octo-fiesta
+  name: octo-fiesta
+  namespace: music
+spec:
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+  selector:
+    app: octo-fiesta
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: octo-fiesta
+  name: octo-fiesta
+  namespace: music
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: octo-fiesta.int.kuipr.de
+      http:
+        paths:
+          - backend:
+              service:
+                name: octo-fiesta
+                port:
+                  number: 8080
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - octo-fiesta.int.kuipr.de
+---
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: octo-fiesta
+  name: octo-fiesta
+  namespace: music
+spec:
+  itemPath: vaults/nx7gmbfnkdmworfnqpyqivoypq/items/dqkdjnr723pxtuju3g22hnug3i
