@@ -41,9 +41,9 @@ with `opsops edit secrets/eclair/netbird.env`.
 
 `just tofu` runs `plan` as root over ssh. Pass `apply` to change the account.
 
-Two lists feed the render. The int names come from `lanNames` in `modules/flake/_constants.nix`, filtered by the int
-zone. The public services come from `modules/_extServices.nix`, and one entry adds the cluster Ingress, Anubis
-proxy, network resource, reverse proxy service and gatus endpoint.
+Two lists feed the render. The int names come from `modules/_intServices.nix`. The public services come from
+`modules/_extServices.nix`, and one entry adds the cluster Ingress, Anubis proxy, network resource, reverse proxy service
+and gatus endpoint.
 
 A container on eclair's podman bridge cannot be a proxy target. The proxy dials every target through its embedded
 NetBird client, so only peers and routed resources answer. Traefik serves gatus on `uptime.ext.kuipr.de` instead.
