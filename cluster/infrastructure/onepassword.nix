@@ -1,6 +1,6 @@
 _: {
   # The chart ships no CRD, so this vendored copy stays. It matches the operator
-  # 1.12.1 that chart 2.4.3 deploys.
+  # 1.12.1 that chart 2.4.4 deploys.
   flake.k8sFiles.onepassword-crd = builtins.readFile ./_onepassword/onepassworditems.yaml;
 
   flake.k8sModules.onepassword = {kubenix, ...}: {

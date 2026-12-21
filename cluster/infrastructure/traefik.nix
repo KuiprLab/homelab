@@ -5,6 +5,8 @@ _: {
     config,
     ...
   }: let
+    intServices = import ../../modules/_intServices.nix;
+
     # One wildcard certificate per zone: int for the LAN and VPN, ext for the tunnel.
     zones = lib.unique (lib.attrValues config.homelab.zone);
     tlsDomains = lib.concatLists (lib.imap0 (i: z: [
@@ -119,28 +121,20 @@ _: {
             mountPath = "/plugins-storage";
           }
         ];
-        volumes = [
-          {
-            name = "traefik-dynamic";
-            mountPath = "/etc/traefik/dynamic";
-            type = "configMap";
-          }
-          {
-            name = "slskd-oidc-credentials";
-            mountPath = "/secrets/slskd";
+        volumes =
+          [
+            {
+              name = "traefik-dynamic";
+              mountPath = "/etc/traefik/dynamic";
+              type = "configMap";
+            }
+          ]
+          ++ map (app: {
+            name = "${app}-oidc-credentials";
+            mountPath = "/secrets/${app}";
             type = "secret";
-          }
-          {
-            name = "scrobble-oidc-credentials";
-            mountPath = "/secrets/scrobble";
-            type = "secret";
-          }
-          {
-            name = "koito-oidc-credentials";
-            mountPath = "/secrets/koito";
-            type = "secret";
-          }
-        ];
+          })
+          intServices.forwardAuth;
         service.spec = {
           type = "LoadBalancer";
           # Keeps the client IP visible to Traefik and to the logs.

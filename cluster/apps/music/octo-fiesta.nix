@@ -1,6 +1,7 @@
 _: {
   flake.k8sModules.octo-fiesta = {config, ...}: let
     host = "octo-fiesta.${config.homelab.zone.int}";
+    ingress = import ../../../modules/_ingress.nix;
   in {
     kubernetes.resources = {
       onePasswordItems.octo-fiesta = {
@@ -143,27 +144,11 @@ _: {
         };
       };
 
-      ingresses.octo-fiesta = {
-        metadata.namespace = "music";
-        spec = {
-          ingressClassName = "traefik";
-          tls = [{hosts = [host];}];
-          rules = [
-            {
-              inherit host;
-              http.paths = [
-                {
-                  path = "/";
-                  pathType = "Prefix";
-                  backend.service = {
-                    name = "octo-fiesta";
-                    port.number = 8080;
-                  };
-                }
-              ];
-            }
-          ];
-        };
+      ingresses.octo-fiesta = ingress {
+        inherit host;
+        namespace = "music";
+        service = "octo-fiesta";
+        port = 8080;
       };
     };
   };

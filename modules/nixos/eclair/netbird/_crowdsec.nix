@@ -4,8 +4,10 @@
   pkgs,
   ...
 }: let
+  constants = import ../../../flake/_constants.nix;
+
   stateDir = "/var/lib/netbird-crowdsec";
-  keysDir = "${stateDir}/keys";
+  keysDir = constants.netbirdCrowdsecKeys;
   proxyKey = "${keysDir}/proxy";
   dashboardKey = "${keysDir}/dashboard";
   envFile = "${stateDir}/env";

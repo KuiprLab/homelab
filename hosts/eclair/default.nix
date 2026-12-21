@@ -3,29 +3,16 @@
   inputs,
   lib,
   ...
-}: let
-  collectModules = attrs: lib.attrValues (lib.filterAttrs (_n: v: v != {}) attrs);
-in {
+}: {
   options.flake.eclairNixosModules = lib.mkOption {
     type = lib.types.attrsOf lib.types.raw;
     default = {};
   };
 
-  config.flake.nixosConfigurations.eclair = inputs.nixpkgs.lib.nixosSystem {
+  config.flake.nixosConfigurations.eclair = import ../_mkHost.nix {
+    inherit self inputs;
     system = "x86_64-linux";
-    modules =
-      [
-        inputs.sops-nix.nixosModules.sops
-        inputs.determinate.nixosModules.default
-        {
-          nixpkgs.config = {
-            allowUnfree = true;
-            allowBroken = false;
-          };
-        }
-        {system.configurationRevision = self.rev or self.dirtyRev or null;}
-      ]
-      ++ collectModules self.hostModules
-      ++ collectModules self.eclairNixosModules;
+    modules = lib.attrValues (lib.filterAttrs (_: m: m != {}) self.eclairNixosModules);
+    inherit (self) hostModules;
   };
 }

@@ -106,13 +106,6 @@ for app in $(printf '%s' "$apps_json_desired" | jq -r 'keys[]'); do
 
     (umask 077 && printf '%s' "$token" >"$token_file")
     echo "provisioned gotify app $app"
-
-    if [ -n "$secret_name" ] && command -v kubectl >/dev/null 2>&1; then
-      kubectl -n "${POD_NAMESPACE:-monitoring}" create secret generic "$secret_name" \
-        --from-file="$app=$token_file" --dry-run=client -o yaml |
-        kubectl -n "${POD_NAMESPACE:-monitoring}" apply -f - >/dev/null ||
-        echo "could not write $app into Secret $secret_name" >&2
-    fi
   fi
 
   if [ -n "$icon_ref" ] && [ -n "$id" ]; then
@@ -122,7 +115,6 @@ for app in $(printf '%s' "$apps_json_desired" | jq -r 'keys[]'); do
     esac
     icon_file="$token_dir/$app.icon"
     hash_file="$token_dir/$app.icon.sha256"
-    ref_file="$token_dir/$app.icon.ref"
     current_image=$(printf '%s' "$apps_json" | jq -r --arg n "$app" '.[] | select(.name == $n) | .image' | head -n1)
 
     # Compare what we would upload with what was uploaded last time, and treat an
@@ -136,7 +128,6 @@ for app in $(printf '%s' "$apps_json_desired" | jq -r 'keys[]'); do
       elif curl -fsS --max-time 20 -u "$owner:$owner_pass" \
         -X POST "$base/application/$id/image" -F "file=@$icon_file;filename=icon.png" >/dev/null 2>&1; then
         printf '%s' "$hash" >"$hash_file"
-        printf '%s' "$icon_ref" >"$ref_file"
         echo "uploaded icon for $app"
       else
         echo "could not upload icon for $app" >&2
@@ -151,6 +142,7 @@ done
 # each time and leave only the last key.
 if [ -n "$secret_name" ] && command -v kubectl >/dev/null 2>&1; then
   tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
   for f in "$token_dir"/*.token; do
     [ -e "$f" ] || continue
     cp "$f" "$tmp/$(basename "$f" .token)"
@@ -159,7 +151,6 @@ if [ -n "$secret_name" ] && command -v kubectl >/dev/null 2>&1; then
     --from-file="$tmp" --dry-run=client -o yaml |
     kubectl -n "${POD_NAMESPACE:-monitoring}" apply -f - >/dev/null ||
     echo "could not write the tokens into Secret $secret_name" >&2
-  rm -rf "$tmp"
 fi
 
 echo "reconcile finished"

@@ -1,7 +1,6 @@
 {
   self,
   inputs,
-  lib,
   config,
   ...
 }: let
@@ -10,24 +9,10 @@
   nodeHostModules = removeAttrs self.hostModules ["podman"];
 
   mkSorbet = system: modules:
-    inputs.nixpkgs.lib.nixosSystem {
-      inherit system;
-      modules =
-        [
-          self.nixosModules.sorbetConfiguration
-          inputs.determinate.nixosModules.default
-          inputs.sops-nix.nixosModules.sops
-          {
-            nixpkgs.config = {
-              allowUnfree = true;
-              allowBroken = false;
-              allowUnsupportedSystem = false;
-            };
-          }
-          {system.configurationRevision = self.rev or self.dirtyRev or null;}
-        ]
-        ++ lib.attrValues (lib.filterAttrs (_: m: m != {}) nodeHostModules)
-        ++ modules;
+    import ../_mkHost.nix {
+      inherit self inputs system;
+      hostModules = nodeHostModules;
+      modules = [self.nixosModules.sorbetConfiguration] ++ modules;
     };
 in {
   flake.nixosConfigurations = {

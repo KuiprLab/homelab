@@ -5,14 +5,11 @@ in {
   flake.k8sModules.oidc-forward-auth = {config, ...}: let
     zone = config.homelab.zone.int;
     idp = "https://id.${config.homelab.zone.ext}";
+    intServices = import ../../modules/_intServices.nix;
 
     # One Pocket ID client and one middleware per protected app. Traefik's plugin
     # reads both secrets from files, so nothing secret is in this file.
-    apps = {
-      slskd = "slskd.${zone}";
-      scrobble = "scrobble.${zone}";
-      koito = "koito.${zone}";
-    };
+    apps = lib.genAttrs intServices.forwardAuth (app: "${app}.${zone}");
 
     middleware = app: ''
       ${app}-auth:

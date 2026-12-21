@@ -2,6 +2,7 @@ _: {
   flake.k8sModules.paperless = {config, ...}: let
     host = "paperless.${config.homelab.zone.int}";
     idp = "https://id.${config.homelab.zone.ext}";
+    ingress = import ../../../modules/_ingress.nix;
   in {
     kubernetes.resources = {
       namespaces.paperless = {};
@@ -588,27 +589,11 @@ _: {
         };
       };
 
-      ingresses.paperless = {
-        metadata.namespace = "paperless";
-        spec = {
-          ingressClassName = "traefik";
-          tls = [{hosts = [host];}];
-          rules = [
-            {
-              inherit host;
-              http.paths = [
-                {
-                  path = "/";
-                  pathType = "Prefix";
-                  backend.service = {
-                    name = "paperless";
-                    port.number = 8000;
-                  };
-                }
-              ];
-            }
-          ];
-        };
+      ingresses.paperless = ingress {
+        inherit host;
+        namespace = "paperless";
+        service = "paperless";
+        port = 8000;
       };
     };
   };

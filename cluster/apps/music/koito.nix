@@ -1,6 +1,7 @@
 _: {
   flake.k8sModules.koito = {config, ...}: let
     host = "koito.${config.homelab.zone.int}";
+    ingress = import ../../../modules/_ingress.nix;
   in {
     kubernetes.resources = {
       deployments.koito = {
@@ -90,54 +91,22 @@ _: {
         };
       };
 
-      ingresses.koito = {
-        metadata = {
-          namespace = "music";
-          annotations."traefik.ingress.kubernetes.io/router.middlewares" = "koito-auth@file";
-        };
-        spec = {
-          ingressClassName = "traefik";
-          tls = [{hosts = [host];}];
-          rules = [
-            {
-              inherit host;
-              http.paths = [
-                {
-                  path = "/";
-                  pathType = "Prefix";
-                  backend.service = {
-                    name = "koito";
-                    port.number = 4110;
-                  };
-                }
-              ];
-            }
-          ];
-        };
+      ingresses.koito = ingress {
+        inherit host;
+        namespace = "music";
+        annotations."traefik.ingress.kubernetes.io/router.middlewares" = "koito-auth@file";
+        service = "koito";
+        port = 4110;
       };
       # The auth middleware answers 401 on every path it covers, and gatus needs an
       # unauthenticated probe. A longer rule wins over the "/" router above.
-      ingresses.koito-health = {
-        metadata.namespace = "music";
-        spec = {
-          ingressClassName = "traefik";
-          tls = [{hosts = [host];}];
-          rules = [
-            {
-              inherit host;
-              http.paths = [
-                {
-                  path = "/api/v1/health";
-                  pathType = "Exact";
-                  backend.service = {
-                    name = "koito";
-                    port.number = 4110;
-                  };
-                }
-              ];
-            }
-          ];
-        };
+      ingresses.koito-health = ingress {
+        inherit host;
+        namespace = "music";
+        service = "koito";
+        port = 4110;
+        path = "/api/v1/health";
+        pathType = "Exact";
       };
     };
   };

@@ -9,21 +9,10 @@
     default = {};
   };
 
-  config.flake.nixosConfigurations.crossaint = inputs.nixpkgs.lib.nixosSystem {
+  config.flake.nixosConfigurations.crossaint = import ../_mkHost.nix {
+    inherit self inputs;
     system = "x86_64-linux";
-    modules =
-      [
-        inputs.sops-nix.nixosModules.sops
-        inputs.determinate.nixosModules.default
-        {
-          nixpkgs.config = {
-            allowUnfree = true;
-            allowBroken = false;
-          };
-        }
-        {system.configurationRevision = self.rev or self.dirtyRev or null;}
-      ]
-      ++ lib.attrValues self.hostModules
-      ++ lib.attrValues self.crossaintNixosModules;
+    modules = lib.attrValues self.crossaintNixosModules;
+    inherit (self) hostModules;
   };
 }
