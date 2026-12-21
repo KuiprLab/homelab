@@ -71,7 +71,8 @@ _: {
             target = "http://${service.resource}.${service.namespace}.svc.cluster.local:${toString service.port}";
             publicUrl = "";
             redirectDomains = "${name}.${zone}";
-            cookieDomain = "";
+            # One Anubis pass covers every ext service, including Pocket ID during OIDC login.
+            cookieDomain = zone;
             cookieExpirationTime = "1h";
             signingSecret = {
               name = "anubis-key-${service.namespace}";
