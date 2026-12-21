@@ -12,6 +12,8 @@ hash_of() { # url chart version
   dir=$(mktemp -d "$work/chart.XXXXXX")
   if [[ $url == oci://* ]]; then
     helm fetch -d "$dir" --untar --version "$version" "$url" >/dev/null
+  elif [[ $url == *.tgz ]]; then
+    helm fetch -d "$dir" --untar "$url" >/dev/null
   else
     # kubenix adds the repo as "repository" and fetches repository/<chart>.
     helm repo add repository "$url" --force-update >/dev/null
@@ -24,7 +26,16 @@ hash_of() { # url chart version
 blocks=$(git grep -l 'kubenix\.lib\.helm\.fetch' -- 'cluster' | xargs awk '
   /kubenix\.lib\.helm\.fetch \{/ { url = chart = version = sha = ""; inside = 1; next }
   inside && /^[[:space:]]*\};/ {
-    if (sha != "") printf "%s\t%d\t%s\t%s\t%s\t%s\n", FILENAME, shaLine, url, chart, version, sha
+    if (sha != "") {
+      if (version == "" && chart != "") {
+        v = url
+        sub(/^.*\//, "", v)
+        sub(/\.tgz$/, "", v)
+        p = chart "-"
+        if (index(v, p) == 1) version = substr(v, length(p) + 1)
+      }
+      printf "%s\t%d\t%s\t%s\t%s\t%s\n", FILENAME, shaLine, url, chart, version, sha
+    }
     inside = 0; next
   }
   inside && /^[[:space:]]*(repo|chartUrl) = "/ { split($0, a, "\""); url = a[2]; next }

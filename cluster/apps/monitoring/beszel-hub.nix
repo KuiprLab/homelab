@@ -28,29 +28,6 @@ in {
           callbackUrls = ["https://${host}/api/oauth2-redirect"];
         };
       };
-
-      ingresses.beszel-hub = {
-        metadata.namespace = "monitoring";
-        spec = {
-          ingressClassName = "traefik";
-          tls = [{hosts = [host];}];
-          rules = [
-            {
-              inherit host;
-              http.paths = [
-                {
-                  path = "/";
-                  pathType = "Prefix";
-                  backend.service = {
-                    name = "beszel-hub";
-                    port.number = 8090;
-                  };
-                }
-              ];
-            }
-          ];
-        };
-      };
     };
   };
 }

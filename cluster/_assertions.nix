@@ -31,6 +31,24 @@ in {
         }
         {
           assertion = builtins.all (
+            i:
+              builtins.all (
+                r: let
+                  host = r.host or "";
+                  ext =
+                    lib.hasSuffix ".${config.homelab.zone.ext}" host
+                    && !(lib.hasSuffix ".${config.homelab.zone.int}" host);
+                in
+                  !ext
+                  || builtins.all (
+                    p: lib.hasSuffix "-anubis" (p.backend.service.name or "")
+                  ) ((r.http or {}).paths or [])
+              ) (i.spec.rules or [])
+          ) (ofKind "Ingress");
+          message = "every ext-zone Ingress must route through an *-anubis Service";
+        }
+        {
+          assertion = builtins.all (
             o: (o.metadata.namespace or "default") != "default"
           ) (builtins.filter (o: !(builtins.elem o.kind ["Namespace" "ClusterRole" "ClusterRoleBinding" "CustomResourceDefinition" "IngressClass"])) objects);
           message = "every namespaced object must name a namespace";

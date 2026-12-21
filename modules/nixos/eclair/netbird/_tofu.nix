@@ -14,7 +14,14 @@
   intHosts = builtins.filter (n: lib.hasSuffix ".${constants.intDomain}" n) constants.lanNames;
 
   # One entry adds a resource and a reverse proxy service; gatus reads the same list.
-  proxyServices = import ./_services.nix;
+  extServices = import ../../../_extServices.nix;
+  proxyServices =
+    lib.mapAttrs (_: service: {
+      inherit (service) resource;
+      host = "${service.resource}-anubis.${service.namespace}.svc.cluster.local";
+      port = extServices.anubisPort;
+    })
+    extServices.services;
 
   # Generated, so every list keeps one source in _constants.nix.
   tfvars = pkgs.writeText "netbird.auto.tfvars.json" (builtins.toJSON {

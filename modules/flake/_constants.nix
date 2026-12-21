@@ -12,22 +12,20 @@ in {
   # request would leave and re-enter through the tunnel. Technitium wildcards
   # intDomain and keeps one authoritative zone per other name, so it never claims
   # the whole ext zone and NXDOMAINs the names eclair answers.
-  lanNames = [
-    "aurral.int.${baseDomain}"
-    "koito.int.${baseDomain}"
-    "scrobble.int.${baseDomain}"
-    "paperless.int.${baseDomain}"
-    "technitium.int.${baseDomain}"
-    "unifi.int.${baseDomain}"
-    "has.int.${baseDomain}"
-    "id.ext.${baseDomain}"
-    "gotify.ext.${baseDomain}"
-    "igotify.ext.${baseDomain}"
-    "beszel.ext.${baseDomain}"
-    "music.ext.${baseDomain}"
-    "cdn.ext.${baseDomain}"
-    "crowdsec.ext.${baseDomain}"
-  ];
+  lanNames =
+    [
+      "aurral.int.${baseDomain}"
+      "koito.int.${baseDomain}"
+      "scrobble.int.${baseDomain}"
+      "paperless.int.${baseDomain}"
+      "technitium.int.${baseDomain}"
+      "unifi.int.${baseDomain}"
+      "has.int.${baseDomain}"
+      "music.ext.${baseDomain}"
+      "cdn.ext.${baseDomain}"
+      "crowdsec.ext.${baseDomain}"
+    ]
+    ++ map (service: "${service}.ext.${baseDomain}") (builtins.attrNames (import ../_extServices.nix).services);
 
   lanInterface = "enp0s31f6";
   lanGateway = "192.168.0.1";

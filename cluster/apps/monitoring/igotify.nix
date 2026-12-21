@@ -1,7 +1,5 @@
 _: {
-  flake.k8sModules.igotify = {config, ...}: let
-    host = "igotify.${config.homelab.zone.ext}";
-  in {
+  flake.k8sModules.igotify = {config, ...}: {
     kubernetes.resources = {
       persistentVolumeClaims.igotify-data = {
         metadata.namespace = "monitoring";
@@ -115,29 +113,6 @@ _: {
             port = 8080;
             targetPort = 8080;
           };
-        };
-      };
-
-      ingresses.igotify = {
-        metadata.namespace = "monitoring";
-        spec = {
-          ingressClassName = "traefik";
-          tls = [{hosts = [host];}];
-          rules = [
-            {
-              inherit host;
-              http.paths = [
-                {
-                  path = "/";
-                  pathType = "Prefix";
-                  backend.service = {
-                    name = "igotify";
-                    port.number = 8080;
-                  };
-                }
-              ];
-            }
-          ];
         };
       };
     };
