@@ -34,6 +34,8 @@ spec:
               value: http://beszel-hub.monitoring.svc.cluster.local:8090
             - name: REDIRECT_DOMAINS
               value: beszel.dev.kuipr.de
+            - name: COOKIE_DOMAIN
+              value: dev.kuipr.de
             - name: COOKIE_EXPIRATION_TIME
               value: 1h
             - name: POLICY_FNAME
@@ -138,6 +140,8 @@ spec:
               value: http://gotify.monitoring.svc.cluster.local:80
             - name: REDIRECT_DOMAINS
               value: gotify.dev.kuipr.de
+            - name: COOKIE_DOMAIN
+              value: dev.kuipr.de
             - name: COOKIE_EXPIRATION_TIME
               value: 1h
             - name: POLICY_FNAME
@@ -242,6 +246,8 @@ spec:
               value: http://igotify.monitoring.svc.cluster.local:8080
             - name: REDIRECT_DOMAINS
               value: igotify.dev.kuipr.de
+            - name: COOKIE_DOMAIN
+              value: dev.kuipr.de
             - name: COOKIE_EXPIRATION_TIME
               value: 1h
             - name: POLICY_FNAME
@@ -346,6 +352,8 @@ spec:
               value: http://pocket-id.auth.svc.cluster.local:1411
             - name: REDIRECT_DOMAINS
               value: id.dev.kuipr.de
+            - name: COOKIE_DOMAIN
+              value: dev.kuipr.de
             - name: COOKIE_EXPIRATION_TIME
               value: 1h
             - name: POLICY_FNAME
