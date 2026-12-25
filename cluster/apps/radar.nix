@@ -48,7 +48,7 @@ _: {
                 seccompProfile.type = "RuntimeDefault";
               };
               containers.radar = {
-                image = "ghcr.io/skyhook-io/radar:1.24.2@sha256:956df27b603a77972c548324c429ffa0d625339a431bd819170e2f2edc232ee2";
+                image = "ghcr.io/skyhook-io/radar:1.25.0@sha256:e4f04237306eb2e8a00d14a53cf25314372d92ac88362b833ca1ec173ab481d3";
                 args = [
                   "--port=9280"
                   "--listen-address=0.0.0.0"
