@@ -16,7 +16,7 @@ _: {
               automountServiceAccountToken = false;
               securityContext.seccompProfile.type = "RuntimeDefault";
               containers.koito = {
-                image = "docker.io/gabehf/koito:latest@sha256:3011de405ba2a5c56270928c2b0391add8aa3b3ed68363531b3c64b61f238857";
+                image = "docker.io/gabehf/koito:latest@sha256:27a56bd34e1ce57b9d17dec9b879131ec2cb46300c24f3a9051930f4ff7338cb";
                 env = [
                   {
                     name = "TZ";
