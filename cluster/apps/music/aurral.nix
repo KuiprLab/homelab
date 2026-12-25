@@ -91,6 +91,18 @@ _: {
                     value = "https://${host}/sso/callback";
                   }
                   {
+                    name = "OIDC_SCOPES";
+                    value = "openid profile email groups";
+                  }
+                  {
+                    name = "OIDC_GROUPS_CLAIM";
+                    value = "groups";
+                  }
+                  {
+                    name = "OIDC_ADMIN_GROUPS";
+                    value = "admin";
+                  }
+                  {
                     name = "OIDC_DOMAIN";
                     value = idp;
                   }
