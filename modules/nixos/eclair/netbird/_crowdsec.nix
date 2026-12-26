@@ -133,7 +133,7 @@ in {
 
     # The LAPI carries the machine password; the web UI only needs the bridge.
     netbird-crowdsec-web-ui = {
-      image = "ghcr.io/theduffman85/crowdsec-web-ui:2026.12.11@sha256:bb3ef50904a113e350a9b918fecf355300f082309a848625ba55cd9c10377260";
+      image = "ghcr.io/theduffman85/crowdsec-web-ui:2026.12.12@sha256:6f5b0a792bec556f662eb0ba4456eb3476033531bd77bfeb009d37c388446e64";
       ports = ["127.0.0.1:3000:3000"];
       volumes = ["${stateDir}/web-ui:/app/data"];
       environment = {
