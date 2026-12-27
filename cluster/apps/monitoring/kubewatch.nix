@@ -71,7 +71,7 @@ _: {
                 seccompProfile.type = "RuntimeDefault";
               };
               containers.kubewatch = {
-                image = "docker.io/robustadev/kubewatch:v2.17.0@sha256:7dff42904216a292da2fac857a76e23c4d4f40be2df704f7e1f9d83e04b7d075";
+                image = "docker.io/robustadev/kubewatch:v2.18.0@sha256:72104f01ce908d5e558589eb1b40fb40e392f50f75a7019496455ec0e68900b5";
                 env = [
                   {
                     name = "KW_CONFIG";
