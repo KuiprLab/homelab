@@ -27845,9 +27845,9 @@ spec:
             - name: BACKUP_ENABLE_LEADER_ELECTION
               value: "true"
             - name: BACKUP_SKIP_WITHOUT_ANNOTATION
-              value: "false"
+              value: "true"
             - name: BACKUP_GLOBAL_SKIP_SNAPSHOT_SYNC
-              value: "false"
+              value: "true"
             - name: BACKUP_REPOSITORY_SECRET_NAME
               value: k8up-repo
             - name: BACKUP_OPERATOR_NAMESPACE
@@ -27893,6 +27893,175 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       serviceAccountName: k8up
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: k8up
+  name: restic-check
+  namespace: auth
+spec:
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 3600
+      template:
+        spec:
+          automountServiceAccountToken: false
+          containers:
+            - args:
+                - |
+                  set -eu
+                  /usr/local/bin/restic check
+              command:
+                - /bin/sh
+                - -ec
+              env:
+                - name: RESTIC_REPOSITORY
+                  value: s3:s3.eu-central-003.backblazeb2.com/kuipr-restic
+                - name: RESTIC_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      key: repo-password
+                      name: k8up-auth
+                - name: AWS_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      key: access-key-id
+                      name: k8up-auth
+                - name: AWS_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      key: secret-access-key
+                      name: k8up-auth
+                - name: RESTIC_CACHE_DIR
+                  value: /.cache
+                - name: HOME
+                  value: /tmp
+              image: ghcr.io/k8up-io/k8up:v2.16.1@sha256:f59bfa37c51511d5ad67e53816fb55c62d0e6411890e59bb6b965923129f30b5
+              name: restic
+              resources:
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                readOnlyRootFilesystem: true
+              volumeMounts:
+                - mountPath: /.cache
+                  name: cache
+                - mountPath: /tmp
+                  name: tmp
+          restartPolicy: OnFailure
+          securityContext:
+            fsGroup: 65532
+            runAsGroup: 65532
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          volumes:
+            - emptyDir: {}
+              name: cache
+            - emptyDir: {}
+              name: tmp
+  schedule: 0 5 1 1,4,7,10 *
+  successfulJobsHistoryLimit: 1
+  timeZone: Etc/UTC
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.36"
+    kubenix/project-name: k8up
+  name: restic-prune
+  namespace: auth
+spec:
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 3600
+      template:
+        spec:
+          automountServiceAccountToken: false
+          containers:
+            - args:
+                - |
+                  set -eu
+                  /usr/local/bin/restic unlock
+                  /usr/local/bin/restic forget --prune --group-by host,paths --keep-daily 5 --keep-weekly 2 --keep-monthly 3
+              command:
+                - /bin/sh
+                - -ec
+              env:
+                - name: RESTIC_REPOSITORY
+                  value: s3:s3.eu-central-003.backblazeb2.com/kuipr-restic
+                - name: RESTIC_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      key: repo-password
+                      name: k8up-auth
+                - name: AWS_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      key: access-key-id
+                      name: k8up-auth
+                - name: AWS_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      key: secret-access-key
+                      name: k8up-auth
+                - name: RESTIC_CACHE_DIR
+                  value: /.cache
+                - name: HOME
+                  value: /tmp
+              image: ghcr.io/k8up-io/k8up:v2.16.1@sha256:f59bfa37c51511d5ad67e53816fb55c62d0e6411890e59bb6b965923129f30b5
+              name: restic
+              resources:
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                readOnlyRootFilesystem: true
+              volumeMounts:
+                - mountPath: /.cache
+                  name: cache
+                - mountPath: /tmp
+                  name: tmp
+          restartPolicy: OnFailure
+          securityContext:
+            fsGroup: 65532
+            runAsGroup: 65532
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          volumes:
+            - emptyDir: {}
+              name: cache
+            - emptyDir: {}
+              name: tmp
+  schedule: 0 4 1 * *
+  successfulJobsHistoryLimit: 1
+  timeZone: Etc/UTC
 ---
 apiVersion: batch/v1
 kind: Job
