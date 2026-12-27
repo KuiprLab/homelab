@@ -32,6 +32,13 @@
     proxy_services = proxyServices;
   });
 
+  # The provider has no exit node resource and drops settings fields the server resets.
+  reconcile = pkgs.writeShellApplication {
+    name = "netbird-reconcile";
+    runtimeInputs = [pkgs.coreutils pkgs.curl pkgs.jq];
+    text = builtins.readFile ./reconcile.sh;
+  };
+
   # sops copies the dotenv file whole, so the prefix comes off here.
   tofu = pkgs.writeShellScriptBin "netbird-tofu" ''
     set -eu
@@ -39,6 +46,15 @@
     [ -n "$NB_PAT" ] || { echo "no NB_PAT in the secret" >&2; exit 1; }
     export NB_PAT
     exec ${lib.getExe pkgs.opentofu} -chdir=${stateDir} "$@"
+  '';
+
+  reconcileRun = pkgs.writeShellScriptBin "netbird-reconcile-run" ''
+    set -eu
+    NB_PAT="$(sed -n 's/^NB_PAT=//p' ${config.sops.secrets."netbird/pat".path})"
+    [ -n "$NB_PAT" ] || { echo "no NB_PAT in the secret" >&2; exit 1; }
+    export NB_PAT
+    export NB_MANAGEMENT_URL="https://${domain}"
+    exec ${reconcile}/bin/netbird-reconcile
   '';
 in {
   # The account config outlives a deploy, so the token comes from sops.
@@ -85,6 +101,7 @@ in {
           [ "$attempt" -lt 5 ] || exit 1
           sleep 10
         done
+        ${reconcileRun}/bin/netbird-reconcile-run
       '';
     };
 

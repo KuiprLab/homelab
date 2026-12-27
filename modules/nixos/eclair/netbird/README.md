@@ -48,9 +48,24 @@ and gatus endpoint.
 A container on eclair's podman bridge cannot be a proxy target. The proxy dials every target through its embedded
 NetBird client, so only peers and routed resources answer. Traefik serves gatus on `uptime.ext.kuipr.de` instead.
 
-The internal names sit in the `internal` group, and the `vpn-users` group holds the peers that may reach them. The
-public services sit in `external`, which no policy names, so a peer cannot reach them through the tunnel. The account
-still carries its default `All` to `All` accept rule: disable it once the phone reaches the int names.
+The internal names sit in the `internal` group, and the `vpn-users` group holds the phone and laptop that may reach
+them. The public services sit in `external`, which no policy names, so a peer cannot reach them through the tunnel. The
+account still carries its default `All` to `All` accept rule: disable it once the phone reaches the int names.
+
+`reconcile.sh` runs after every tofu apply for account parts the provider cannot own. `netbird-tofu` invokes it
+through `netbird-reconcile-run`.
+
+The script disables peer login and inactivity expiration, so interactive SSO sessions do not expire. The login
+duration stays at the 180-day maximum for when expiration is turned back on. It also reconciles the `home` exit node
+and its `home exit` policy through the NetBird API because the provider has no exit node resource. The provider's
+account settings resource is not used because it omits fields that the server resets on update.
+
+The exit node uses the cluster network router peer on sorbet. It reaches the home LAN, so peers in `vpn-users` reach
+`tiramisu` at `192.168.0.5` and send all other traffic out through the home connection. Auto Apply is on, and a client
+selection overrides it.
+
+The script selects the connected `networkrouter-sorbet-*` peer, so a recreated router pod updates the exit node. The
+policy allows every protocol from `vpn-users` to the exit node.
 
 ## CrowdSec
 

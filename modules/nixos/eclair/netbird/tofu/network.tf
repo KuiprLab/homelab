@@ -7,9 +7,13 @@ data "netbird_peer" "iphone" {
   name = "iPhone"
 }
 
+data "netbird_peer" "macbook" {
+  name = "macbook-m4-pro"
+}
+
 resource "netbird_group" "vpn" {
   name  = "vpn-users"
-  peers = [data.netbird_peer.iphone.id]
+  peers = [data.netbird_peer.iphone.id, data.netbird_peer.macbook.id]
 }
 # Resources only. The policy below decides who may reach them.
 resource "netbird_group" "internal" {
