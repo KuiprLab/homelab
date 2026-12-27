@@ -6,6 +6,34 @@
 
   secretName = ns: "k8up-${ns}";
 
+  # All namespaces share one restic repository. Prune and check run once from a
+  # CronJob, because running them per namespace scans the repository five times.
+  keepDaily = 5;
+  keepWeekly = 2;
+  keepMonthly = 3;
+
+  image = "ghcr.io/k8up-io/k8up:v2.16.1@sha256:f59bfa37c51511d5ad67e53816fb55c62d0e6411890e59bb6b965923129f30b5";
+
+  backend = ns: {
+    repoPasswordSecretRef = {
+      name = secretName ns;
+      key = "repo-password";
+    };
+    # Deleted restic objects stay as hidden versions until the bucket lifecycle removes them.
+    s3 = {
+      endpoint = "s3.eu-central-003.backblazeb2.com";
+      bucket = "kuipr-restic";
+      accessKeyIDSecretRef = {
+        name = secretName ns;
+        key = "access-key-id";
+      };
+      secretAccessKeySecretRef = {
+        name = secretName ns;
+        key = "secret-access-key";
+      };
+    };
+  };
+
   schedule = index: ns: {
     apiVersion = "k8up.io/v1";
     kind = "Schedule";
@@ -14,44 +42,114 @@
       namespace = ns;
     };
     spec = {
-      backend = {
-        repoPasswordSecretRef = {
-          name = secretName ns;
-          key = "repo-password";
-        };
-        s3 = {
-          endpoint = "s3.eu-central-003.backblazeb2.com";
-          bucket = "kuipr-restic";
-          accessKeyIDSecretRef = {
-            name = secretName ns;
-            key = "access-key-id";
-          };
-          secretAccessKeySecretRef = {
-            name = secretName ns;
-            key = "secret-access-key";
-          };
-        };
-      };
-      # Only PVCs annotated k8up.io/backup=true are taken.
+      backend = backend ns;
       # Backblaze returns 429 on simultaneous backups; start one namespace every ten minutes.
-      backup = {
-        schedule = "${toString (index * 10)} 2 * * *";
-      };
-      prune = {
-        # restic prune takes an exclusive lock and fails if another namespace holds it.
-        schedule = "${toString (index * 10)} 4 * * 0";
-        # Retention belongs to prune in this version, not to backup.
-        retention = {
-          keepDaily = 7;
-          keepWeekly = 4;
-          keepMonthly = 6;
-        };
-      };
-      # restic check takes an exclusive lock and fails at once if another namespace holds it.
-      check.schedule = "${toString (index * 10)} 5 * * 0";
+      backup.schedule = "${toString (index * 10)} 2 * * *";
       # Without a limit the operator keeps every job it ever started.
       successfulJobsHistoryLimit = 1;
       failedJobsHistoryLimit = 1;
+    };
+  };
+
+  resticEnv = [
+    {
+      name = "RESTIC_REPOSITORY";
+      value = "s3:s3.eu-central-003.backblazeb2.com/kuipr-restic";
+    }
+    {
+      name = "RESTIC_PASSWORD";
+      valueFrom.secretKeyRef = {
+        name = "k8up-auth";
+        key = "repo-password";
+      };
+    }
+    {
+      name = "AWS_ACCESS_KEY_ID";
+      valueFrom.secretKeyRef = {
+        name = "k8up-auth";
+        key = "access-key-id";
+      };
+    }
+    {
+      name = "AWS_SECRET_ACCESS_KEY";
+      valueFrom.secretKeyRef = {
+        name = "k8up-auth";
+        key = "secret-access-key";
+      };
+    }
+    {
+      name = "RESTIC_CACHE_DIR";
+      value = "/.cache";
+    }
+    {
+      name = "HOME";
+      value = "/tmp";
+    }
+  ];
+
+  maintenance = cron: script: {
+    metadata.namespace = "auth";
+    spec = {
+      schedule = cron;
+      timeZone = "Etc/UTC";
+      concurrencyPolicy = "Forbid";
+      successfulJobsHistoryLimit = 1;
+      failedJobsHistoryLimit = 1;
+      jobTemplate.spec = {
+        activeDeadlineSeconds = 3600;
+        template.spec = {
+          restartPolicy = "OnFailure";
+          automountServiceAccountToken = false;
+          securityContext = {
+            runAsNonRoot = true;
+            runAsUser = 65532;
+            runAsGroup = 65532;
+            fsGroup = 65532;
+            seccompProfile.type = "RuntimeDefault";
+          };
+          containers.restic = {
+            inherit image;
+            command = ["/bin/sh" "-ec"];
+            args = [script];
+            env = resticEnv;
+            volumeMounts = [
+              {
+                name = "cache";
+                mountPath = "/.cache";
+              }
+              {
+                name = "tmp";
+                mountPath = "/tmp";
+              }
+            ];
+            securityContext = {
+              allowPrivilegeEscalation = false;
+              readOnlyRootFilesystem = true;
+              capabilities.drop = ["ALL"];
+            };
+            resources = {
+              requests = {
+                cpu = "50m";
+                memory = "64Mi";
+              };
+              limits = {
+                cpu = "500m";
+                memory = "512Mi";
+              };
+            };
+          };
+          volumes = [
+            {
+              name = "cache";
+              emptyDir = {};
+            }
+            {
+              name = "tmp";
+              emptyDir = {};
+            }
+          ];
+        };
+      };
     };
   };
 in {
@@ -60,6 +158,17 @@ in {
   flake.k8sModules.k8up = {kubenix, ...}: {
     kubernetes.resources = {
       namespaces.k8up = {};
+
+      cronJobs.restic-prune = maintenance "0 4 1 * *" ''
+        set -eu
+        /usr/local/bin/restic unlock
+        /usr/local/bin/restic forget --prune --group-by host,paths --keep-daily ${toString keepDaily} --keep-weekly ${toString keepWeekly} --keep-monthly ${toString keepMonthly}
+      '';
+
+      cronJobs.restic-check = maintenance "0 5 1 1,4,7,10 *" ''
+        set -eu
+        /usr/local/bin/restic check
+      '';
 
       # k8up's chart deletes leftover pod-executor RBAC in a post-install hook.
       # There are no hooks here, so the same loop runs as a Job of its own.
@@ -109,7 +218,7 @@ in {
               seccompProfile.type = "RuntimeDefault";
             };
             containers.cleanup = {
-              image = "ghcr.io/k8up-io/k8up:v2.16.1@sha256:f59bfa37c51511d5ad67e53816fb55c62d0e6411890e59bb6b965923129f30b5";
+              inherit image;
               command = ["/bin/sh" "-c"];
               args = [
                 ''
@@ -157,7 +266,7 @@ in {
       };
     };
 
-    # PVC backup: restic repositories on B2, one per namespace. hostPath data
+    # PVC backup: one shared restic repository on B2. hostPath data
     # (music, paperless, ollama models) is not a PVC and stays with the restic
     # unit on the node.
     kubernetes.helm.releases.k8up = {
@@ -174,6 +283,10 @@ in {
       };
       values = {
         replicaCount = 1;
+        # Only PVCs annotated k8up.io/backup=true are backed up.
+        k8up.skipWithoutAnnotation = true;
+        # Snapshot CRs are not used; syncing them fails with a forbidden error.
+        k8up.skipSnapshotSync = true;
         podSecurityContext = {
           runAsNonRoot = true;
           runAsUser = 65532;
