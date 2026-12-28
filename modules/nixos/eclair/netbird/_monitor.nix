@@ -15,7 +15,7 @@ in {
   };
 
   virtualisation.oci-containers.containers.netbird-monitor = {
-    image = "docker.io/netbirdio/netbird:0.86.0@sha256:7f81a50e7c72d5c5503316cf1515052519defda2a291794f52d3bc2b0bac32d7";
+    image = "docker.io/netbirdio/netbird:0.86.1@sha256:6cf2ab75e3359c54a4cb8afbbd97f06483e71baef842cb41ea989609cb8efadf";
     volumes = ["${stateDir}:/etc/netbird"];
     environmentFiles = ["${stateDir}/env"];
     environment = {
