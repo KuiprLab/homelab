@@ -36,7 +36,7 @@ _: {
                 seccompProfile.type = "RuntimeDefault";
               };
               containers.pocket-id = {
-                image = "docker.io/pocketid/pocket-id:v3.4.0@sha256:a8ea109244b62dec1384f70715ba6a9b1a3a155f86c6bcf8792a08915f85611d";
+                image = "docker.io/pocketid/pocket-id:v3.5.0@sha256:020da8d8b8c851c068fde0aa57940dd4cf85570d0970288fe6b838870b54b72b";
                 # ENCRYPTION_KEY comes from the 1Password item.
                 envFrom = [{secretRef.name = "pocket-id";}];
                 env = [
