@@ -67,7 +67,7 @@ in {
   };
 
   virtualisation.oci-containers.containers.netbird-server = {
-    image = "docker.io/netbirdio/netbird-server:0.86.0@sha256:b79f759fa7043cd7e8397468299e68413a04b6f784096a290d35cc08e63bdb14";
+    image = "docker.io/netbirdio/netbird-server:0.86.1@sha256:f120af4a588bd4e7eb7531af9a92c510b8e98f18eda168bbf3d01e2818186479";
     volumes = ["${stateDir}:${stateDir}"];
     ports = ["3478:3478/udp"];
     cmd = ["--config" configFile];
