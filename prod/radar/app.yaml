@@ -30,7 +30,7 @@ spec:
             - --listen-address=0.0.0.0
             - --no-browser
             - --allowed-hosts=radar.radar,radar.int.kuipr.de
-          image: ghcr.io/skyhook-io/radar:1.25.0@sha256:e4f04237306eb2e8a00d14a53cf25314372d92ac88362b833ca1ec173ab481d3
+          image: ghcr.io/skyhook-io/radar:1.25.1@sha256:6bed16a18178a4d10487785e1b38b85f5a89e6129078688dd33109e5fc276fa2
           livenessProbe:
             httpGet:
               path: /api/health
