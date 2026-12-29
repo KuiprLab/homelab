@@ -130,12 +130,10 @@ Check status with `ssh <host> comin status`. Logs are in `journalctl -u comin`. 
 
 # Dependencies
 
-Renovate targets `main` directly. There is no staging branch. Container image and Helm chart bumps automerge once
-`validate.yml` passes on the pull request.
-
-The flake inputs are one group with `automerge: false` and an `automergeSchedule` of `* 4 * * *`. That PR merges at
-most once a day, because every flake.lock merge rebuilds both hosts. A red flake PR stays open and retries on the
-next day.
+Renovate targets `main` directly. There is no staging branch. Every dependency update, flake inputs included, is in
+one group (`all dependencies`) and one PR. `platformAutomerge` is false so Renovate merges the PR itself during
+`automergeSchedule` (`* 4 * * *`). The PR therefore merges at most once a day, because every main merge rebuilds both
+hosts. A red PR stays open and blocks the other updates until the next day.
 
 Chart bumps inside `kubernetes.helm.releases` are automatic. `cluster/**` is scanned by two regex managers in
 `renovate.json`, one for an HTTP chart repo and one for an OCI chart. A version bump also needs a new `sha256`,

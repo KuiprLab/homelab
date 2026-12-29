@@ -14,19 +14,21 @@
   ],
   "automerge": true,
   "automergeType": "pr",
+  "platformAutomerge": false,
+  "automergeSchedule": [
+    "* 4 * * *"
+  ],
   "prHourlyLimit": 0,
   "pinDigests": true,
   "packageRules": [
     {
-      "description": "Every flake input inside flake.lock: one PR, merged at most once a day. Each input re-locks the whole file, and a host rebuild follows every main merge.",
-      "matchManagers": [
-        "nix"
+      "description": "All updates in one PR, merged once a day. Each merge to main rebuilds both hosts, and the flake lock re-locks the whole file, so its inputs must stay together.",
+      "matchPackageNames": [
+        "*"
       ],
-      "groupName": "nix flake inputs",
-      "automerge": false,
-      "automergeSchedule": [
-        "* 4 * * *"
-      ]
+      "groupName": "all dependencies",
+      "groupSlug": "all",
+      "separateMajorMinor": false
     },
     {
       "description": "The helm chart hash is pinned by scripts/chart-hashes.sh, not a digest.",
