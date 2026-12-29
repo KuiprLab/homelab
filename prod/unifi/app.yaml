@@ -106,6 +106,7 @@ data:
     CREATE ROLE "ucs-agent" LOGIN CREATEDB;
     CREATE ROLE "ucs-update" LOGIN CREATEDB;
     CREATE ROLE "unifi-identity-update" LOGIN CREATEDB;
+    CREATE ROLE "unifi-network" LOGIN CREATEDB;
     CREATE DATABASE "unifi-core" OWNER "unifi-core";
     CREATE DATABASE "ulp-go" OWNER "ulp-go";
     CREATE DATABASE "uid" OWNER "uid";
@@ -114,6 +115,7 @@ data:
     CREATE DATABASE "unifi-directory" OWNER "unifi-directory";
     CREATE DATABASE "ucs-agent" OWNER "ucs-agent";
     CREATE DATABASE "unifi-identity-update" OWNER "ucs-update";
+    CREATE DATABASE "unifi-network" OWNER "unifi-network";
 kind: ConfigMap
 metadata:
   annotations:
