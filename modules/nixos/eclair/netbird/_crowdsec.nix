@@ -127,7 +127,7 @@ in {
         "${stateDir}/data:/var/lib/crowdsec/data"
         "${appsecAcquisition}:/etc/crowdsec/acquis.d/appsec.yaml:ro"
       ];
-      extraOptions = ["--memory=192m"];
+      extraOptions = ["--ip=10.88.0.4" "--memory=192m"];
       log-driver = "journald";
     };
 
@@ -145,7 +145,7 @@ in {
       };
       environmentFiles = [uiEnvFile];
       dependsOn = ["netbird-crowdsec"];
-      extraOptions = ["--memory=256m"];
+      extraOptions = ["--ip=10.88.0.11" "--memory=256m"];
       log-driver = "journald";
     };
   };

@@ -20,7 +20,7 @@ in {
       NGINX_SSL_PORT = "443";
       LETSENCRYPT_DOMAIN = "none";
     };
-    extraOptions = ["--memory=96m"];
+    extraOptions = ["--ip=10.88.0.5" "--memory=96m"];
     log-driver = "journald";
   };
 }

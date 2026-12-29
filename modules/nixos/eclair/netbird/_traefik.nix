@@ -223,7 +223,7 @@ in {
     environmentFiles = [config.sops.secrets."netbird/bunny.env".path];
     cmd = ["--configFile=/etc/traefik/traefik.yaml"];
     extraOptions = [
-      # The server trusts this address, and the proxy checks the PROXY header source.
+      # Every container pins its address, so Podman IPAM never takes this one.
       "--ip=${constants.proxyEdgeIp}"
       "--memory=192m"
     ];
