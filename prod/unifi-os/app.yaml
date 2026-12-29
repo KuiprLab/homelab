@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: unifi-os
     app.kubernetes.io/version: 6.0.24
-    helm.sh/chart: unifi-os-0.11.1
+    helm.sh/chart: unifi-os-0.12.2
   name: monolith
   namespace: unifi
 spec:
@@ -22,16 +22,40 @@ spec:
       app.kubernetes.io/name: unifi-os
   template:
     metadata:
+      annotations:
+        checksum/config: 8bc8ec1099b7cdd20337b1cd4ae6aed83d7ff85f0bb8e24fab3ed776320f40d7
       labels:
         app.kubernetes.io/component: monolith
         app.kubernetes.io/instance: unifi
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: unifi-os
         app.kubernetes.io/version: 6.0.24
-        helm.sh/chart: unifi-os-0.11.1
+        helm.sh/chart: unifi-os-0.12.2
     spec:
       automountServiceAccountToken: false
       containers:
+        - livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - kill -0 1
+          name: discovery-shim
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - kill -0 1
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
         - command:
             - /bin/bash
             - -c
@@ -57,9 +81,29 @@ spec:
               install -m 0640 -o root -g unifi /dev/null "$o"
               cat >> "$o" <<CONF
               UNIFI_MQ_ENABLED=true
-              RABBITMQ_URI=${RABBITMQ_URI}
               CONF
               cat /data/unifi-network/postgres.env >> "$o" 2>/dev/null || true
+              # Network's RabbitMQ connection: the credentials come only from rmq.* in system.properties,
+              # the address only from Spring's settings (rmq.host is overridden by Spring's localhost).
+              if [ -n "${RABBITMQ_URI:-}" ]; then
+                if [[ $RABBITMQ_URI =~ ^amqps?://([^:@/]*):?([^@/]*)@([^:/?]+):?([0-9]*) ]]; then
+                  dec() { printf '%b' "${1//%/\\x}"; }
+                  RABBITMQ_USERNAME="$(dec "${BASH_REMATCH[1]}")" RABBITMQ_PASSWORD="$(dec "${BASH_REMATCH[2]}")"
+                  RABBITMQ_HOST="${BASH_REMATCH[3]}" RABBITMQ_PORT="${BASH_REMATCH[4]:-5672}"
+                else
+                  echo "rabbitmq.connection.uri is not amqp://user:password@host:port; Network won't use RabbitMQ" >&2
+                fi
+              fi
+              if [ -n "${RABBITMQ_HOST:-}" ]; then
+                props=/var/lib/unifi/system.properties
+                [ -f "$props" ] || install -m 0640 -o unifi -g unifi /dev/null "$props"
+                rest="$(grep -v '^rmq\.\(host\|port\|username\|password\)=' "$props" || true)"
+                { [ -z "$rest" ] || printf '%s\n' "$rest"
+                  printf 'rmq.%s=%s\n' host "$RABBITMQ_HOST" port "${RABBITMQ_PORT:-5672}" \
+                    username "${RABBITMQ_USERNAME//\\/\\\\}" password "${RABBITMQ_PASSWORD//\\/\\\\}"
+                } > "$props"
+                printf 'SPRING_RABBITMQ_HOST=%s\nSPRING_RABBITMQ_PORT=%s\n' "$RABBITMQ_HOST" "${RABBITMQ_PORT:-5672}" >> "$o"
+              fi
               exec /sbin/init
           env:
             - name: UOS_SYSTEM_IP
@@ -73,8 +117,14 @@ spec:
                 secretKeyRef:
                   key: password
                   name: unifi-rabbitmq
+            - name: RABBITMQ_HOST
+              value: unifi-rabbitmq.unifi.svc.cluster.local
+            - name: RABBITMQ_PORT
+              value: "5672"
+            - name: RABBITMQ_USERNAME
+              value: unifi
             - name: RABBITMQ_URI
-              value: amqp://unifi:$(RABBITMQ_PASSWORD)@unifi-rabbitmq.unifi.svc.cluster.local:5672/
+              value: ""
           image: ghcr.io/connorsapps/unifi-os:6.0.24
           imagePullPolicy: Always
           livenessProbe:
@@ -175,16 +225,19 @@ spec:
             - -c
             - |
               set -e
+              # As PID 1, bash ignores signals it has no trap for: the pod would wait out its grace period.
+              trap 'exit 0' TERM RTMIN+3
               # Follow the systemd journal (all machine-id dirs) for kubectl logs -c journalctl,
               # once systemd has created it.
               while ! compgen -G "/run/log/journal/*/*.journal" > /dev/null \
                 && ! compgen -G "/var/log/journal/*/*.journal" > /dev/null; do
-                sleep 2
+                sleep 2 & wait $!
               done
               journal_dirs=()
               [ -d /run/log/journal ] && journal_dirs+=(--directory=/run/log/journal)
               [ -d /var/log/journal ] && journal_dirs+=(--directory=/var/log/journal)
-              exec journalctl -f -o short-iso --no-pager --merge "${journal_dirs[@]}" | cut -c 27-
+              journalctl -f -o short-iso --no-pager --merge "${journal_dirs[@]}" | stdbuf -oL cut -c 27- &
+              wait $!
           image: ghcr.io/connorsapps/unifi-os:6.0.24
           imagePullPolicy: Always
           livenessProbe:
@@ -219,44 +272,6 @@ spec:
               name: run
             - mountPath: /var/log
               name: log
-        - command:
-            - node
-            - --watch
-            - /scripts/shim.js
-          image: node:24-alpine
-          imagePullPolicy: IfNotPresent
-          livenessProbe:
-            exec:
-              command:
-                - /bin/sh
-                - -c
-                - kill -0 1
-          name: discovery-shim
-          readinessProbe:
-            exec:
-              command:
-                - /bin/sh
-                - -c
-                - kill -0 1
-          resources:
-            limits:
-              cpu: 100m
-              memory: 64Mi
-            requests:
-              cpu: 10m
-              memory: 32Mi
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - ALL
-            readOnlyRootFilesystem: true
-            runAsGroup: 1000
-            runAsNonRoot: true
-            runAsUser: 1000
-          volumeMounts:
-            - mountPath: /scripts
-              name: discovery-shim-script
       initContainers:
         - command:
             - /bin/bash
@@ -273,6 +288,9 @@ spec:
               export USER=unifi-core GROUP=unifi-core
               O=/run/secrets/overrides
               cfg=/data/unifi-core/config
+              # <role> <password> lines for the image's pg-wrapper; the services' own config files are
+              # not enough, because a console restore deletes them first.
+              roles=/data/postgres-roles
               own() { chown "$USER:$GROUP" "$@" 2>/dev/null || true; }
 
               echo "Waiting for PostgreSQL at $PGHOST:$PGPORT"
@@ -299,8 +317,9 @@ spec:
 
               if [ -n "$PGHOST" ] && [ -n "$PGPASSWORD" ]; then
                 printf 'postgres:\n  host: %s\n  port: %s\n  database: %s\n  user: %s\n  password: "%s"\n' \
-                  "$PGHOST" "${PGPORT:-5432}" "${PGDATABASE:-unifi-core}" "${PGUSER:-unifi-core}" "$PGPASSWORD" \
-                  > "$cfg/overrides/local.yaml"
+                  "$PGHOST" "${PGPORT:-5432}" "${PGDATABASE:-unifi-core}" "${PGUSER:-unifi-core}" \
+                  "$(printf '%s' "$PGPASSWORD" | sed 's/[\\"]/\\&/g')" > "$cfg/overrides/local.yaml"
+                printf '%s %s\n' "${PGUSER:-unifi-core}" "$PGPASSWORD" > "$roles"
                 own "$cfg/overrides/local.yaml"
               fi
               cp "$O/production.yaml" "$cfg/overrides/production.yaml"
@@ -326,6 +345,7 @@ spec:
                   "$svc" "$PGHOST" "${PGPORT:-5432}" "$user" "$pass" > "$dst"
                 if [ -f "$O/$svc.config.props" ]; then printf '\n' >> "$dst"; cat "$O/$svc.config.props" >> "$dst"; fi
                 own "$dst"
+                printf '%s %s\n' "$user" "$pass" >> "$roles"
               done <<'SERVICES'
               ulp-go ulp-go
               unifi-credential-server unifi-credential-server
@@ -348,11 +368,10 @@ spec:
                 chmod 0600 /data/unifi-network/postgres.env
               fi
 
-              [ -f /data/uos_uuid ] || echo "$UOS_UUID" > /data/uos_uuid
+              # The console's identity: random, kept for the life of the volume (version 5, like upstream's).
+              [ -f /data/uos_uuid ] || sed 's/^\(.\{14\}\)./\15/' /proc/sys/kernel/random/uuid > /data/uos_uuid
               cp /usr/share/unifi-core/http/ssl-nist.conf "$cfg/http/ssl-dynamic.conf" || true
           env:
-            - name: UOS_UUID
-              value: 3403e723-3f5b-5a1e-9b88-ed7e2fcfd762
             - name: PGHOST
               value: unifi-postgres.unifi.svc.cluster.local
             - name: PGPORT
@@ -367,6 +386,7 @@ spec:
                   key: password
                   name: unifi-postgres
           image: ghcr.io/connorsapps/unifi-os:6.0.24
+          imagePullPolicy: Always
           name: init
           securityContext:
             allowPrivilegeEscalation: false
@@ -381,6 +401,7 @@ spec:
             - mountPath: /run/secrets/overrides
               name: override-config-secrets
               readOnly: true
+      terminationGracePeriodSeconds: 120
       volumes:
         - emptyDir:
             medium: Memory
@@ -453,10 +474,6 @@ spec:
                       path: unifi-network/db.password
                   name: pg-login-unifi-network
                   optional: true
-        - configMap:
-            defaultMode: 493
-            name: discovery-shim-script
-          name: discovery-shim-script
   volumeClaimTemplates:
     - metadata:
         name: persistent
@@ -725,59 +742,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: unifi-os
     app.kubernetes.io/version: 6.0.24
-    helm.sh/chart: unifi-os-0.11.1
+    helm.sh/chart: unifi-os-0.12.2
   name: config-overrides
-  namespace: unifi
----
-apiVersion: v1
-data:
-  shim.js: |-
-    // Stands in for uos-discovery-client, a stub binary in the extracted image.
-    // unifi-core polls its port (11002) every few seconds and logs
-    // "Failed to fetch network interfaces" / "ECONNREFUSED 127.0.0.1:11002" without it.
-    //   GET /scan       → [] (no UDP broadcast domain in a pod)
-    //   GET <anything>  → os.networkInterfaces(), the shape unifi-core validates
-    //   HEAD /, /healthz → 200
-    const http = require("http");
-    const os = require("os");
-
-    const PORT = Number(process.env.DISCOVERY_SHIM_PORT || 11002);
-    const HOST = process.env.DISCOVERY_SHIM_HOST || "0.0.0.0";
-
-    function writeJson(res, statusCode, body) {
-      res.statusCode = statusCode;
-      res.setHeader("Content-Type", "application/json");
-      res.end(JSON.stringify(body));
-    }
-
-    const server = http.createServer((req, res) => {
-      const method = req.method || "GET";
-      const url = req.url || "/";
-
-      if (method === "HEAD" && (url === "/" || url === "/healthz")) {
-        res.statusCode = 200;
-        return res.end();
-      }
-      if (url.startsWith("/scan")) return writeJson(res, 200, []);
-      if (method === "GET") return writeJson(res, 200, os.networkInterfaces());
-      return writeJson(res, 404, {});
-    });
-
-    server.listen(PORT, HOST, () => {
-      console.log(`discovery-shim listening on ${HOST}:${PORT}`);
-    });
-kind: ConfigMap
-metadata:
-  annotations:
-    kubenix/k8s-version: "1.36"
-    kubenix/project-name: unifi-os
-  labels:
-    app.kubernetes.io/instance: unifi
-    app.kubernetes.io/managed-by: Helm
-    app.kubernetes.io/name: unifi-os
-    app.kubernetes.io/version: 6.0.24
-    helm.sh/chart: unifi-os-0.11.1
-  name: discovery-shim-script
   namespace: unifi
 ---
 apiVersion: v1
@@ -831,7 +797,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: unifi-os
     app.kubernetes.io/version: 6.0.24
-    helm.sh/chart: unifi-os-0.11.1
+    helm.sh/chart: unifi-os-0.12.2
   name: hotspot
   namespace: unifi
 spec:
@@ -862,7 +828,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: unifi-os
     app.kubernetes.io/version: 6.0.24
-    helm.sh/chart: unifi-os-0.11.1
+    helm.sh/chart: unifi-os-0.12.2
   name: udp
   namespace: unifi
 spec:
@@ -893,7 +859,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: unifi-os
     app.kubernetes.io/version: 6.0.24
-    helm.sh/chart: unifi-os-0.11.1
+    helm.sh/chart: unifi-os-0.12.2
   name: unifi
   namespace: unifi
 spec:
