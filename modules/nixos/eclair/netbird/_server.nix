@@ -74,7 +74,7 @@ in {
     environment = {
       NB_MCP_ENABLED = "true";
     };
-    extraOptions = ["--memory=448m"];
+    extraOptions = ["--ip=10.88.0.3" "--memory=448m"];
     log-driver = "journald";
   };
 }

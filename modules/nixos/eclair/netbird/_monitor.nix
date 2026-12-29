@@ -27,7 +27,7 @@ in {
       NB_SOCKS5_LISTENER_ADDRESS = "0.0.0.0";
       NB_SOCKS5_LISTENER_PORT = "1080";
     };
-    extraOptions = ["--memory=128m"];
+    extraOptions = ["--ip=10.88.0.10" "--memory=128m"];
     log-driver = "journald";
   };
 }

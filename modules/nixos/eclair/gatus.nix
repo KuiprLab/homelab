@@ -97,6 +97,7 @@ _: {
         "${configFile}:/config/config.yaml:ro"
       ];
       environmentFiles = [config.sops.secrets."gatus/env".path];
+      extraOptions = ["--ip=10.88.0.9"];
     };
   };
 }

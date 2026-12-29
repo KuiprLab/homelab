@@ -192,6 +192,7 @@ in {
       # The embedded client dials Signal and the relay at the public name, and
       # eclair has no hairpin NAT. Traefik holds a fixed address on the bridge.
       "--add-host=netbird.${constants.extDomain}:${constants.proxyEdgeIp}"
+      "--ip=10.88.0.7"
       "--memory=256m"
     ];
     log-driver = "journald";

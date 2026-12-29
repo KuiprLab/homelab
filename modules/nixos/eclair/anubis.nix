@@ -37,7 +37,7 @@ _: {
         environmentFiles = [config.sops.secrets."anubis/env".path];
         volumes = ["${policyFile}:/etc/anubis/botPolicies.yaml:ro"];
         dependsOn = ["gatus"];
-        extraOptions = ["--memory=128m"];
+        extraOptions = ["--ip=10.88.0.8" "--memory=128m"];
         log-driver = "journald";
       };
 
@@ -53,7 +53,7 @@ _: {
           };
         environmentFiles = [config.sops.secrets."anubis/env".path];
         volumes = ["${policyFile}:/etc/anubis/botPolicies.yaml:ro"];
-        extraOptions = ["--memory=128m"];
+        extraOptions = ["--ip=10.88.0.6" "--memory=128m"];
         log-driver = "journald";
       };
     };
