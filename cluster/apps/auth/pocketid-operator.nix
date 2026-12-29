@@ -12,8 +12,8 @@ _: {
       chart = kubenix.lib.helm.fetch {
         chartUrl = "oci://ghcr.io/aclerici38/charts/pocket-id-operator";
         chart = "pocket-id-operator";
-        version = "1.2.0";
-        sha256 = "nI4W2C89e/xWeg1Dl7UsLMrVm3ZNtzdjA06evWmXJEE=";
+        version = "1.3.0";
+        sha256 = "/rJGMqp0dr7Tl6yFDiDT73patUftJraR5hneNafW0Z8=";
       };
     };
   };
