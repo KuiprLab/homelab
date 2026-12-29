@@ -39,6 +39,7 @@ _: {
             "ucs-agent"
             "ucs-update"
             "unifi-identity-update"
+            "unifi-network"
           ]
           ++ map (db: "CREATE DATABASE \"${db.name}\" OWNER \"${db.owner}\";") [
             {
@@ -72,6 +73,10 @@ _: {
             {
               name = "unifi-identity-update";
               owner = "ucs-update";
+            }
+            {
+              name = "unifi-network";
+              owner = "unifi-network";
             }
           ]
         );
