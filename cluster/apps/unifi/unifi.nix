@@ -80,8 +80,8 @@ in {
       chart = kubenix.lib.helm.fetch {
         repo = "https://connorsapps.github.io/unifi-os-helm";
         chart = "unifi-os";
-        version = "0.11.1";
-        sha256 = "Ho6Y+pviY3jrCsybA0Io2qHR2XNA8tHFKL/bAPp8Io0=";
+        version = "0.12.2";
+        sha256 = "4M4GvhQLfHarZ5vqOHPnbf7FHB2Kv/YT44sCpTa18cs=";
       };
       values = {
         # PostgreSQL runs next door; the CloudNativePG subchart stays off.
